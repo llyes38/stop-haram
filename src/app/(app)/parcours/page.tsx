@@ -1,12 +1,14 @@
 "use client";
 
+import DefiBar from "@/components/DefiBar";
+import { BTN, BTN_SOFT, CARD, Fold, Stat, Tabs } from "@/components/ui";
 import { useState, useEffect, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useStreakDays } from "@/lib/counters";
 import { getUser, saveUser, getDayNumber, getSinLabel, hasDefiStarted, getDailyActionsWithSins } from "@/lib/storage";
 import { generatePlan, ACTION_1 } from "@/lib/programEngine";
-import { getLevelFromDay, LEVEL_NAMES, LEVEL_EMOJIS, getLevelBounds } from "@/lib/defiLevels";
-import { clearDefiDaysStatus } from "@/lib/defiDaysStatus";
+import { getLevelFromDay, LEVEL_NAMES, LEVEL_EMOJIS } from "@/lib/defiLevels";
+import { clearDefiDaysStatus, getDefiDaysStatus } from "@/lib/defiDaysStatus";
 import { getTemptationStats } from "@/lib/temptationStats";
 import { getCurrentStatut } from "@/lib/statuts";
 import { getProgressStats, getInvocationsBreakdownToday, type ProgressStats } from "@/lib/progressStats";
@@ -57,6 +59,8 @@ export default function ParcoursPage() {
   const [stats, setStats] = useState<{ tempted: number; resisted: number }>({ tempted: 0, resisted: 0 });
   const [progressStats, setProgressStats] = useState<ProgressStats | null>(null);
   const [invocationsBreakdown, setInvocationsBreakdown] = useState<{ total: number; items: Array<{ label: string; count: number }> }>({ total: 0, items: [] });
+  const [view, setView] = useState<"bilan" | "courbe" | "partage">("bilan");
+  const [picked, setPicked] = useState<number | null>(null);
   const [points, setPoints] = useState(0);
   const [showOfferModal, setShowOfferModal] = useState(false);
   const [offerUrl, setOfferUrl] = useState<string | null>(null);
@@ -200,43 +204,26 @@ export default function ParcoursPage() {
     setCurrentDay(Math.min(dayNum, 30));
   }, []);
 
+  const started = hasDefiStarted(user) && currentDay >= 1;
+  const level = getLevelFromDay(currentDay);
+  const actionsPerDay = user?.profileInfo?.actionsPerDay ?? 3;
+  const shownDay = days.find((d) => d.day === (picked ?? currentDay)) ?? days[0];
+
   return (
-    <div className="w-full flex flex-col px-6 pt-8 pb-8 text-white">
-      {/* Onglets Parcours / Progrès */}
-      <div className="flex rounded-xl bg-white/5 border border-white/10 p-1 mb-6">
-        <button
-          type="button"
-          onClick={() => setTab("parcours")}
-          className={`flex-1 rounded-lg py-2.5 text-sm font-medium transition-colors ${
-            tab === "parcours" ? "bg-white/15 text-white" : "text-white/60 hover:text-white/80"
-          }`}
-        >
-          Parcours
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab("progres")}
-          className={`flex-1 rounded-lg py-2.5 text-sm font-medium transition-colors ${
-            tab === "progres" ? "bg-white/15 text-white" : "text-white/60 hover:text-white/80"
-          }`}
-        >
-          Progrès
-        </button>
-      </div>
+    <div className="flex w-full flex-col gap-3 px-4 pb-4 text-white">
+      <Tabs value={tab} onChange={setTab} items={[["parcours", "Parcours"], ["progres", "Progrès"]] as const} />
 
       {tab === "progres" ? (
         /* === CONTENU PROGRÈS === */
-        <section className="flex-1 space-y-6">
-          <header className="mb-4">
-            <h1 className="text-lg font-bold text-white">Progrès</h1>
-            <p className="text-white/60 text-sm mt-0.5">Où tu en es, en temps réel</p>
-          </header>
-          <div className="rounded-2xl bg-emerald-500/15 border border-emerald-400/30 px-5 py-4">
-            <p className="text-emerald-200 font-semibold text-sm mb-1">Série sans rechute</p>
-            <p className="text-2xl font-bold text-white tabular-nums">
-              {`${streakDays} jour${streakDays !== 1 ? "s" : ""}`}
-            </p>
+        <section className="space-y-3">
+          <div className="grid grid-cols-3 gap-2">
+            <Stat value={`${streakDays} jour${streakDays !== 1 ? "s" : ""}`} label="Série sans rechute" tone="text-emerald-200" />
+            <Stat value={`${challengeDay}/${DEFI_JOURS}`} label="Défi 30 jours" />
+            <Stat value={currentStatut.emoji} label={currentStatut.label} />
           </div>
+          <Tabs value={view} onChange={setView} items={[["bilan", "Bilan"], ["courbe", "Courbe"], ["partage", "Dons et points"]] as const} />
+          {view === "bilan" && (
+            <>
           {/* Radar StopHaram — 6 dimensions */}
           {(() => {
             const scores = getRadarScores();
@@ -324,6 +311,19 @@ export default function ParcoursPage() {
               </div>
             );
           })()}
+              <div className="grid grid-cols-4 gap-2">
+                <Stat value={stats.tempted} label="fois tenté" tone="text-amber-200" />
+                <Stat value={stats.resisted} label="fois résisté" tone="text-emerald-200" />
+                <Stat value={progressStats?.versetsToday ?? 0} label="versets" />
+                <Stat value={invocationsBreakdown.total} label="invocations" />
+              </div>
+              {stats.tempted > 0 && ratio != null && (
+                <p className="text-center text-sm text-white/75">Tu tiens bon dans <strong className="text-emerald-300">{ratio}%</strong> des cas face à la tentation.</p>
+              )}
+            </>
+          )}
+          {view === "courbe" && (
+            <>
           {/* Progression globale — graphique type QUITTTR */}
           <div className="rounded-2xl bg-white/5 border border-white/10 px-5 py-4">
             <div className="flex items-center justify-between gap-2 mb-3">
@@ -373,66 +373,9 @@ export default function ParcoursPage() {
               </p>
             )}
           </div>
-          <div className="rounded-2xl bg-white/5 border border-white/10 px-5 py-4">
-            <p className="text-white/70 font-medium text-sm mb-2">Ton statut</p>
-            <div className="flex items-center gap-3">
-              <span className="text-2xl">{currentStatut.emoji}</span>
-              <div>
-                <p className="font-semibold text-white">{currentStatut.label}</p>
-                <p className="text-white/60 text-xs mt-0.5">{currentStatut.description}</p>
-              </div>
-            </div>
-          </div>
-          <div className="rounded-2xl bg-white/5 border border-white/10 px-5 py-4">
-            <p className="text-white/70 font-medium text-sm mb-2">Défi 30 jours</p>
-            <div className="flex justify-between mb-2">
-              <span className="text-white/90 text-sm">Jour actuel</span>
-              <span className="font-bold tabular-nums text-white">{challengeDay}/{DEFI_JOURS}</span>
-            </div>
-            <div className="h-2 rounded-full bg-white/10 overflow-hidden">
-              <div
-                className="h-full rounded-full bg-emerald-400/80 transition-all"
-                style={{ width: `${(challengeDay / DEFI_JOURS) * 100}%` }}
-              />
-            </div>
-          </div>
-          {focusSinLabel && (
-            <div className="rounded-2xl bg-white/5 border border-white/10 px-5 py-4">
-              <p className="text-white/70 font-medium text-sm mb-1">Focus actuel</p>
-              <p className="text-white font-medium">{focusSinLabel}</p>
-            </div>
-          )}
-          <div className="rounded-2xl bg-white/5 border border-white/10 px-5 py-4">
-            <p className="text-white/70 font-medium text-sm mb-3">Face à la tentation</p>
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <p className="text-2xl font-bold text-amber-200 tabular-nums">{stats.tempted}</p>
-                <p className="text-amber-200/80 text-xs">fois tenté</p>
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-emerald-200 tabular-nums">{stats.resisted}</p>
-                <p className="text-emerald-200/80 text-xs">fois résisté</p>
-              </div>
-            </div>
-            {stats.tempted > 0 && ratio != null && (
-              <p className="text-white/60 text-xs mt-3">
-                Tu tiens bon dans <span className="font-semibold text-emerald-300">{ratio}%</span> des cas
-              </p>
-            )}
-          </div>
-          <div className="rounded-2xl bg-emerald-500/10 border border-emerald-400/25 px-5 py-4">
-            <p className="text-emerald-200 font-semibold text-sm mb-1">Versets & invocations</p>
-            <p className="text-white/60 text-xs mb-4">Coran, rappels, dhikr du jour — tout ce que tu as récité</p>
-            <div className="grid grid-cols-2 gap-4 mb-4">
-              <div className="rounded-xl bg-white/5 border border-white/10 px-4 py-3">
-                <p className="text-2xl font-bold text-emerald-200 tabular-nums">{progressStats?.versetsToday ?? 0}</p>
-                <p className="text-emerald-200/80 text-xs">versets</p>
-              </div>
-              <div className="rounded-xl bg-white/5 border border-white/10 px-4 py-3">
-                <p className="text-2xl font-bold text-emerald-200 tabular-nums">{invocationsBreakdown.total}</p>
-                <p className="text-emerald-200/80 text-xs">invocations</p>
-              </div>
-            </div>
+              {focusSinLabel && (
+                <p className={`${CARD} px-4 py-3 text-sm text-white/70`}>Focus actuel : <strong className="text-white">{focusSinLabel}</strong></p>
+              )}
             {invocationsBreakdown.items.length > 0 && (
               <div className="rounded-xl bg-white/5 border border-white/10 px-4 py-3">
                 <p className="text-emerald-200/90 text-xs font-medium mb-2">Détail (33, 34, 100…)</p>
@@ -446,7 +389,10 @@ export default function ParcoursPage() {
                 </ul>
               </div>
             )}
-          </div>
+            </>
+          )}
+          {view === "partage" && (
+            <>
           <div className="rounded-2xl bg-amber-500/15 border border-amber-400/30 px-5 py-4">
             <p className="text-amber-200 font-semibold text-sm mb-1">Points de gratitude</p>
             <p className="text-white/80 text-sm mb-3">
@@ -512,71 +458,26 @@ export default function ParcoursPage() {
               Tu viens de payer ? Récupère le lien à partager
             </a>
           </div>
+            </>
+          )}
         </section>
       ) : (
         /* === CONTENU PARCOURS === */
         <>
-      <header className="mb-6">
-        <h1 className="text-xl font-bold tracking-tight text-white">Parcours quotidien</h1>
-        <p className="text-white/60 text-sm mt-1">Ton plan personnalisé au jour le jour</p>
-      </header>
-
-      {/* Rappel des péchés sur lesquels le client travaille */}
-      {selectedSins.length > 0 && (
-        <div className="rounded-2xl bg-amber-500/10 border border-amber-400/25 px-5 py-4 mb-5">
-          <div className="flex items-center justify-between mb-3">
-            <p className="text-amber-200/90 text-sm font-semibold">
-              🎯 Tu travailles sur {selectedSins.length > 1 ? "ces péchés" : "ce péché"} :
-            </p>
-            <button
-              type="button"
-              onClick={() => router.push("/quiz?from=parcours")}
-              className="-my-2 py-2 text-xs text-amber-200/90 hover:text-amber-200 underline font-medium transition-colors"
-            >
-              Modifier
-            </button>
-          </div>
-          <div className="flex flex-wrap gap-2 mb-4">
-            {selectedSins.map((sin) => (
-              <span
-                key={sin}
-                className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
-                  sin === focusSin
-                    ? "bg-amber-500/30 text-amber-100 border border-amber-400/40"
-                    : "bg-white/10 text-white/80 border border-white/20"
-                }`}
-              >
-                {getSinLabel(sin, user)}
-                {sin === focusSin && " (priorité)"}
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Encadré : défi 30 jours — COMMENCER ou affichage normal */}
-      <div className="rounded-2xl bg-emerald-500/10 border border-emerald-400/25 px-5 py-5 mb-6">
-        <div className="flex items-center justify-between gap-2 mb-4">
-          <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300 text-sm font-bold">30</span>
-            <h2 className="text-emerald-200 font-semibold text-base">Défi 30 jours</h2>
-          </div>
-          {hasDefiStarted(user) && currentDay >= 1 && (
-            <div className="flex items-center shrink-0 gap-1.5 rounded-xl bg-amber-500/20 border border-amber-400/40 px-2.5 py-1.5">
-              <span className="text-xl" aria-hidden>{LEVEL_EMOJIS[getLevelFromDay(currentDay)] ?? "⭐"}</span>
-              <span className="whitespace-nowrap text-amber-200 font-bold text-sm">Niv. {getLevelFromDay(currentDay)}</span>
-              <span className="text-amber-200/80 text-xs">{LEVEL_NAMES[getLevelFromDay(currentDay)] ?? ""}</span>
-            </div>
+      <section className="rounded-3xl border border-emerald-400/30 bg-gradient-to-br from-emerald-500/25 to-emerald-500/5 p-4">
+        <div className="flex items-center justify-between gap-2">
+          <h1 className="text-lg font-bold">Défi 30 jours</h1>
+          {started && (
+            <span className="rounded-full bg-amber-500/20 px-3 py-1 text-xs font-semibold text-amber-100">
+              {LEVEL_EMOJIS[level]} Niveau {level} · {LEVEL_NAMES[level]}
+            </span>
           )}
         </div>
-        {!hasDefiStarted(user) ? (
-          <div className="space-y-4">
-            <p className="text-white/95 text-sm">
-              Tu as ton plan personnalisé. <strong className="text-white">Choisis le moment où tu es prêt</strong> pour démarrer ton défi de 30 jours.
-            </p>
-            <p className="text-emerald-200/90 text-sm">
-              Quand tu commences, le jour 1 sera compté à partir d&apos;aujourd&apos;hui.
-            </p>
+        {started ? (
+          <div className="mt-3"><DefiBar big day={currentDay} status={getDefiDaysStatus()} /></div>
+        ) : (
+          <>
+            <p className="mb-4 mt-1 text-sm text-white/85">Ton plan est prêt. Le jour 1 sera compté à partir d&apos;aujourd&apos;hui.</p>
             <button
               type="button"
               onClick={() => {
@@ -614,144 +515,84 @@ export default function ParcoursPage() {
                 setDays(next7);
                 setCurrentDay(Math.min(dayNum, 30));
               }}
-              className="w-full rounded-xl bg-emerald-500 py-4 text-white font-bold text-lg hover:bg-emerald-600 transition-colors"
+              className={BTN}
             >
               Commencer mon défi
             </button>
-          </div>
-        ) : (
-          <div className="space-y-4 text-sm leading-relaxed">
-            {(() => {
-              const actionsPerDay = user?.profileInfo?.actionsPerDay ?? 3;
-              const currentLevel = getLevelFromDay(currentDay);
-              const bounds = getLevelBounds(currentLevel);
-              return (
-                <>
-                  <p className="text-white/95">
-                    Ton défi dure <strong className="text-white">30 jours</strong>, un pas après l&apos;autre.
-                    <strong className="text-white"> Chaque jour = {actionsPerDay} actions</strong> personnalisées selon tes péchés.
-                    <button
-                      type="button"
-                      onClick={() => router.push("/account?tab=plan")}
-                      className="ml-1.5 text-emerald-300 hover:text-emerald-200 text-xs underline font-medium"
-                    >
-                      Modifier (3, 5 ou 10) →
-                    </button>
-                  </p>
-                  <p className="text-amber-200/95 font-medium">
-                    📈 <strong>Niveau {currentLevel}</strong> — Jours {bounds.start} à {bounds.end}. Les actions deviennent plus exigeantes à chaque niveau (tous les 5 jours).
-                  </p>
-                  <p className="text-emerald-200/90 font-medium">
-                    Tu valides ta journée en accomplissant les {actionsPerDay}. Si tu rechutes, tu perds la validation du jour.
-                  </p>
-                </>
-              );
-            })()}
-            <p className="text-white/90">
-              Qu&apos;il y ait des réussites ou des rechutes, le parcours continue.
-              <span className="block mt-1 text-emerald-200/80 italic">Allah regarde l&apos;effort sincère, pas la perfection.</span>
-            </p>
-          </div>
+          </>
         )}
-      </div>
+      </section>
 
-      <section className="flex-1 space-y-4">
-        <p className="text-white/80 text-sm">
-          {hasDefiStarted(user) && currentDay >= 1
-            ? `Niveau ${getLevelFromDay(currentDay)} — Jours ${getLevelBounds(getLevelFromDay(currentDay)).start} à ${getLevelBounds(getLevelFromDay(currentDay)).end}`
-            : "Les 7 prochains jours"} — {user?.profileInfo?.actionsPerDay ?? 3} actions par jour
-        </p>
-        {days.length === 0 ? (
-          <p className="text-white/60 text-sm">
-            Ton parcours du jour sera ici. Complète le questionnaire pour générer ton plan.
-          </p>
-        ) : (
-          <ul className="space-y-3">
+      {days.length === 0 ? (
+        <p className="text-sm text-white/70">Ton parcours du jour sera ici. Complète le questionnaire pour générer ton plan.</p>
+      ) : (
+        <section className={`${CARD} p-3`}>
+          <div className="mb-3 grid grid-cols-7 gap-1" role="tablist" aria-label="Choisir un jour">
             {days.map((d) => {
-              const dayLevel = getLevelFromDay(d.day);
-              const currentLevel = getLevelFromDay(currentDay);
-              const isFutureLevel = dayLevel > currentLevel;
+              const locked = getLevelFromDay(d.day) > level;
+              const on = d.day === shownDay.day;
               return (
-                <li
-                  key={d.day}
-                  className={`rounded-xl px-4 py-4 border text-left transition-all ${
-                    d.day === currentDay
-                      ? "bg-white/10 border-white/30 text-white"
-                      : isFutureLevel
-                      ? "bg-white/5 border-white/10 text-white/60 select-none overflow-hidden"
-                      : "bg-white/5 border-white/10 text-white/90"
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-white/60 text-xs font-medium">Jour {d.day}/30</span>
-                    {isFutureLevel && (
-                      <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-amber-200/80 text-xs font-medium">
-                        🔒 Niveau {dayLevel} — Surprise
-                      </span>
-                    )}
-                    {d.day === currentDay && !isFutureLevel && (
-                      <span className="rounded-full bg-emerald-500/25 px-2 py-0.5 text-emerald-200 text-xs font-medium">
-                        Aujourd&apos;hui
-                      </span>
-                    )}
-                  </div>
-                  <div className="space-y-2">
-                    {(() => {
-                      if (isFutureLevel) {
-                        return (
-                          <div>
-                            <div className="blur-[4px] select-none space-y-1">
-                              <p className="text-white/40 text-sm">???</p>
-                              <p className="text-white/40 text-sm">???</p>
-                              <p className="text-white/40 text-sm">???</p>
-                            </div>
-                            <p className="text-amber-200/80 text-xs mt-2 font-medium">🔒 Débloque en validant le niveau {currentLevel}</p>
-                          </div>
-                        );
-                      }
-                      const actionsPerDay = user?.profileInfo?.actionsPerDay ?? 3;
-                      const allActions = [
-                        { title: d.intentionTitle, num: 1, color: "bg-white/10 text-white/70", sin: focusSin },
-                        { title: d.focusTitle, num: 2, color: "bg-amber-500/25 text-amber-200", sin: focusSin },
-                        { title: d.baseTitle, num: 3, color: "bg-emerald-500/20 text-emerald-200", sin: baseSin },
-                        ...(d.additionalItems?.map((item, idx) => ({
-                          title: item.title,
-                          num: 4 + idx,
-                          color: item.sin === focusSin ? "bg-amber-500/20 text-amber-200" : "bg-emerald-500/20 text-emerald-200",
-                          sin: item.sin,
-                        })) ?? []),
-                      ].slice(0, actionsPerDay);
-                      
-                      return allActions.map((action) => (
-                        <div key={action.num} className="flex items-start gap-2">
-                          <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${action.color} text-xs font-bold`}>
-                            {action.num}
-                          </span>
-                          <div>
-                            <p className="text-sm font-medium text-white/95">{action.title}</p>
-                            {action.sin && (
-                              <p className={`text-xs mt-0.5 ${action.num === 2 ? "text-amber-200/70" : "text-emerald-200/70"}`}>
-                                → {getSinLabel(action.sin, user)}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                      ));
-                    })()}
-                  </div>
-                </li>
+                <button key={d.day} type="button" role="tab" aria-selected={on} onClick={() => setPicked(d.day)} className={`flex min-h-12 flex-col items-center justify-center rounded-xl transition ${on ? "bg-emerald-400 text-emerald-950" : "bg-white/[0.06] text-white/75"}`}>
+                  <span className="text-[11px] leading-none">{started && d.day === currentDay ? "Auj." : "Jour"}</span>
+                  <span className="mt-1 text-sm font-bold leading-none">{locked ? "🔒" : d.day}</span>
+                </button>
               );
             })}
-          </ul>
-        )}
-        <button
-          type="button"
-          onClick={() => router.push("/account")}
-          className="rounded-xl bg-white/10 py-3 px-4 text-white/90 text-sm font-medium hover:bg-white/20 transition-colors mt-4"
-        >
-          Voir mon plan complet
-        </button>
-      </section>
+          </div>
+          <div className="mb-1 flex items-center justify-between px-1">
+            <h2 className="text-[15px] font-bold">{started && shownDay.day === currentDay ? "Aujourd'hui" : `Jour ${shownDay.day}/30`}</h2>
+            <button type="button" onClick={() => router.push("/account?tab=plan")} className="min-h-10 text-xs font-semibold text-emerald-200">{actionsPerDay} actions par jour · Modifier</button>
+          </div>
+          {getLevelFromDay(shownDay.day) > level ? (
+            <p className="rounded-2xl bg-amber-500/15 px-4 py-5 text-center text-sm text-amber-100">🔒 Surprise ! Ces actions se débloquent au niveau {getLevelFromDay(shownDay.day)}.</p>
+          ) : (
+            <ol className="space-y-1.5">
+              {[
+                { title: shownDay.intentionTitle, sin: focusSin },
+                { title: shownDay.focusTitle, sin: focusSin },
+                { title: shownDay.baseTitle, sin: baseSin },
+                ...(shownDay.additionalItems ?? []),
+              ].slice(0, actionsPerDay).map((action, i) => (
+                <li key={i} className="flex min-h-[52px] items-center gap-3 rounded-2xl bg-white/[0.06] px-3 py-2">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-500/25 text-xs font-bold text-emerald-100" aria-hidden>{i + 1}</span>
+                  <span>
+                    <span className="block text-sm font-medium leading-snug">{action.title}</span>
+                    {action.sin && <span className="block text-xs text-emerald-200/80">{getSinLabel(action.sin, user)}</span>}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          )}
+          {started && shownDay.day === currentDay && (
+            <button type="button" onClick={() => router.push("/home")} className={`${BTN_SOFT} mt-2`}>Faire mes actions du jour</button>
+          )}
+        </section>
+      )}
+
+      {selectedSins.length > 0 && (
+        <section className={`${CARD} px-4 py-3`}>
+          <div className="flex items-center justify-between">
+            <h2 className="text-[15px] font-bold">Je travaille sur</h2>
+            <button type="button" onClick={() => router.push("/quiz?from=parcours")} className="min-h-10 px-1 text-xs font-semibold text-emerald-200">Modifier</button>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {selectedSins.map((sin) => (
+              <span key={sin} className={`rounded-full px-3 py-1.5 text-xs font-semibold ${sin === focusSin ? "bg-amber-500/25 text-amber-100" : "bg-white/10 text-white/85"}`}>
+                {getSinLabel(sin, user)}{sin === focusSin && " (priorité)"}
+              </span>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <Fold title="Les règles du défi" icon="💡">
+        <ul className="space-y-2 text-sm text-white/85">
+          <li>Chaque jour, tu as {actionsPerDay} actions choisies selon tes péchés. Les faire toutes valide ta journée.</li>
+          <li>Tu changes de niveau tous les 5 jours, et les actions deviennent plus exigeantes.</li>
+          <li>Si tu rechutes, tu perds la validation du jour, mais le parcours continue.</li>
+          <li className="text-emerald-200">Allah regarde l&apos;effort sincère, pas la perfection.</li>
+        </ul>
+      </Fold>
         </>
       )}
 

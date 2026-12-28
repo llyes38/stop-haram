@@ -91,8 +91,7 @@ export default function PrayerTimesCard() {
 
   if (!city || !country) {
     return (
-      <div className="rounded-2xl bg-white/5 border border-white/10 px-5 py-5">
-        <p className="text-white/80 text-sm font-semibold mb-2">Horaires de prière</p>
+      <div>
         <p className="text-white/60 text-xs mb-4">Ville non configurée. Choisis ta ville pour afficher les horaires.</p>
         <Link
           href="/account/prayer-settings"
@@ -106,8 +105,7 @@ export default function PrayerTimesCard() {
 
   if (loading) {
     return (
-      <div className="rounded-2xl bg-white/5 border border-white/10 px-5 py-5">
-        <p className="text-white/80 text-sm font-semibold mb-2">Horaires de prière</p>
+      <div>
         <p className="text-white/50 text-xs">Chargement…</p>
       </div>
     );
@@ -115,8 +113,7 @@ export default function PrayerTimesCard() {
 
   if (error || !timings) {
     return (
-      <div className="rounded-2xl bg-white/5 border border-white/10 px-5 py-5">
-        <p className="text-white/80 text-sm font-semibold mb-2">Horaires de prière</p>
+      <div>
         <p className="text-white/60 text-xs mb-4">{error ?? "Aucun horaire disponible."}</p>
         <Link
           href="/account/prayer-settings"
@@ -131,8 +128,7 @@ export default function PrayerTimesCard() {
   const next = getNextPrayer(timings);
 
   return (
-    <div className="rounded-2xl bg-white/5 border border-white/10 px-5 py-5">
-      <p className="text-white/90 text-sm font-semibold mb-1">Horaires de prière (aujourd&apos;hui)</p>
+    <div>
       {date && <p className="text-white/50 text-xs mb-4">{date}</p>}
       <div className="grid grid-cols-2 gap-x-4 gap-y-3 mb-4">
         {ORDER.map((name) => (

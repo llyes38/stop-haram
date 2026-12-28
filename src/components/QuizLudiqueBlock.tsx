@@ -68,13 +68,12 @@ export default function QuizLudiqueBlock() {
   if (phase === "intro") {
     const total = getTotalPoints();
     return (
-      <div className="rounded-2xl bg-amber-500/15 border border-amber-400/30 px-5 py-5">
+      <div>
         <div className="flex items-center gap-3 mb-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/25 text-amber-200 text-xl" aria-hidden>
             📖
           </span>
           <div>
-            <h2 className="text-amber-200 font-semibold text-lg">Quiz du jour</h2>
             <p className="text-white/70 text-sm">10 questions sur tes objectifs, basées sur l&apos;Islam et la psychologie.</p>
           </div>
         </div>
@@ -93,13 +92,6 @@ export default function QuizLudiqueBlock() {
         >
           Commencer le quiz
         </button>
-        <button
-          type="button"
-          onClick={() => router.push("/parcours")}
-          className="w-full mt-3 rounded-xl bg-white/10 border border-white/20 py-2.5 text-white/80 font-medium text-sm hover:bg-white/15 transition-colors"
-        >
-          Ou continuer mon parcours
-        </button>
       </div>
     );
   }
@@ -109,7 +101,7 @@ export default function QuizLudiqueBlock() {
     const chosenCorrect = selectedChoice === correctIndex;
 
     return (
-      <div className="rounded-2xl bg-amber-500/15 border border-amber-400/30 px-5 py-5">
+      <div>
         <div className="flex items-center justify-between mb-4">
           <span className="text-amber-200/90 text-sm font-medium">
             Question {currentIndex + 1} / {questions.length}
@@ -162,7 +154,7 @@ export default function QuizLudiqueBlock() {
     const isGreat = pct >= 70;
 
     return (
-      <div className="rounded-2xl bg-amber-500/15 border border-amber-400/30 px-5 py-5">
+      <div>
         <div className="text-center mb-4">
           <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-amber-500/30 text-2xl" aria-hidden>
             {isGreat ? "🌟" : "💪"}

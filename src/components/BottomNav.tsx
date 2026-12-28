@@ -91,7 +91,7 @@ export default function BottomNav() {
   return (
     <>
       <nav
-        className="fixed bottom-0 left-0 right-0 z-30 max-w-[420px] mx-auto bg-[#0a0f1a]/90 border-t border-white/10 backdrop-blur-sm safe-area-pb"
+        className="fixed bottom-0 left-0 right-0 z-30 max-w-[420px] mx-auto bg-[#0a1a14]/95 border-t border-white/10 backdrop-blur-sm safe-area-pb"
         aria-label="Navigation principale"
       >
         <div className="flex items-center justify-around h-16 px-2 gap-1">
@@ -102,12 +102,12 @@ export default function BottomNav() {
                   key="companion"
                   type="button"
                   onClick={() => companion.open("1")}
-                  className="companion-glow flex flex-col items-center justify-center gap-0.5 flex-1 min-w-0 py-2 rounded-xl bg-violet-500/40 border-2 border-violet-400/60 text-violet-200 shadow-[0_0_16px_rgba(139,92,246,0.4),0_0_32px_rgba(139,92,246,0.2)] hover:bg-violet-500/50 hover:scale-105 transition-all focus:outline-none focus:ring-2 focus:ring-violet-400/50"
+                  className="flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl bg-violet-500 py-1.5 text-white shadow-lg shadow-violet-900/50 active:scale-95 transition"
                   aria-label="Se confier"
                   title="Confie-toi sur ta journée, tes péchés ou tentations. On pourra améliorer ton plan personnalisé."
                 >
                   <CompanionIcon />
-                  <span className="text-[10px] font-medium">Se confier</span>
+                  <span className="text-[11px] font-medium">Se confier</span>
                 </button>
               );
             }
@@ -120,19 +120,19 @@ export default function BottomNav() {
               href={href}
               onClick={(e) => goTo(e, href)}
               className={`flex flex-col items-center justify-center gap-0.5 flex-1 min-w-0 py-2 rounded-lg transition-colors ${
-                active ? "text-white" : "text-white/50 hover:text-white/80"
+                active ? "text-emerald-300" : "text-white/65"
               }`}
               aria-current={active ? "page" : undefined}
             >
               <div className="relative">
                 <TabIcon icon={icon} active={active} />
                 {isCommunity && (
-                  <span className="absolute -top-1 -right-2 rounded bg-amber-500/80 text-[8px] font-bold text-amber-950 px-1" title="En construction">
+                  <span className="absolute -top-1 left-4 rounded bg-amber-500/80 text-[8px] font-bold text-amber-950 px-1" title="En construction">
                     BETA
                   </span>
                 )}
               </div>
-              <span className="text-[10px] font-medium">{label}</span>
+              <span className="text-[11px] font-medium">{label}</span>
             </Link>
           );
         })}

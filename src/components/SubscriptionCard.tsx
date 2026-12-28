@@ -43,25 +43,19 @@ export default function SubscriptionCard() {
   };
 
   return (
-    <div>
-      <h2 className="text-white/70 text-xs font-semibold uppercase tracking-wider mb-3">Mon abonnement</h2>
-      <div className="rounded-xl bg-white/5 border border-white/10 px-4 py-4">
-        <p className="font-medium text-white/90 text-sm">
-          {isGift ? "Cadeau" : access.plan === "annual" ? "Abonnement annuel" : "Abonnement mensuel"}
-        </p>
-        {detail && <p className={`mt-1 text-sm ${access.paymentIssue ? "text-amber-200" : "text-white/70"}`}>{detail}</p>}
+    <div className="rounded-2xl border border-white/10 bg-white/[0.06] px-4 py-3">
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-[15px] font-semibold">{isGift ? "Accès offert" : access.plan === "annual" ? "Abonnement annuel" : "Abonnement mensuel"}</h2>
+          {detail && <p className={`text-xs ${access.paymentIssue ? "text-amber-200" : "text-white/70"}`}>{detail}</p>}
+        </div>
         {!isGift && (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => void openPortal()}
-            className="mt-3 w-full rounded-xl bg-white/10 border border-white/20 py-2.5 text-sm font-medium hover:bg-white/15 disabled:opacity-60"
-          >
-            {busy ? "Ouverture…" : access.cancelAtPeriodEnd ? "Gérer mon abonnement" : "Gérer ou résilier"}
+          <button type="button" disabled={busy} onClick={() => void openPortal()} className="min-h-10 shrink-0 rounded-xl bg-white/10 px-3 text-xs font-semibold disabled:opacity-60">
+            {busy ? "Ouverture…" : access.cancelAtPeriodEnd ? "Gérer" : "Gérer ou résilier"}
           </button>
         )}
-        {error && <p role="alert" className="mt-2 text-amber-200 text-sm">{error}</p>}
       </div>
+      {error && <p role="alert" className="mt-2 text-sm text-amber-200">{error}</p>}
     </div>
   );
 }

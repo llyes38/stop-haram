@@ -4,6 +4,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import BottomNav from "@/components/BottomNav";
 import FlyingPoint from "@/components/FlyingPoint";
+import Image from "next/image";
 import PointsBadge from "@/components/PointsBadge";
 import PrayerTimeReminder from "@/components/PrayerTimeReminder";
 import { useAuthStatus } from "@/components/auth/AuthProvider";
@@ -11,6 +12,8 @@ import { hasDecouverteSeen } from "@/lib/decouverteStorage";
 import { publishProgress } from "@/lib/challengeProgress";
 import { useDayVersion } from "@/lib/counters";
 import { refreshStreak } from "@/lib/rechuteCheck";
+
+const MAIN_TABS = ["/home", "/parcours", "/community", "/account"];
 
 /** Pages réservées aux personnes qui ont accès à l'app (vérifié par AppGuard). */
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -48,14 +51,19 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <button
             type="button"
             onClick={() => router.push("/account")}
-            className="mx-6 mt-4 rounded-xl bg-amber-500/15 border border-amber-400/30 px-4 py-3 text-left text-amber-200 text-sm"
+            className="mx-4 mt-3 rounded-xl bg-amber-500/15 border border-amber-400/30 px-4 py-3 text-left text-amber-200 text-sm"
           >
             Ton dernier paiement n&apos;est pas passé. Mets à jour ta carte dans Compte pour garder ton accès.
           </button>
         )}
-        <div ref={badgeRef} className="flex justify-end px-6 pt-4 pb-1">
-          <PointsBadge />
-        </div>
+        {MAIN_TABS.includes(pathname) && (
+          <div className="flex items-center justify-between px-4 py-2.5">
+            <Image src="/brand/stopharam-logo-bar.png" alt="StopHaram" width={108} height={34} priority />
+            <div ref={badgeRef}>
+              <PointsBadge />
+            </div>
+          </div>
+        )}
         <Fragment key={dayVersion}>{children}</Fragment>
       </main>
       <BottomNav />

@@ -2,27 +2,24 @@
 
 import { STATUTS } from "@/lib/statuts";
 import BackButton from "@/components/BackButton";
-import Link from "next/link";
+import { Fold } from "@/components/ui";
 
 export default function FonctionnementPage() {
   return (
-    <div className="w-full flex flex-col px-6 pt-8 pb-8 text-white min-h-screen">
-      <header className="mb-6">
-        <div className="flex items-center gap-3 mb-4">
+    <div className="w-full flex flex-col px-4 pt-3 pb-4 text-white">
+      <header className="mb-4">
+        <div className="flex items-center gap-3 mb-2">
           <BackButton />
           <h1 className="text-xl font-bold tracking-tight text-white">Comment ça marche ?</h1>
         </div>
         <p className="text-white/70 text-sm">Tout ce que tu dois savoir sur StopHaram</p>
       </header>
 
-      <div className="flex-1 space-y-6 pb-24">
+      <div className="space-y-2">
         {/* Section : Installer l'app */}
-        <section className="rounded-xl bg-white/5 border border-white/10 px-5 py-4 overflow-hidden">
-          <h2 className="text-emerald-200 font-semibold text-base mb-3 flex items-center gap-2">
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300 text-sm font-bold">📲</span>
-            Installer l&apos;application
-          </h2>
-          <p className="text-sm text-white/90 mb-4 pl-8">
+        <Fold title="Installer l'application" icon="📲">
+          
+          <p className="text-sm text-white/90 mb-4">
             StopHaram fonctionne comme une vraie application. Ajoute-la à ton écran d&apos;accueil pour y accéder rapidement.
           </p>
           <div className="rounded-lg overflow-hidden border border-white/10 bg-black/30">
@@ -36,15 +33,12 @@ export default function FonctionnementPage() {
               Ton navigateur ne prend pas en charge la lecture vidéo.
             </video>
           </div>
-        </section>
+        </Fold>
 
         {/* Section 1 : Création du profil */}
-        <section className="rounded-xl bg-white/5 border border-white/10 px-5 py-4">
-          <h2 className="text-emerald-200 font-semibold text-base mb-3 flex items-center gap-2">
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300 text-sm font-bold">1</span>
-            Création de ton profil
-          </h2>
-          <div className="space-y-2 text-sm text-white/90 pl-8">
+        <Fold title="Création de ton profil" icon="1">
+          
+          <div className="space-y-2 text-sm text-white/90">
             <p>Quand tu commences, tu dois :</p>
             <ul className="list-disc list-inside space-y-1 text-white/80">
               <li>Donner ton prénom et ton âge</li>
@@ -53,15 +47,12 @@ export default function FonctionnementPage() {
             </ul>
             <p className="text-white/70 text-xs mt-3">Ces informations permettent de créer un plan personnalisé adapté à ta situation.</p>
           </div>
-        </section>
+        </Fold>
 
         {/* Section 2 : Sélection des péchés */}
-        <section className="rounded-xl bg-white/5 border border-white/10 px-5 py-4">
-          <h2 className="text-emerald-200 font-semibold text-base mb-3 flex items-center gap-2">
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300 text-sm font-bold">2</span>
-            Choix de tes péchés
-          </h2>
-          <div className="space-y-2 text-sm text-white/90 pl-8">
+        <Fold title="Choix de tes péchés" icon="2">
+          
+          <div className="space-y-2 text-sm text-white/90">
             <p>Tu sélectionnes les domaines sur lesquels tu veux travailler :</p>
             <ul className="list-disc list-inside space-y-1 text-white/80">
               <li>Relations illicites (fréquentation, fornication)</li>
@@ -81,15 +72,12 @@ export default function FonctionnementPage() {
               💡 Tu peux modifier tes péchés à tout moment depuis l&apos;onglet Parcours.
             </p>
           </div>
-        </section>
+        </Fold>
 
         {/* Section 3 : Nombre d'actions */}
-        <section className="rounded-xl bg-white/5 border border-white/10 px-5 py-4">
-          <h2 className="text-emerald-200 font-semibold text-base mb-3 flex items-center gap-2">
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300 text-sm font-bold">3</span>
-            Nombre d&apos;actions par jour
-          </h2>
-          <div className="space-y-2 text-sm text-white/90 pl-8">
+        <Fold title="Nombre d'actions par jour" icon="3">
+          
+          <div className="space-y-2 text-sm text-white/90">
             <p>Tu choisis combien d&apos;actions tu veux accomplir chaque jour :</p>
             <div className="flex gap-2 mt-2">
               <span className="rounded-lg bg-emerald-500/20 text-emerald-200 px-3 py-1 text-xs font-semibold">3 actions</span>
@@ -103,15 +91,12 @@ export default function FonctionnementPage() {
               💡 Tu peux modifier ce nombre depuis l&apos;onglet Compte → Plan.
             </p>
           </div>
-        </section>
+        </Fold>
 
         {/* Section 4 : Génération du plan */}
-        <section className="rounded-xl bg-white/5 border border-white/10 px-5 py-4">
-          <h2 className="text-emerald-200 font-semibold text-base mb-3 flex items-center gap-2">
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300 text-sm font-bold">4</span>
-            Génération de ton plan personnalisé
-          </h2>
-          <div className="space-y-2 text-sm text-white/90 pl-8">
+        <Fold title="Génération de ton plan personnalisé" icon="4">
+          
+          <div className="space-y-2 text-sm text-white/90">
             <p>Une fois tes informations collectées, StopHaram génère automatiquement :</p>
             <ul className="list-disc list-inside space-y-1 text-white/80">
               <li>Un plan de <strong className="text-white">30 jours</strong> adapté à tes péchés</li>
@@ -123,15 +108,12 @@ export default function FonctionnementPage() {
               Chaque jour, tu auras des actions différentes pour éviter la monotonie et maintenir ta motivation.
             </p>
           </div>
-        </section>
+        </Fold>
 
         {/* Section 5 : Validation quotidienne */}
-        <section className="rounded-xl bg-emerald-500/10 border border-emerald-400/25 px-5 py-4">
-          <h2 className="text-emerald-200 font-semibold text-base mb-3 flex items-center gap-2">
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500/30 text-emerald-300 text-sm font-bold">5</span>
-            Validation de ta journée
-          </h2>
-          <div className="space-y-2 text-sm text-white/90 pl-8">
+        <Fold title="Validation de ta journée" icon="5">
+          
+          <div className="space-y-2 text-sm text-white/90">
             <p className="font-medium text-emerald-200/90">Comment valider ta journée ?</p>
             <ul className="list-disc list-inside space-y-1 text-white/80">
               <li>Tu dois accomplir <strong className="text-white">toutes</strong> les actions du jour (3, 5 ou 10 selon ton choix)</li>
@@ -146,15 +128,12 @@ export default function FonctionnementPage() {
               </p>
             </div>
           </div>
-        </section>
+        </Fold>
 
         {/* Section 5b : Compagnon IA — Se confier */}
-        <section className="rounded-xl bg-violet-500/10 border border-violet-400/25 px-5 py-4">
-          <h2 className="text-violet-200 font-semibold text-base mb-3 flex items-center gap-2">
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-violet-500/30 text-violet-300 text-sm font-bold">IA</span>
-            Compagnon IA — Se confier
-          </h2>
-          <div className="space-y-2 text-sm text-white/90 pl-8">
+        <Fold title="Compagnon IA — Se confier" icon="IA">
+          
+          <div className="space-y-2 text-sm text-white/90">
             <p>Un assistant IA bienveillant, pensé pour t&apos;aider au quotidien&nbsp;:</p>
             <ul className="list-disc list-inside space-y-1 text-white/80">
               <li>Accès via le <strong className="text-white">bouton central du menu</strong> (Se confier)</li>
@@ -166,15 +145,12 @@ export default function FonctionnementPage() {
               L&apos;IA ne remplace pas un savant ni un suivi humain. On est là pour t&apos;accompagner, pas pour donner des avis juridiques.
             </p>
           </div>
-        </section>
+        </Fold>
 
         {/* Section 6 : Défi 30 jours */}
-        <section className="rounded-xl bg-white/5 border border-white/10 px-5 py-4">
-          <h2 className="text-emerald-200 font-semibold text-base mb-3 flex items-center gap-2">
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300 text-sm font-bold">6</span>
-            Le défi 30 jours
-          </h2>
-          <div className="space-y-2 text-sm text-white/90 pl-8">
+        <Fold title="Le défi 30 jours" icon="6">
+          
+          <div className="space-y-2 text-sm text-white/90">
             <div className="rounded-lg bg-amber-500/15 border border-amber-400/25 px-3 py-2 mb-3">
               <p className="text-amber-200/95 text-xs font-medium">⚠️ Important</p>
               <p className="text-white/90 text-xs mt-1">
@@ -192,15 +168,12 @@ export default function FonctionnementPage() {
               L&apos;objectif est de progresser, pas d&apos;être parfait dès le premier jour.
             </p>
           </div>
-        </section>
+        </Fold>
 
         {/* Section 7 : Statuts et progression */}
-        <section className="rounded-xl bg-white/5 border border-white/10 px-5 py-4">
-          <h2 className="text-emerald-200 font-semibold text-base mb-3 flex items-center gap-2">
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300 text-sm font-bold">7</span>
-            Statuts et progression
-          </h2>
-          <div className="space-y-2 text-sm text-white/90 pl-8">
+        <Fold title="Statuts et progression" icon="7">
+          
+          <div className="space-y-2 text-sm text-white/90">
             <p>Tu débloques des statuts selon ta progression :</p>
             <ul className="list-disc list-inside space-y-1 text-white/80">
               {STATUTS.slice(0, 3).map((x) => (
@@ -212,15 +185,12 @@ export default function FonctionnementPage() {
               Ces statuts te motivent et montrent ta progression dans ta lutte contre tes péchés.
             </p>
           </div>
-        </section>
+        </Fold>
 
         {/* Section 8 : Aide d'urgence */}
-        <section className="rounded-xl bg-amber-500/10 border border-amber-400/25 px-5 py-4">
-          <h2 className="text-amber-200 font-semibold text-base mb-3 flex items-center gap-2">
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-500/30 text-amber-300 text-sm font-bold">8</span>
-            Aide d&apos;urgence
-          </h2>
-          <div className="space-y-2 text-sm text-white/90 pl-8">
+        <Fold title="Aide d'urgence" icon="8">
+          
+          <div className="space-y-2 text-sm text-white/90">
             <p>Si tu sens que tu vas craquer :</p>
             <ul className="list-disc list-inside space-y-1 text-white/80">
               <li>Clique sur le bouton <strong className="text-white">&quot;😰 Je vais craquer&quot;</strong> sur la page d&apos;accueil</li>
@@ -232,16 +202,13 @@ export default function FonctionnementPage() {
               N&apos;hésite pas à utiliser ces outils dès que tu ressens une tentation.
             </p>
           </div>
-        </section>
+        </Fold>
 
         {/* Section 8b : Sadaqa (dons) */}
-        <section className="rounded-xl bg-amber-500/10 border border-amber-400/25 px-5 py-4">
-          <h2 className="text-amber-200 font-semibold text-base mb-3 flex items-center gap-2">
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-500/30 text-amber-300 text-sm font-bold">🤲</span>
-            Sadaqa (dons)
-          </h2>
-          <div className="space-y-2 text-sm text-white/90 pl-8">
-            <p>Tu peux ajouter <strong className="text-white">Faire une sadaqa</strong> comme action du jour (Accueil → Ajouter une action).</p>
+        <Fold title="Sadaqa (dons)" icon="🤲">
+          
+          <div className="space-y-2 text-sm text-white/90">
+            <p>Tu peux ajouter <strong className="text-white">Faire une sadaqa</strong> comme action du jour (Accueil → Sadaqa).</p>
             <ul className="list-disc list-inside space-y-1 text-white/80">
               <li>Puits, orphelins, nourriture, santé, éducation, mosquée, urgences…</li>
               <li>Les projets sont <strong className="text-white">tracés</strong> et <strong className="text-white">mis en ligne</strong></li>
@@ -251,18 +218,15 @@ export default function FonctionnementPage() {
               Les dons se font directement sur le site de chaque association partenaire (lien sécurisé).
             </p>
           </div>
-        </section>
+        </Fold>
 
         {/* Section 9 : Modifier ton plan */}
-        <section className="rounded-xl bg-white/5 border border-white/10 px-5 py-4">
-          <h2 className="text-emerald-200 font-semibold text-base mb-3 flex items-center gap-2">
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300 text-sm font-bold">9</span>
-            Modifier ton plan
-          </h2>
-          <div className="space-y-2 text-sm text-white/90 pl-8">
+        <Fold title="Modifier ton plan" icon="9">
+          
+          <div className="space-y-2 text-sm text-white/90">
             <p>Tu peux modifier ton plan à tout moment :</p>
             <ul className="list-disc list-inside space-y-1 text-white/80">
-              <li><strong className="text-white">Modifier tes péchés</strong> : depuis l&apos;onglet Parcours, clique sur &quot;Modifier&quot; dans le cadre des péchés</li>
+              <li><strong className="text-white">Modifier tes péchés</strong> : depuis l&apos;onglet Parcours, touche &quot;Modifier&quot; à côté de « Je travaille sur »</li>
               <li><strong className="text-white">Changer le nombre d&apos;actions</strong> : depuis l&apos;onglet Compte → Plan</li>
               <li><strong className="text-white">Modifier tes réponses au quiz</strong> : depuis l&apos;onglet Compte → Objectifs</li>
             </ul>
@@ -270,7 +234,7 @@ export default function FonctionnementPage() {
               Le plan sera automatiquement régénéré avec tes nouvelles préférences.
             </p>
           </div>
-        </section>
+        </Fold>
 
         {/* Message final */}
         <div className="rounded-xl bg-emerald-500/10 border border-emerald-400/25 px-5 py-4 text-center">

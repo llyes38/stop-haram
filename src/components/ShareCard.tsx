@@ -4,7 +4,8 @@ import { useState } from "react";
 import { canShare, copyToClipboard, shareWithNative, APP_URL } from "@/lib/share";
 
 type ShareCardProps = {
-  title: string;
+  /** Avec un titre : dans son propre cadre. Sans titre : contenu d'une fenêtre. */
+  title?: string;
   description: string;
   shareTitle: string;
   shareText: string;
@@ -59,8 +60,8 @@ export default function ShareCard({
   };
 
   return (
-    <div className="rounded-2xl bg-white/5 border border-white/10 px-5 py-4 max-w-[420px]">
-      <h3 className="text-white font-semibold text-base mb-2">{title}</h3>
+    <div className={title ? "rounded-2xl bg-white/5 border border-white/10 px-5 py-4 max-w-[420px]" : ""}>
+      {title && <h3 className="text-white font-semibold text-base mb-2">{title}</h3>}
       <p className="text-white/85 text-sm leading-relaxed mb-4">{description}</p>
 
       <div className="flex flex-col gap-2">

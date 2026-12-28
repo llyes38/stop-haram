@@ -7,6 +7,8 @@ import {
   publishProgress,
   type ChallengeProgress,
 } from "@/lib/challengeProgress";
+import { useUrlStep } from "@/lib/nav";
+import { BTN, BTN_SOFT, CARD, Chevron, Fold, Sheet, Stat, Tabs } from "@/components/ui";
 import { updateLastRoute } from "@/lib/authState";
 
 const INSTAGRAM_URL = process.env.NEXT_PUBLIC_INSTAGRAM_URL?.trim() || "https://www.instagram.com/stopharam.app/";
@@ -113,6 +115,8 @@ function LeaderboardSkeleton() {
   );
 }
 
+const FIELD = "mt-1 w-full rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-base text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/50";
+
 export default function CommunityPage() {
   const [mainTab, setMainTab] = useState<MainTab>("communaute");
   const [progress, setProgress] = useState<ChallengeProgress | null>(null);
@@ -120,7 +124,7 @@ export default function CommunityPage() {
   const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
   const [leaderboardLoading, setLeaderboardLoading] = useState(true);
   const [leaderboardError, setLeaderboardError] = useState<string | null>(null);
-  const [tab, setTab] = useState<"30j" | "semaine">("30j");
+  const { value: sheet, open: openSheet, close: closeSheet } = useUrlStep("voir");
 
   const [displayName, setDisplayName] = useState("");
   const [instagramHandle, setInstagramHandle] = useState("");
@@ -128,7 +132,6 @@ export default function CommunityPage() {
 
   const [saving, setSaving] = useState(false);
   const [withdrawing, setWithdrawing] = useState(false);
-  const [publishing, setPublishing] = useState(false);
   const [joiningDraw, setJoiningDraw] = useState(false);
   const [toast, setToast] = useState<{ message: string; error?: boolean } | null>(null);
 
@@ -218,7 +221,10 @@ export default function CommunityPage() {
       return;
     }
     setSaving(true);
-    if (await saveEntry(name, consentPublic)) showToast("Profil enregistré.");
+    if (await saveEntry(name, consentPublic)) {
+      showToast("Profil enregistré.");
+      closeSheet();
+    }
     setSaving(false);
   };
 
@@ -237,17 +243,6 @@ export default function CommunityPage() {
     } finally {
       setWithdrawing(false);
     }
-  };
-
-  const handlePublishScore = async () => {
-    const name = displayName.trim() || myEntry?.display_name || "";
-    if (name.length < 3) {
-      showToast("Choisis d'abord un pseudo (3 caractères minimum).", true);
-      return;
-    }
-    setPublishing(true);
-    if (await saveEntry(name, true)) showToast("Score publié.");
-    setPublishing(false);
   };
 
   const handleJoinDraw = async () => {
@@ -269,8 +264,6 @@ export default function CommunityPage() {
   };
 
   const score = progress ? computeCommunityScore(progress) : 0;
-  const canPublishScore =
-    progress && progress.streakDays > 0 && consentPublic;
   const canJoinDraw =
     progress &&
     progress.streakDays >= 30 &&
@@ -279,48 +272,14 @@ export default function CommunityPage() {
     !myEntry?.eligible_for_draw;
 
   return (
-    <div className="w-full flex flex-col px-6 pt-8 pb-8 text-white max-w-[420px] mx-auto">
-      {/* Onglets Communauté / Partenaires (comme Parcours / Progrès) */}
-      <div className="flex rounded-xl bg-white/5 border border-white/10 p-1 mb-6">
-        <button
-          type="button"
-          onClick={() => setMainTab("communaute")}
-          className={`flex-1 rounded-lg py-2.5 text-sm font-medium transition-colors ${
-            mainTab === "communaute" ? "bg-white/15 text-white" : "text-white/60 hover:text-white/80"
-          }`}
-        >
-          Communauté
-        </button>
-        <button
-          type="button"
-          onClick={() => setMainTab("partenaires")}
-          className={`flex-1 rounded-lg py-2.5 text-sm font-medium transition-colors ${
-            mainTab === "partenaires" ? "bg-white/15 text-white" : "text-white/60 hover:text-white/80"
-          }`}
-        >
-          Partenaires
-        </button>
-      </div>
+    <div className="flex w-full flex-col gap-3 px-4 pb-4 text-white">
+      <Tabs value={mainTab} onChange={setMainTab} items={[["communaute", "Communauté"], ["partenaires", "Partenaires"]] as const} />
 
       {mainTab === "partenaires" ? (
-        /* === CONTENU PARTENAIRES === */
-        <section className="flex-1 space-y-6">
-          <header className="mb-4">
-            <h1 className="text-lg font-bold text-white">Partenaires de confiance</h1>
-            <p className="text-white/60 text-sm mt-0.5">
-              Librairies, santé, mode modeste, halal… des sites en phase avec ton bien-être.
-            </p>
-          </header>
-          {PARTENAIRES_PAR_DOMAINE.map((domaine) => (
-            <div
-              key={domaine.id}
-              className="rounded-2xl bg-white/5 border border-white/10 px-5 py-4"
-            >
-              <div className="flex items-center gap-2 mb-2">
-                <span className="text-xl" aria-hidden>{domaine.emoji}</span>
-                <h2 className="text-white font-semibold text-base">{domaine.label}</h2>
-              </div>
-              <p className="text-white/60 text-xs mb-4">{domaine.description}</p>
+        <section className="space-y-2">
+          <p className="px-1 text-sm text-white/70">Des sites de confiance, en phase avec ton bien-être.</p>
+          {PARTENAIRES_PAR_DOMAINE.map((domaine, i) => (
+            <Fold key={domaine.id} title={domaine.label} note={domaine.description} icon={domaine.emoji} open={i === 0}>
               <ul className="space-y-2">
                 {domaine.liens.map((lien, i) => (
                   <li key={i}>
@@ -347,159 +306,36 @@ export default function CommunityPage() {
                   </li>
                 ))}
               </ul>
-            </div>
+            </Fold>
           ))}
         </section>
       ) : (
         <>
-      <header className="mb-6">
-        <h1 className="text-xl font-bold tracking-tight text-white">Communauté</h1>
-        <p className="text-white/60 text-sm mt-1">
-          Classement 30 jours — motive-toi avec les autres
-        </p>
-      </header>
+          <section>
+            <h1 className="sr-only">Communauté</h1>
+            <h2 className="mb-2 px-1 text-[15px] font-bold">Mon score</h2>
+            <div className="grid grid-cols-3 gap-2">
+              <Stat value={score} label="points" tone="text-amber-200" />
+              <Stat value={`${progress?.completedDays ?? 0}/30`} label="jours validés" />
+              <Stat
+                value={!progress?.challengeDay ? "⏳" : progress.challengeDay > 30 || progress.isCompleted ? "🏁" : "🔥"}
+                label={!progress?.challengeDay ? "Pas commencé" : progress.challengeDay > 30 || progress.isCompleted ? "Terminé" : "En cours"}
+              />
+            </div>
+          </section>
 
-      {/* A) Cadeaux + Instagram */}
-      <section className="mb-6 rounded-2xl bg-amber-500/10 border border-amber-400/25 px-5 py-5">
-        <h2 className="text-amber-200 font-semibold text-base mb-2">🎁 Cadeaux</h2>
-        <p className="text-white/85 text-sm leading-relaxed mb-4">
-          Chaque mois, tirage au sort parmi les meilleurs. Lots : vêtements islamiques, Coran, sadaqa, etc.
-        </p>
-        {INSTAGRAM_URL ? (
-          <a
-            href={INSTAGRAM_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 border border-white/20 py-2.5 px-4 text-white font-medium text-sm hover:opacity-90 transition-opacity"
-          >
-            <InstagramIcon className="w-5 h-5" />
-            Voir sur Instagram
-          </a>
-        ) : (
-          <span className="inline-flex items-center gap-2 rounded-xl bg-white/10 border border-white/20 py-2.5 px-4 text-white/60 text-sm">
-            <InstagramIcon className="w-5 h-5" />
-            Instagram bientôt disponible
-          </span>
-        )}
-      </section>
-
-      {/* B) Mon profil communauté */}
-      <section className="mb-6 rounded-2xl bg-white/5 border border-white/10 px-5 py-5">
-        <h2 className="text-white font-semibold text-base mb-4">Mon profil communauté</h2>
-        <div className="space-y-4">
-          <div>
-            <label className="block text-white/70 text-sm mb-1">Pseudo (3–20 caractères)</label>
-            <input
-              type="text"
-              value={displayName}
-              onChange={(e) => setDisplayName(e.target.value)}
-              placeholder="ex: AbdErrahman"
-              maxLength={20}
-              className="w-full rounded-xl bg-black/30 border border-white/20 px-4 py-2.5 text-white placeholder-white/40 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-white/70 text-sm mb-1">Instagram (optionnel, avec ou sans @)</label>
-            <input
-              type="text"
-              value={instagramHandle}
-              onChange={(e) => setInstagramHandle(e.target.value)}
-              placeholder="@pseudo"
-              className="w-full rounded-xl bg-black/30 border border-white/20 px-4 py-2.5 text-white placeholder-white/40 text-sm"
-            />
-          </div>
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={consentPublic}
-              onChange={(e) => setConsentPublic(e.target.checked)}
-              className="rounded border-white/30 bg-black/30 text-amber-500 focus:ring-amber-500/50"
-            />
-            <span className="text-white/85 text-sm">J&apos;accepte d&apos;apparaître dans le classement</span>
-          </label>
-          <p className="text-white/50 text-xs">
-            Tu peux changer ton pseudo quand tu veux. Aucun email n&apos;est affiché.
-          </p>
-          <div className="flex flex-col gap-2">
-            <button
-              type="button"
-              onClick={handleSaveProfile}
-              disabled={saving || displayName.trim().length < 3 || displayName.trim().length > 20}
-              className="w-full rounded-xl bg-amber-500/40 border border-amber-400/50 py-3 text-amber-100 font-semibold text-sm hover:bg-amber-500/50 disabled:opacity-50 transition-colors"
-            >
-              {saving ? "Enregistrement…" : "Enregistrer"}
-            </button>
-            <button
-              type="button"
-              onClick={handleWithdraw}
-              disabled={withdrawing || !myEntry?.consent_public}
-              className="w-full rounded-xl border border-white/20 bg-white/5 py-2.5 text-white/80 text-sm font-medium hover:bg-white/10 disabled:opacity-50 transition-colors"
-            >
-              {withdrawing ? "…" : "Me retirer du classement"}
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* C) Mon score */}
-      <section className="mb-6 rounded-2xl bg-white/5 border border-white/10 px-5 py-5">
-        <h2 className="text-white font-semibold text-base mb-4">Mon score</h2>
-        <div className="flex flex-wrap gap-4 mb-4">
-          <div>
-            <span className="text-white/50 text-xs block">Score</span>
-            <span className="text-white font-bold text-lg">{score}</span>
-          </div>
-          <div>
-            <span className="text-white/50 text-xs block">Jours complétés</span>
-            <span className="text-white font-bold text-lg">{progress?.completedDays ?? 0} / 30</span>
-          </div>
-          <div>
-            <span className="text-white/50 text-xs block">Statut</span>
-            <span className="text-white font-medium">
-              {!progress?.challengeDay ? "Pas commencé" : progress.challengeDay > 30 || progress.isCompleted ? "Terminé ✅" : "En cours"}
+          <button type="button" onClick={() => openSheet("profil")} className={`flex min-h-14 w-full items-center gap-3 rounded-2xl px-4 text-left ${myEntry?.consent_public ? "border border-white/10 bg-white/[0.06]" : "border border-amber-400/40 bg-amber-500/20"}`}>
+            <span className="text-xl" aria-hidden>{myEntry?.consent_public ? "👤" : "🏅"}</span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[15px] font-semibold">{myEntry?.consent_public ? myEntry.display_name : "Rejoindre le classement"}</span>
+              <span className="block text-xs text-white/70">{myEntry?.consent_public ? "Tu es dans le classement. Ton score se met à jour tout seul." : "Choisis un pseudo, aucun email n'est affiché."}</span>
             </span>
-          </div>
-        </div>
-        {canPublishScore && (
-          <button
-            type="button"
-            onClick={handlePublishScore}
-            disabled={publishing}
-            className="w-full rounded-xl bg-emerald-500/40 border border-emerald-400/50 py-2.5 text-emerald-100 font-medium text-sm hover:bg-emerald-500/50 disabled:opacity-50 transition-colors"
-          >
-            {publishing ? "Publication…" : "Publier mon score"}
+            <Chevron />
           </button>
-        )}
-      </section>
 
-      {/* D) Classement */}
-      <section className="mb-6 rounded-2xl bg-white/5 border border-white/10 px-5 py-5">
-        <h2 className="text-white font-semibold text-base mb-4">Classement</h2>
-        <div className="flex gap-2 mb-4">
-          <button
-            type="button"
-            onClick={() => setTab("30j")}
-            className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-              tab === "30j" ? "bg-amber-500/30 text-amber-200" : "bg-white/5 text-white/70 hover:bg-white/10"
-            }`}
-          >
-            Défi 30 jours
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab("semaine")}
-            className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-              tab === "semaine" ? "bg-amber-500/30 text-amber-200" : "bg-white/5 text-white/70 hover:bg-white/10"
-            }`}
-          >
-            Cette semaine
-          </button>
-        </div>
-        {tab === "semaine" && (
-          <p className="text-white/50 text-sm mb-4">Bientôt disponible.</p>
-        )}
-        {tab === "30j" && (
-          <>
+          <section className={`${CARD} p-3`}>
+            <h2 className="mb-2 px-1 text-[15px] font-bold">Classement du défi 30 jours</h2>
+            <div className="max-h-[46dvh] overflow-y-auto overscroll-contain">
             {leaderboardLoading && <LeaderboardSkeleton />}
             {!leaderboardLoading && leaderboardError && (
               <p className="text-amber-200/90 text-sm py-4">{leaderboardError}</p>
@@ -528,46 +364,76 @@ export default function CommunityPage() {
                 ))}
               </ul>
             )}
-          </>
-        )}
-      </section>
+            </div>
+          </section>
 
-      {/* E) Tirage cadeaux */}
-      <section className="mb-6 rounded-2xl bg-amber-500/10 border border-amber-400/25 px-5 py-5">
-        <h2 className="text-amber-200 font-semibold text-base mb-2">Tirage cadeaux</h2>
-        <p className="text-white/85 text-sm leading-relaxed mb-4">
-          Fin de mois : tirage parmi le TOP 20 ayant terminé le défi. Renseigne ton Instagram et participe.
-        </p>
-        {myEntry?.eligible_for_draw ? (
-          <p className="rounded-xl bg-emerald-500/20 border border-emerald-400/40 py-3 px-4 text-emerald-200 text-sm font-medium text-center">
-            Tu participes au tirage ce mois ✅
-          </p>
-        ) : canJoinDraw ? (
-          <button
-            type="button"
-            onClick={handleJoinDraw}
-            disabled={joiningDraw}
-            className="w-full rounded-xl bg-amber-500/40 border border-amber-400/50 py-3 text-amber-100 font-semibold text-sm hover:bg-amber-500/50 disabled:opacity-50 transition-colors"
-          >
-            {joiningDraw ? "…" : "Participer au tirage"}
+          <button type="button" onClick={() => openSheet("cadeaux")} className={`${CARD} flex min-h-14 w-full items-center gap-3 px-4 text-left`}>
+            <span className="text-xl" aria-hidden>🎁</span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] font-semibold">Tirage cadeaux du mois</span>
+              <span className="block text-xs text-white/70">{myEntry?.eligible_for_draw ? "Tu participes ce mois ✅" : "Vêtements, Coran, sadaqa…"}</span>
+            </span>
+            <Chevron />
           </button>
-        ) : (
-          <p className="text-white/60 text-sm">
-            Pour participer : termine les 30 jours, accepte d&apos;apparaître dans le classement et renseigne ton Instagram.
+        </>
+      )}
+
+      {sheet === "profil" && (
+        <Sheet title="Mon profil communauté" onClose={() => closeSheet()}>
+          <div className="space-y-3">
+            <label className="block text-sm text-white/75">
+              Pseudo (3 à 20 caractères)
+              <input type="text" value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="ex : AbdErrahman" maxLength={20} className={FIELD} />
+            </label>
+            <label className="block text-sm text-white/75">
+              Instagram (optionnel)
+              <input type="text" value={instagramHandle} onChange={(e) => setInstagramHandle(e.target.value)} placeholder="@pseudo" className={FIELD} />
+            </label>
+            <label className="flex min-h-11 cursor-pointer items-center gap-3">
+              <input type="checkbox" checked={consentPublic} onChange={(e) => setConsentPublic(e.target.checked)} className="h-5 w-5 accent-emerald-400" />
+              <span className="text-sm text-white/90">J&apos;accepte d&apos;apparaître dans le classement</span>
+            </label>
+            <button type="button" onClick={handleSaveProfile} disabled={saving || displayName.trim().length < 3 || displayName.trim().length > 20} className={BTN}>
+              {saving ? "Enregistrement…" : "Enregistrer"}
+            </button>
+            {myEntry?.consent_public && (
+              <button type="button" onClick={handleWithdraw} disabled={withdrawing} className={BTN_SOFT}>{withdrawing ? "…" : "Me retirer du classement"}</button>
+            )}
+          </div>
+        </Sheet>
+      )}
+
+      {sheet === "cadeaux" && (
+        <Sheet title="Tirage cadeaux du mois" onClose={() => closeSheet()}>
+          <p className="mb-3 text-sm leading-relaxed text-white/85">
+            Chaque fin de mois, tirage au sort parmi le TOP 20 ayant terminé le défi. Lots : vêtements islamiques, Coran, sadaqa, etc.
           </p>
-        )}
-      </section>
+          {myEntry?.eligible_for_draw ? (
+            <p className="mb-3 rounded-2xl bg-emerald-500/20 px-4 py-3 text-center text-sm font-semibold text-emerald-200">Tu participes au tirage ce mois ✅</p>
+          ) : canJoinDraw ? (
+            <button type="button" onClick={handleJoinDraw} disabled={joiningDraw} className={`${BTN} mb-3`}>{joiningDraw ? "…" : "Participer au tirage"}</button>
+          ) : (
+            <p className="mb-3 rounded-2xl bg-white/[0.06] px-4 py-3 text-sm text-white/75">
+              Pour participer : termine les 30 jours, accepte d&apos;apparaître dans le classement et renseigne ton Instagram.
+            </p>
+          )}
+          {INSTAGRAM_URL && (
+            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-purple-600 to-pink-600 text-sm font-semibold text-white">
+              <InstagramIcon className="h-5 w-5" />
+              Voir sur Instagram
+            </a>
+          )}
+        </Sheet>
+      )}
 
       {toast && (
         <div
-          className={`fixed bottom-24 left-1/2 -translate-x-1/2 z-50 rounded-full px-4 py-2 shadow-lg text-sm font-medium ${
+          className={`fixed bottom-24 left-1/2 -translate-x-1/2 z-[60] rounded-full px-4 py-2 shadow-lg text-sm font-medium ${
             toast.error ? "bg-red-500/90 text-white" : "bg-emerald-500/90 text-white"
           }`}
         >
           {toast.message}
         </div>
-      )}
-        </>
       )}
     </div>
   );

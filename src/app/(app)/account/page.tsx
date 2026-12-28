@@ -1,5 +1,6 @@
 "use client";
 
+import { BTN, BTN_SOFT, CARD } from "@/components/ui";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useUrlStep } from "@/lib/nav";
@@ -52,7 +53,7 @@ function CardRow({
     <Wrapper
       type={onClick ? "button" : undefined}
       onClick={onClick}
-      className="w-full flex items-center gap-3 rounded-xl bg-white/5 border border-white/10 px-4 py-3.5 text-left hover:bg-white/10 transition-colors"
+      className="flex min-h-12 w-full items-center gap-2 px-3 text-left active:bg-white/10 transition-colors"
     >
       <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${iconColor}`}>{icon}</span>
       <span className="flex-1 text-white/90 text-sm font-medium">{label}</span>
@@ -382,8 +383,8 @@ export default function AccountPage() {
   const showBackButton = view !== "list";
 
   return (
-    <div className="w-full flex flex-col px-6 pt-6 pb-8 text-white">
-      <header className="mb-6 flex items-center gap-4">
+    <div className="flex w-full flex-col px-4 pb-4 pt-1 text-white">
+      <header className="mb-3 flex items-center gap-3">
         {showBackButton && (
           <button
             type="button"
@@ -401,28 +402,25 @@ export default function AccountPage() {
             <img
               src={user.profileInfo.profilePhoto}
               alt=""
-              className="h-14 w-14 rounded-full object-cover border-2 border-white/20"
+              className="h-12 w-12 rounded-full object-cover border-2 border-white/20"
             />
           ) : (
-            <div className="h-14 w-14 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-white/60 text-xl font-semibold">
+            <div className="h-12 w-12 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-white/60 text-xl font-semibold">
               {(user.name || "?")[0]?.toUpperCase()}
             </div>
           )}
         </div>
         <div>
           <h1 className="text-xl font-bold tracking-tight text-white">{view === "list" ? "Compte" : view === "profil" ? "Mon profil" : view === "objectifs" ? "Objectifs" : view === "notifications" ? "Notifications" : "Plan"}</h1>
-          <p className="text-white/90 text-lg mt-0.5">Salam {user.name || "toi"}</p>
+          {view === "list" && <p className="text-sm text-white/75">Salam {user.name || "toi"}</p>}
         </div>
       </header>
 
       {view === "list" ? (
         /* === VUE LISTE (cards) === */
-        <section className="space-y-8">
+        <section className="space-y-3">
           <SubscriptionCard />
-          <div>
-            <h2 className="text-white/70 text-xs font-semibold uppercase tracking-wider mb-3">Paramètres</h2>
-            <div className="space-y-2">
-              {/* Carte "Rappels" supprimée — ne garder que Notifications */}
+          <div className={`${CARD} divide-y divide-white/[0.07] overflow-hidden`}>
               <CardRow
                 icon={<svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>}
                 label="Mon profil"
@@ -430,26 +428,14 @@ export default function AccountPage() {
                 iconColor="text-cyan-400"
               />
               <CardRow
-                icon={<svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>}
-                label="Horaires de prière"
-                onClick={() => router.push("/account/prayer-settings")}
-                iconColor="text-amber-400"
-              />
-              <CardRow
-                icon={<svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>}
-                label="Rappels planifiés (push)"
-                onClick={() => router.push("/settings/notifications")}
-                iconColor="text-indigo-400"
-              />
-              <CardRow
                 icon={<svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" /></svg>}
-                label="Objectifs"
+                label="Objectifs et péchés"
                 onClick={() => openView("objectifs")}
                 iconColor="text-emerald-400"
               />
               <CardRow
                 icon={<svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>}
-                label="Plan"
+                label="Plan et nombre d'actions"
                 onClick={() => openView("plan")}
                 iconColor="text-violet-400"
               />
@@ -459,76 +445,40 @@ export default function AccountPage() {
                 onClick={() => openView("notifications")}
                 iconColor="text-indigo-400"
               />
-            </div>
+              <CardRow
+                icon={<svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>}
+                label="Horaires de prière"
+                onClick={() => router.push("/account/prayer-settings")}
+                iconColor="text-amber-400"
+              />
           </div>
-
-          <div>
-            <h2 className="text-white/70 text-xs font-semibold uppercase tracking-wider mb-3">À propos</h2>
-            {/* Contact pour questions / infos */}
-            <div className="rounded-xl bg-blue-500/10 border border-blue-400/20 px-4 py-3.5 mb-3">
-              <p className="text-white/90 text-sm font-medium mb-1">Questions ou infos ?</p>
-              <p className="text-white/70 text-xs mb-3">
-                Pour toute question, demande d&apos;info ou retour, écris-nous à{" "}
-                <a href="mailto:contact.stopharam@gmail.com" className="text-blue-300 hover:text-blue-200 underline">contact.stopharam@gmail.com</a>. On te répond au plus vite.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  const subject = encodeURIComponent("Question / Info - StopHaram");
-                  const body = encodeURIComponent("Bonjour,\n\nJ'aurais besoin d'une info ou j'ai une question :\n\n");
-                  window.location.href = `mailto:contact.stopharam@gmail.com?subject=${subject}&body=${body}`;
-                }}
-                className="w-full rounded-xl bg-blue-500/30 border border-blue-400/40 py-2.5 text-blue-100 text-sm font-medium hover:bg-blue-500/40 transition-colors flex items-center justify-center gap-2"
-              >
-                <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
-                Envoyer un email
-              </button>
-            </div>
-            <div className="space-y-2">
+          <div className={`${CARD} divide-y divide-white/[0.07] overflow-hidden`}>
+              <CardRow
+                icon={<span className="text-lg font-bold" aria-hidden>?</span>}
+                label="Comment ça marche ?"
+                onClick={() => router.push("/fonctionnement")}
+                iconColor="text-emerald-400"
+              />
+              <CardRow
+                icon={<svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>}
+                label="Nous contacter"
+                onClick={() => window.location.href = `mailto:contact.stopharam@gmail.com?subject=${encodeURIComponent("Question / Info - StopHaram")}`}
+                iconColor="text-blue-400"
+              />
               <CardRow
                 icon={<svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" /></svg>}
                 label="Partager StopHaram"
                 onClick={handleShareApp}
                 iconColor="text-emerald-400"
               />
-              <CardRow
-                icon={<svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>}
-                label="Nous contacter"
-                onClick={() => window.location.href = "mailto:contact.stopharam@gmail.com"}
-                iconColor="text-blue-400"
-              />
-              <CardRow
-                icon={<svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>}
-                label="Conditions d'utilisation"
-                onClick={() => router.push("/cgu")}
-                iconColor="text-slate-400"
-              />
-              <CardRow
-                icon={<svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>}
-                label="Politique de confidentialité"
-                onClick={() => router.push("/confidentialite")}
-                iconColor="text-slate-400"
-              />
-              <CardRow
-                icon={<svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>}
-                label="Supprimer mon compte et mes données"
-                onClick={handleDeleteData}
-                iconColor="text-red-400"
-              />
-              <button
-                  type="button"
-                  onClick={() => void handleSignOut()}
-                  className="w-full flex items-center gap-3 rounded-xl bg-white/5 border border-white/10 px-4 py-3.5 text-left hover:bg-white/10 transition-colors text-white/70 text-sm font-medium"
-                >
-                  <svg className="h-5 w-5 text-white/50 shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                  </svg>
-                  Se déconnecter
-                </button>
-            </div>
           </div>
-
-          <p className="text-white/40 text-xs text-center mt-2">{account?.email}</p>
+          <button type="button" onClick={() => void handleSignOut()} className={BTN_SOFT}>Se déconnecter</button>
+          <div className="flex flex-wrap items-center justify-center gap-x-4 text-xs text-white/65">
+            <button type="button" onClick={() => router.push("/cgu")} className="min-h-9">Conditions d&apos;utilisation</button>
+            <button type="button" onClick={() => router.push("/confidentialite")} className="min-h-9">Confidentialité</button>
+            <button type="button" onClick={handleDeleteData} className="min-h-9 text-red-300">Supprimer mon compte et mes données</button>
+          </div>
+          <p className="text-center text-xs text-white/50">{account?.email}</p>
         </section>
       ) : (
         /* === CONTENU ONDLET (profil, objectifs, plan, notifications) === */
@@ -546,11 +496,13 @@ export default function AccountPage() {
             checked={reminderOn}
             onChange={(v) => void handleReminderChange(v)}
           />
+          <div className={`${CARD} overflow-hidden`}>
           <CardRow
             icon={<span aria-hidden>⏰</span>}
             label="Choisir l'heure du rappel"
             onClick={() => router.push("/settings/notifications")}
           />
+          </div>
           <div className="pt-4 border-t border-white/10">
             <button
               type="button"
@@ -566,20 +518,18 @@ export default function AccountPage() {
       )}
 
       {tab === "profil" && (
-        <section className="space-y-5">
-          <h2 className="text-white/80 text-sm font-medium">Tes informations</h2>
-
+        <section className="grid grid-flow-dense grid-cols-2 gap-3">
           {/* Photo de profil */}
-          <div className="flex flex-col items-center gap-4 py-2">
+          <div className="col-span-2 flex items-center gap-4">
             <div className="relative">
               {user.profileInfo?.profilePhoto ? (
                 <img
                   src={user.profileInfo.profilePhoto}
                   alt="Photo de profil"
-                  className="h-24 w-24 rounded-full object-cover border-2 border-white/20"
+                  className="h-16 w-16 rounded-full object-cover border-2 border-white/20"
                 />
               ) : (
-                <div className="h-24 w-24 rounded-full bg-white/10 border-2 border-white/20 flex items-center justify-center text-white/40 text-3xl">
+                <div className="h-16 w-16 rounded-full bg-white/10 border-2 border-white/20 flex items-center justify-center text-white/40 text-2xl">
                   👤
                 </div>
               )}
@@ -589,7 +539,7 @@ export default function AccountPage() {
                 </div>
               )}
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-1 flex-wrap gap-2">
               <input
                 ref={fileInputRef}
                 type="file"
@@ -615,8 +565,8 @@ export default function AccountPage() {
                   Supprimer
                 </button>
               )}
+              <p className="w-full text-xs text-white/55">Visible par toi seulement</p>
             </div>
-            <p className="text-white/50 text-xs text-center">Enregistrée sur ton compte, visible par toi seulement</p>
           </div>
 
           {/* Prénom */}
@@ -627,7 +577,7 @@ export default function AccountPage() {
               value={editName}
               onChange={(e) => setEditName(e.target.value)}
               placeholder="Ton prénom"
-              className="w-full rounded-xl bg-white/10 border border-white/20 px-4 py-3 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/50"
+              className="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2.5 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/50"
             />
           </div>
 
@@ -637,7 +587,7 @@ export default function AccountPage() {
             <select
               value={editGenre}
               onChange={(e) => setEditGenre(e.target.value as Genre)}
-              className="w-full rounded-xl bg-white/10 border border-white/20 px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400/50 appearance-none bg-[length:16px_16px] bg-[right_12px_center] bg-no-repeat"
+              className="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400/50 appearance-none bg-[length:16px_16px] bg-[right_12px_center] bg-no-repeat"
               style={selectStyle}
             >
               {GENRES.map((o) => (
@@ -655,7 +605,7 @@ export default function AccountPage() {
               <select
                 value={editVoilee}
                 onChange={(e) => setEditVoilee(e.target.value as Voilee)}
-                className="w-full rounded-xl bg-white/10 border border-white/20 px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400/50 appearance-none bg-[length:16px_16px] bg-[right_12px_center] bg-no-repeat"
+                className="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400/50 appearance-none bg-[length:16px_16px] bg-[right_12px_center] bg-no-repeat"
                 style={selectStyle}
               >
                 {VOILEE_OPTIONS.map((o) => (
@@ -677,14 +627,13 @@ export default function AccountPage() {
               value={editAge}
               onChange={(e) => setEditAge(e.target.value)}
               placeholder="Ex. 28"
-              className="w-full rounded-xl bg-white/10 border border-white/20 px-4 py-3 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+              className="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2.5 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             />
           </div>
 
           {/* Enfants */}
-          <div>
-            <label className="block text-white/70 text-xs font-medium mb-1.5">As-tu des enfants ?</label>
-            <p className="text-white/50 text-xs mb-2">Indique le nombre (0 si aucun)</p>
+          <div className="col-span-2">
+            <label className="block text-white/70 text-xs font-medium mb-1.5">As-tu des enfants ? (nombre, 0 si aucun)</label>
             <div className="flex gap-4">
               <div className="flex-1">
                 <label htmlFor="enfantsFilles" className="sr-only">Filles</label>
@@ -696,7 +645,7 @@ export default function AccountPage() {
                   value={editEnfantsFilles}
                   onChange={(e) => setEditEnfantsFilles(e.target.value)}
                   placeholder="Filles"
-                  className="w-full rounded-xl bg-white/10 border border-white/20 px-4 py-3 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                  className="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2.5 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                 />
               </div>
               <div className="flex-1">
@@ -709,7 +658,7 @@ export default function AccountPage() {
                   value={editEnfantsGarcons}
                   onChange={(e) => setEditEnfantsGarcons(e.target.value)}
                   placeholder="Garçons"
-                  className="w-full rounded-xl bg-white/10 border border-white/20 px-4 py-3 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                  className="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2.5 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                 />
               </div>
             </div>
@@ -721,7 +670,7 @@ export default function AccountPage() {
             <select
               value={editSituation}
               onChange={(e) => setEditSituation(e.target.value as SituationFamiliale)}
-              className="w-full rounded-xl bg-white/10 border border-white/20 px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400/50 appearance-none bg-[length:16px_16px] bg-[right_12px_center] bg-no-repeat"
+              className="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400/50 appearance-none bg-[length:16px_16px] bg-[right_12px_center] bg-no-repeat"
               style={selectStyle}
             >
               {SITUATIONS.map((o) => (
@@ -738,7 +687,7 @@ export default function AccountPage() {
             <select
               value={editLogement}
               onChange={(e) => setEditLogement(e.target.value as TypeLogement)}
-              className="w-full rounded-xl bg-white/10 border border-white/20 px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400/50 appearance-none bg-[length:16px_16px] bg-[right_12px_center] bg-no-repeat"
+              className="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400/50 appearance-none bg-[length:16px_16px] bg-[right_12px_center] bg-no-repeat"
               style={selectStyle}
             >
               {LOGEMENT_OPTIONS.map((o) => (
@@ -755,7 +704,7 @@ export default function AccountPage() {
             <select
               value={editStatut}
               onChange={(e) => setEditStatut(e.target.value as StatutPro)}
-              className="w-full rounded-xl bg-white/10 border border-white/20 px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400/50 appearance-none bg-[length:16px_16px] bg-[right_12px_center] bg-no-repeat"
+              className="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400/50 appearance-none bg-[length:16px_16px] bg-[right_12px_center] bg-no-repeat"
               style={selectStyle}
             >
               {STATUTS.map((o) => (
@@ -774,7 +723,7 @@ export default function AccountPage() {
               value={editVille}
               onChange={(e) => setEditVille(e.target.value)}
               placeholder="Ex. Paris"
-              className="w-full rounded-xl bg-white/10 border border-white/20 px-4 py-3 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/50"
+              className="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2.5 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/50"
             />
           </div>
 
@@ -784,7 +733,7 @@ export default function AccountPage() {
             <select
               value={editPrie}
               onChange={(e) => setEditPrie(e.target.value as PratiqueJour)}
-              className="w-full rounded-xl bg-white/10 border border-white/20 px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400/50 appearance-none bg-[length:16px_16px] bg-[right_12px_center] bg-no-repeat"
+              className="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400/50 appearance-none bg-[length:16px_16px] bg-[right_12px_center] bg-no-repeat"
               style={selectStyle}
             >
               {PRIE_OPTIONS.map((o) => (
@@ -801,7 +750,7 @@ export default function AccountPage() {
             <select
               value={editConverti}
               onChange={(e) => setEditConverti(e.target.value as Converti)}
-              className="w-full rounded-xl bg-white/10 border border-white/20 px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400/50 appearance-none bg-[length:16px_16px] bg-[right_12px_center] bg-no-repeat"
+              className="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400/50 appearance-none bg-[length:16px_16px] bg-[right_12px_center] bg-no-repeat"
               style={selectStyle}
             >
               {CONVERTI_OPTIONS.map((o) => (
@@ -815,7 +764,7 @@ export default function AccountPage() {
           <button
             type="button"
             onClick={handleSaveProfil}
-            className="w-full rounded-xl bg-emerald-500/20 border border-emerald-400/40 py-3.5 text-emerald-200 font-semibold hover:bg-emerald-500/30 transition-colors mt-2"
+            className={`${BTN} col-span-2 mt-1`}
           >
             {saved ? "Enregistré ✓" : "Enregistrer"}
           </button>

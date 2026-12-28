@@ -29,13 +29,12 @@ import { todayKey } from "@/lib/date";
 import { hasDonToday } from "@/lib/sadaqaStorage";
 import { getDefiDaysStatus, setDefiDayStatus, unvalidateDefiDay } from "@/lib/defiDaysStatus";
 import { addDefiDayPoints, addActionPoint, flyPointToBadge } from "@/lib/pointsGratitude";
-import { getLevelFromDay, LEVEL_EMOJIS, LEVEL_NAMES } from "@/lib/defiLevels";
-import StopHaramLogo from "@/components/brand/StopHaramLogo";
+import { getLevelFromDay, LEVEL_EMOJIS } from "@/lib/defiLevels";
+import DefiBar from "@/components/DefiBar";
+import { BTN, CARD, Chevron, Sheet, Stat } from "@/components/ui";
 import ShareCard from "@/components/ShareCard";
-import LockedFeatureCard from "@/components/LockedFeatureCard";
 import { APP_URL, shareWithNative, copyToClipboard } from "@/lib/share";
 import { useAuthStatus } from "@/components/auth/AuthProvider";
-import { compressImageToBase64 } from "@/lib/profilePhoto";
 import {
   getDhikrMatinCountsForToday,
   incrementDhikrMatin,
@@ -222,8 +221,8 @@ export default function HomePage() {
   const elapsed = formatElapsed(streakMs);
   const [stats, setStats] = useState<{ tempted: number; resisted: number }>({ tempted: 0, resisted: 0 });
   const [whyStop, setWhyStop] = useState("");
-  const [whyStopEditing, setWhyStopEditing] = useState(false);
-  const [whyStopDraft, setWhyStopDraft] = useState("");
+  const [whyStopDraft, setWhyStopDraft] = useState<string | null>(null);
+  const [allShown, setAllShown] = useState(false);
   const [challengeDay, setChallengeDay] = useState<number>(0);
   const [startDateISO, setStartDateISO] = useState<string | null>(null);
   const { value: modal, open: openModal, close } = useUrlStep("voir");
@@ -242,9 +241,6 @@ export default function HomePage() {
   const [dhikrDoneToday, setDhikrDoneToday] = useState(false);
   const [sadaqaDoneToday, setSadaqaDoneToday] = useState(false);
   const [defiStatus, setDefiStatus] = useState<Record<number, "validated" | "failed">>({});
-  const [profilePhoto, setProfilePhoto] = useState<string | null>(null);
-  const [photoUploading, setPhotoUploading] = useState(false);
-  const photoFileInputRef = useRef<HTMLInputElement>(null);
   const [dhikrMatinCounts, setDhikrMatinCounts] = useState<DhikrMatinCounts | null>(null);
   const [dhikrSoirDoneToday, setDhikrSoirDoneToday] = useState(false);
   const [dhikrSoirCounts, setDhikrSoirCounts] = useState<DhikrSoirCounts | null>(null);
@@ -281,7 +277,6 @@ export default function HomePage() {
     }
     setSadaqaDoneToday(hasDonToday());
     setDefiStatus(getDefiDaysStatus());
-    setProfilePhoto(u?.profileInfo?.profilePhoto ?? null);
     // Re-lit le nom à chaque affichage de la page (ex. retour du profil après modification)
     const legacyName = typeof window === "undefined" ? null : window.localStorage.getItem("user_name");
     setName(u?.name?.trim() || getProfile()?.name?.trim() || legacyName?.trim() || "");
@@ -333,6 +328,15 @@ export default function HomePage() {
 
   const currentStatut = getCurrentStatut(streakDays);
 
+  const nextStatut = STATUTS.find((x) => x.minDays > streakDays);
+  const toNext = nextStatut ? (streakMs / 86_400_000 - currentStatut.minDays) / (nextStatut.minDays - currentStatut.minDays) : 1;
+  const user = getUser();
+  const indexed = shownItems(actionItems, actionLabels).map((item, i) => ({ item, i }));
+  const isCommon = (title: string) => title === "Invocations du matin" || title === "Invocations avant de dormir";
+  const mine = indexed.filter(({ item }) => !isCommon(item.title));
+  const common = indexed.filter(({ item }) => isCommon(item.title));
+  const dayDone = isDayDone(actionItems);
+
   const ratio = stats.tempted > 0 ? Math.round((100 * stats.resisted) / stats.tempted) : null;
 
   const handleJeVaisCraquer = () => {
@@ -343,55 +347,18 @@ export default function HomePage() {
     router.push("/urgence");
   };
 
-  const startEditWhyStop = () => {
-    setWhyStopDraft(whyStop);
-    setWhyStopEditing(true);
-  };
-
   const saveWhyStop = () => {
     const user = getUser();
     if (!user) return;
-    const text = whyStopDraft.trim();
+    const text = (whyStopDraft ?? whyStop).trim();
     const updated = {
       ...user,
       profileInfo: { ...user.profileInfo, whyStop: text || undefined },
     };
     saveUser(updated);
     setWhyStop(text);
-    setWhyStopEditing(false);
-  };
-
-  const cancelEditWhyStop = () => {
-    setWhyStopEditing(false);
-    setWhyStopDraft("");
-  };
-
-  const handlePhotoClick = () => {
-    if (profilePhoto) {
-      openModal("photo");
-    } else {
-      router.push("/account");
-    }
-  };
-
-  const handlePhotoSelectFromHome = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !file.type.startsWith("image/")) return;
-    e.target.value = "";
-    setPhotoUploading(true);
-    try {
-      const u = getUser();
-      if (!u) return;
-      const dataUrl = await compressImageToBase64(file);
-      const updated = { ...u, profileInfo: { ...u.profileInfo, profilePhoto: dataUrl } };
-      saveUser(updated);
-      setProfilePhoto(dataUrl);
-      closeModal();
-    } catch {
-      // ignore
-    } finally {
-      setPhotoUploading(false);
-    }
+    setWhyStopDraft(null);
+    closeModal();
   };
 
   const handleToggleActionByTitle = (title: string, fromEvent?: React.MouseEvent) => {
@@ -424,650 +391,185 @@ export default function HomePage() {
   };
 
   return (
-    <div className="w-full flex flex-col px-6 pt-2 pb-28 text-white">
-      <style dangerouslySetInnerHTML={{ __html: `
-        @keyframes stress-shake {
-          0%, 100% { transform: translateX(0) rotate(0deg); }
-          20% { transform: translateX(-2px) rotate(-3deg); }
-          40% { transform: translateX(2px) rotate(3deg); }
-          60% { transform: translateX(-1px) rotate(-2deg); }
-          80% { transform: translateX(1px) rotate(2deg); }
-        }
-        .stress-emoji { display: inline-block; animation: stress-shake 0.8s ease-in-out infinite; }
-        @keyframes statut-bounce {
-          0%, 100% { transform: scale(1) translateY(0); }
-          50% { transform: scale(1.1) translateY(-3px); }
-        }
-        .statut-icon-animated { animation: statut-bounce 1.2s ease-in-out infinite; }
-        @keyframes action-pulse {
-          0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.4); }
-          50% { opacity: 0.95; transform: scale(1.01); box-shadow: 0 0 12px 2px rgba(52, 211, 153, 0.25); }
-        }
-        .action-todo { animation: action-pulse 2s ease-in-out infinite; }
-        .action-todo:hover { animation: none; }
-        @keyframes orb-glow {
-          0%, 100% { filter: brightness(1) saturate(1.2); box-shadow: 0 0 20px 8px rgba(52, 211, 153, 0.25), 0 0 40px 16px rgba(34, 197, 94, 0.15), inset 0 0 30px rgba(255,255,255,0.08); }
-          50% { filter: brightness(1.15) saturate(1.35); box-shadow: 0 0 28px 12px rgba(52, 211, 153, 0.35), 0 0 56px 20px rgba(34, 197, 94, 0.2), inset 0 0 40px rgba(255,255,255,0.12); }
-        }
-        @keyframes orb-rotate {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
-        .home-streak-orb {
-          animation: orb-glow 3s ease-in-out infinite;
-        }
-        .home-streak-orb-inner {
-          animation: orb-rotate 8s linear infinite;
-        }
-      `}} />
-
-      <header className="mb-8 flex items-start justify-between gap-4">
-        <div className="flex items-start gap-3 min-w-0">
-          <button
-            type="button"
-            onClick={handlePhotoClick}
-            className="shrink-0 h-10 w-10 rounded-full overflow-hidden border-2 border-white/20 hover:border-white/30 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-400/50 mt-0.5"
-            aria-label={profilePhoto ? "Voir ou modifier ma photo" : "Mon compte"}
-          >
-            {profilePhoto ? (
-              <img src={profilePhoto} alt="" className="h-full w-full object-cover" />
-            ) : (
-              <div className="h-full w-full bg-white/10 flex items-center justify-center text-white/60 text-sm font-semibold">
-                {(name || "?")[0]?.toUpperCase()}
-              </div>
-            )}
+    <div className="flex w-full flex-col gap-3 px-4 pb-4 text-white">
+      {/* Série sans rechute + défi */}
+      <section className="rounded-3xl border border-emerald-400/30 bg-gradient-to-br from-emerald-500/25 to-emerald-500/5 p-4">
+        <div className="flex items-center gap-4">
+          <button type="button" onClick={() => openModal("statut")} aria-label={`Mon statut : ${currentStatut.label}`} className="relative h-[92px] w-[92px] shrink-0">
+            <svg viewBox="0 0 92 92" className="absolute inset-0 -rotate-90" aria-hidden>
+              <circle cx="46" cy="46" r="41" fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="7" />
+              <circle cx="46" cy="46" r="41" fill="none" stroke="#34d399" strokeWidth="7" strokeLinecap="round" pathLength={100} strokeDasharray={`${Math.max(2, toNext * 100)} 100`} />
+            </svg>
+            <span className="flex h-full flex-col items-center justify-center">
+              <span className="text-3xl leading-none" aria-hidden>{currentStatut.emoji}</span>
+              <span className="mt-1 max-w-[70px] truncate text-[11px] font-semibold text-emerald-100">{currentStatut.label}</span>
+            </span>
           </button>
-          <input
-            type="file"
-            accept="image/*"
-            ref={photoFileInputRef}
-            onChange={handlePhotoSelectFromHome}
-            className="hidden"
-            aria-hidden
-          />
-          <div className="min-w-0 -mt-1 -mb-8">
-            <StopHaramLogo size={200} variant="dark" className="block" />
+          <div className="min-w-0 flex-1">
+            <p className="break-words text-sm text-white/75">{name ? `Salam ${name}` : "Salam"}</p>
+            <p className="text-3xl font-extrabold leading-tight tabular-nums">{formatStreak(streakDays)}</p>
+            <p className="text-sm text-emerald-200">sans rechute</p>
+            <p className="mt-0.5 text-xs tabular-nums text-white/65">
+              {elapsed.days > 0 && `${elapsed.days}j `}
+              {String(elapsed.hours).padStart(2, "0")}h {String(elapsed.minutes).padStart(2, "0")}min {String(elapsed.seconds).padStart(2, "0")}s
+            </p>
           </div>
+          <button type="button" onClick={() => openModal("partage")} aria-label="Partager mon résultat" className="-mr-1 flex h-11 w-11 shrink-0 items-center justify-center self-start rounded-full text-white/70 active:bg-white/10">
+            <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden><path d="M12 16V4m0 0L8 8m4-4l4 4M5 13v5a2 2 0 002 2h10a2 2 0 002-2v-5" /></svg>
+          </button>
         </div>
-        {!isGuest && (
-        <button
-          type="button"
-          onClick={() => openModal("statut")}
-          className="statut-icon-animated flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 border border-white/20 text-xl hover:bg-white/15 hover:animate-none transition-colors"
-          aria-label="Voir mon statut"
-          title={currentStatut.label}
-        >
-          {currentStatut.emoji}
-        </button>
+        {challengeDay > 0 && (
+          <button type="button" onClick={() => router.push("/parcours")} className="mt-3 block w-full border-t border-white/10 pt-3 text-left">
+            <span className="mb-2 flex items-center justify-between text-xs">
+              <span className="font-semibold text-white/85">Défi 30 jours</span>
+              <span className="tabular-nums text-white/75">Jour {challengeDay}/{DEFI_JOURS} · Niveau {getLevelFromDay(challengeDay)} {LEVEL_EMOJIS[getLevelFromDay(challengeDay)]}</span>
+            </span>
+            <DefiBar day={challengeDay} status={defiStatus} />
+          </button>
         )}
-      </header>
-
-      {/* Modal photo de profil : voir en grand + modifier */}
-      {modal === "photo" && profilePhoto && (
-        <div
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/80 px-4"
-          onClick={() => closeModal()}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Photo de profil"
-        >
-          <div
-            className="w-full max-w-[320px] flex flex-col items-center gap-4"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <img
-              src={profilePhoto}
-              alt="Photo de profil"
-              className="w-64 h-64 rounded-full object-cover border-4 border-white/30 shadow-xl"
-            />
-            <div className="flex gap-3">
-              <button
-                type="button"
-                onClick={() => photoFileInputRef.current?.click()}
-                disabled={photoUploading}
-                className="rounded-xl bg-emerald-500/80 hover:bg-emerald-500 text-white font-semibold px-5 py-2.5 disabled:opacity-60"
-              >
-                {photoUploading ? "Chargement…" : "Modifier"}
-              </button>
-              <button
-                type="button"
-                onClick={() => closeModal()}
-                className="rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold px-5 py-2.5"
-              >
-                Fermer
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Modal Réalisations / Statuts (masqué en mode essai) */}
-      {!isGuest && modal === "statut" && (
-        <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 px-4 pb-8 pt-8"
-          onClick={() => closeModal()}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="statut-modal-title"
-        >
-          <div
-            className="w-full max-w-[420px] max-h-[85vh] overflow-y-auto rounded-2xl bg-[#0a1f12] border border-white/20 shadow-xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/10 bg-[#0a1f12]/95 px-5 py-4 backdrop-blur-sm">
-              <h2 id="statut-modal-title" className="text-lg font-bold text-white">
-                Réalisations
-              </h2>
-              <button
-                type="button"
-                onClick={() => closeModal()}
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white/80 hover:bg-white/15"
-                aria-label="Fermer"
-              >
-                <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-            <div className="px-5 py-4 space-y-4">
-              <p className="text-white/70 text-sm">Ton statut actuel</p>
-              <div className="rounded-xl bg-emerald-500/20 border border-emerald-400/40 px-4 py-4">
-                <div className="flex items-center gap-3">
-                  <span className="text-2xl">{currentStatut.emoji}</span>
-                  <div>
-                    <p className="font-semibold text-white">{currentStatut.label}</p>
-                    <p className="text-emerald-200/90 text-sm mt-0.5">{currentStatut.description}</p>
-                  </div>
-                </div>
-              </div>
-              <p className="text-white/70 text-sm pt-2">Tous les statuts</p>
-              <div className="space-y-2">
-                {STATUTS.map((s) => {
-                  const unlocked = isStatutUnlocked(s, streakDays);
-                  return (
-                    <div
-                      key={s.id}
-                      className={`rounded-xl border px-4 py-3 ${
-                        unlocked
-                          ? "bg-white/10 border-white/20"
-                          : "bg-white/5 border-white/10 opacity-60"
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <span className="text-xl">{unlocked ? s.emoji : "🔒"}</span>
-                        <div className="flex-1 min-w-0">
-                          <p className={`font-medium ${unlocked ? "text-white" : "text-white/60"}`}>
-                            {s.label}
-                          </p>
-                          <p className="text-white/50 text-xs mt-0.5">
-                            {unlocked ? s.description : `Débloque en tenant ${s.minDays} jour${s.minDays > 1 ? "s" : ""} sans rechute`}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Cadre prioritaire en haut : [Prénom], tu es sur la bonne voie depuis X jours */}
-      <div className="rounded-2xl bg-emerald-500/20 border-2 border-emerald-400/40 px-5 py-5 shadow-lg mb-2 relative overflow-visible">
-        <>
-            <button
-              type="button"
-              onClick={() => openModal("partage")}
-              className="absolute top-3 right-3 z-10 p-2 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition-colors"
-              aria-label="Partager mon résultat"
-              title="Partager mon résultat"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
-              </svg>
-            </button>
-            {/* Cercle lumineux animé (inspiré QUITTTR) */}
-            <div className="flex justify-center mb-4">
-              <div
-                className="home-streak-orb relative w-24 h-24 sm:w-28 sm:h-28 rounded-full flex items-center justify-center overflow-hidden"
-                aria-hidden
-              >
-                <div
-                  className="home-streak-orb-inner absolute inset-0 w-full h-full rounded-full"
-                  style={{
-                    background: "conic-gradient(from 0deg, #34d399 0deg, #22d3ee 72deg, #a78bfa 144deg, #f472b6 216deg, #fbbf24 288deg, #34d399 360deg)",
-                  }}
-                />
-                <div
-                  className="absolute inset-[15%] rounded-full bg-[#0a1f12]/90"
-                  aria-hidden
-                />
-                <div
-                  className="absolute inset-[22%] rounded-full border border-white/25"
-                  aria-hidden
-                />
-              </div>
-            </div>
-            <p className="text-emerald-200 text-sm font-semibold text-center mb-3">
-              {name ? (
-                <>
-                  <span className="text-white">{name}</span>, tu es sur la bonne voie depuis
-                </>
-              ) : (
-                "Tu es sur la bonne voie depuis"
-              )}
-            </p>
-            <div className="text-center">
-              <p className="text-3xl sm:text-4xl font-bold text-white tabular-nums">{formatStreak(streakDays)}</p>
-              <p className="text-base sm:text-2xl font-bold text-white/95 tabular-nums mt-2">
-                {elapsed.days > 0 && `${elapsed.days}j `}
-                {String(elapsed.hours).padStart(2, "0")}h {String(elapsed.minutes).padStart(2, "0")}min {String(elapsed.seconds).padStart(2, "0")}s
-              </p>
-            </div>
-            <p className="text-emerald-200/90 text-xs text-center mt-2">sans rechute</p>
-            <p className="text-white/90 text-lg text-center mt-3 font-medium" dir="rtl" lang="ar" aria-label="Al hamdou lillah">الحمد لله</p>
-        </>
-      </div>
-
-      {/* Modale partage : message motivant avant de partager */}
-      {modal === "partage" && (
-        <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 px-4 pb-8 pt-8"
-          onClick={() => closeModal()}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="share-nudge-title"
-        >
-          <div
-            className="w-full max-w-[360px] rounded-2xl bg-[#0a1f12] border border-emerald-400/30 shadow-xl p-5"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <p id="share-nudge-title" className="text-emerald-200 font-semibold text-center mb-2">
-              Partage ton résultat
-            </p>
-            <p className="text-white/85 text-sm text-center leading-relaxed mb-5">
-              Envoie ton avancée à tes proches : ça te motive et peut encourager quelqu&apos;un à te rejoindre sur le chemin. Chaque partage compte.
-            </p>
-            <div className="flex flex-col gap-2">
-              <button
-                type="button"
-                onClick={handleShareResult}
-                className="w-full rounded-xl bg-emerald-500/30 border border-emerald-400/50 py-3 text-emerald-200 font-semibold text-sm hover:bg-emerald-500/40 transition-colors"
-              >
-                Partager maintenant
-              </button>
-              <button
-                type="button"
-                onClick={() => closeModal()}
-                className="w-full rounded-xl bg-white/10 border border-white/20 py-2.5 text-white/70 text-sm font-medium hover:bg-white/15 transition-colors"
-              >
-                Plus tard
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      </section>
 
       <button
         type="button"
-        onClick={() => router.push("/fonctionnement")}
-        className="block w-full py-3 text-center text-emerald-300/90 hover:text-emerald-200 text-xs font-medium underline mb-3 transition-colors"
+        onClick={handleJeVaisCraquer}
+        className="flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-2xl border border-red-400/50 bg-red-600/85 px-4 text-white shadow-lg shadow-red-950/40 active:scale-[0.98] transition"
       >
-        Comment ça marche ?
+        <span className="text-xl" aria-hidden>😰</span>
+        <span className="text-base font-bold">Je vais craquer</span>
+        <span className="text-xs text-red-100">Ô Allah, aide-moi 🤲</span>
       </button>
 
-      <section className="flex flex-col gap-6 pb-28">
-        {/* Bloc : Défi 30 jours — verrouillé en mode essai */}
-        {isGuest ? (
-          <LockedFeatureCard
-            title="Défi 30 jours"
-            description="Suivi de ton parcours sur 30 jours, niveaux et validation des jours."
-          />
-        ) : (
-        <div className={`rounded-2xl px-5 py-4 ${challengeDay === 0 ? "bg-amber-500/15 border-2 border-amber-400/50 ring-1 ring-amber-400/30" : "bg-white/5 border border-white/10"}`}>
-          <div className="flex flex-col gap-1 mb-3">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span className={`text-sm font-semibold ${challengeDay === 0 ? "text-amber-200" : "text-white/80"}`}>Défi 30 jours</span>
-                {challengeDay >= 1 && challengeDay <= DEFI_JOURS && (
-                  <span
-                    className="flex h-7 items-center gap-1.5 rounded-lg bg-amber-500/20 border border-amber-400/40 px-2 text-sm"
-                    title={LEVEL_NAMES[getLevelFromDay(challengeDay)] ?? ""}
-                  >
-                    <span>{LEVEL_EMOJIS[getLevelFromDay(challengeDay)] ?? "⭐"}</span>
-                    <span className="text-amber-200 font-medium">Niveau {getLevelFromDay(challengeDay)}</span>
-                  </span>
-                )}
-              </div>
-              {challengeDay >= 1 && challengeDay <= DEFI_JOURS && (
-                <span className="text-white/60 text-xs tabular-nums">Jour {challengeDay}/{DEFI_JOURS}</span>
-              )}
-            </div>
-            {startDateISO && (
-              <p className="text-white/50 text-xs">
-                Depuis le {new Date(startDateISO + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}
-              </p>
-            )}
-          </div>
-          <div className="grid grid-cols-10 gap-1.5 mb-3">
-            {Array.from({ length: DEFI_JOURS }, (_, i) => {
-              const d = i + 1;
-              const status = defiStatus[d];
-              const isPast = d < challengeDay;
-              const isCurrent = d === challengeDay;
-              const showCheck = status === "validated";
-              const showCross = status === "failed" || (isPast && status !== "validated");
+      {modal === "statut" && (
+        <Sheet title="Mes statuts" onClose={closeModal}>
+          <ul className="space-y-1.5">
+            {STATUTS.map((s) => {
+              const unlocked = isStatutUnlocked(s, streakDays);
+              const current = s.id === currentStatut.id;
               return (
-                <div
-                  key={d}
-                  className={`flex h-8 w-full min-w-0 items-center justify-center rounded-md text-sm font-bold ${
-                    showCheck
-                      ? "bg-emerald-500/50 text-emerald-100 border border-emerald-400/60"
-                      : showCross
-                      ? "bg-red-500/40 text-red-100 border border-red-400/50"
-                      : isCurrent
-                      ? "bg-white/25 text-white border border-white/40 ring-1 ring-emerald-400/50"
-                      : "bg-white/5 text-white/30 border border-white/10"
-                  }`}
-                  title={
-                    showCheck
-                      ? `Jour ${d} validé`
-                      : showCross
-                      ? `Jour ${d} échoué`
-                      : isCurrent
-                      ? `Jour ${d} en cours`
-                      : `Jour ${d}`
-                  }
-                  aria-label={showCheck ? `Jour ${d} validé` : showCross ? `Jour ${d} échoué` : `Jour ${d}`}
-                >
-                  {showCheck ? "✓" : showCross ? "✗" : isCurrent ? d : ""}
-                </div>
+                <li key={s.id} className={`flex min-h-12 items-center gap-3 rounded-2xl px-3 py-1.5 ${current ? "border border-emerald-400/50 bg-emerald-500/25" : "bg-white/[0.06]"}`}>
+                  <span className="text-xl" aria-hidden>{unlocked ? s.emoji : "🔒"}</span>
+                  <span className={`flex-1 text-sm font-semibold ${unlocked ? "text-white" : "text-white/65"}`}>{s.label}</span>
+                  <span className="text-xs text-white/65">{current ? "Statut actuel" : `${s.minDays} jour${s.minDays > 1 ? "s" : ""}`}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </Sheet>
+      )}
+
+      {modal === "partage" && (
+        <Sheet title="Partage ton résultat" onClose={closeModal}>
+          <p className="mb-4 text-sm leading-relaxed text-white/85">
+            Envoie ton avancée à tes proches : ça te motive et peut encourager quelqu&apos;un à te rejoindre sur le chemin.
+          </p>
+          <button type="button" onClick={handleShareResult} className={BTN}>Partager maintenant</button>
+        </Sheet>
+      )}
+
+      {/* Actions du jour */}
+      {challengeDay === 0 ? (
+        <section className="rounded-3xl border border-amber-400/40 bg-amber-500/15 p-5 text-center">
+          <p className="text-lg font-bold">Prêt à commencer ?</p>
+          <p className="mb-4 mt-1 text-sm text-white/80">Ton plan est prêt. Lance ton défi de 30 jours pour débloquer tes actions du jour.</p>
+          <button type="button" onClick={() => router.push("/parcours")} className={BTN}>Aller dans Parcours</button>
+        </section>
+      ) : (
+        <section className={`${CARD} p-3`}>
+          <div className="flex items-center justify-between px-1 pb-2">
+            <h1 className="text-[15px] font-bold">{mine.length} actions du jour</h1>
+            <span className={`rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums ${dayDone ? "bg-emerald-400 text-emerald-950" : "bg-white/10 text-white/80"}`}>
+              {dayDone ? "Journée validée ✓" : `${mine.filter(({ item }) => isActionDoneToday(item.title, item.desc)).length}/${mine.length} faites`}
+            </span>
+          </div>
+          <div className="space-y-1.5">
+            {(allShown ? mine : mine.slice(0, 5)).map(({ item, i }, n) => {
+              const done = isActionDoneToday(item.title, item.desc);
+              return (
+                <button key={i} type="button" onClick={() => openModal(`action-${i}`)} className={`flex min-h-[52px] w-full items-center gap-3 rounded-2xl px-3 py-2 text-left active:scale-[0.99] transition ${done ? "bg-white/[0.04]" : "bg-emerald-500/15"}`}>
+                  <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${done ? "bg-emerald-400 text-emerald-950" : "border-2 border-emerald-400/60 text-emerald-200"}`} aria-hidden>{done ? "✓" : n + 1}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className={`block text-sm font-medium leading-snug ${done ? "text-white/55 line-through" : "text-white"}`}>{item.title}</span>
+                    {item.sin && user && <span className="block text-xs text-emerald-200/80">{getSinLabel(item.sin, user)}</span>}
+                  </span>
+                  <Chevron />
+                </button>
               );
             })}
           </div>
-          <p className={`text-xs text-center ${challengeDay === 0 ? "text-amber-200/90 font-medium" : "text-white/50"}`}>
-            {challengeDay >= DEFI_JOURS ? "Challenge terminé 🎉" : challengeDay === 0 ? "Va dans Parcours et clique sur Commencer quand tu es prêt" : "✓ validé · ✗ échoué"}
-          </p>
-        </div>
-        )}
-
-        {/* Actions du jour — visible pour tous (mode essai + compte) */}
-        <div className="rounded-2xl bg-white/5 border border-white/10 px-5 py-4">
-          {isGuest && (
-            <p className="text-emerald-200/90 text-sm font-semibold mb-3">Actions du jour</p>
+          {mine.length > 5 && !allShown && (
+            <button type="button" onClick={() => setAllShown(true)} className="mt-1 min-h-10 w-full text-sm font-semibold text-emerald-200">Voir les {mine.length - 5} autres</button>
           )}
-          <div>
-            {!isGuest && challengeDay === 0 ? (
-              <div className="text-center py-4">
-                <p className="text-amber-200/95 text-sm mb-3 font-medium">Commence ton défi dans Parcours pour débloquer tes actions du jour.</p>
-                <button
-                  type="button"
-                  onClick={() => router.push("/parcours")}
-                  className="rounded-xl bg-amber-500/40 border-2 border-amber-400/70 py-3 px-5 text-amber-100 font-bold text-sm hover:bg-amber-500/50 hover:border-amber-300/80 transition-colors shadow-lg shadow-amber-500/20"
-                >
-                  Aller dans Parcours
-                </button>
-              </div>
-            ) : (() => {
-              const itemsToCount = actionItems.length > 0 ? actionItems : actionLabels.map((l) => ({ title: l }));
-              const baseTitles = ["Invocations du matin", "Invocations avant de dormir"];
-              const actionsCount = itemsToCount.filter((item) => !baseTitles.includes(item.title)).length;
-              const allDone = isDayDone(itemsToCount);
+          <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+            {common.map(({ item, i }) => {
+              const done = isActionDoneToday(item.title, item.desc);
               return (
-                <>
-                  <div className="flex items-center justify-between gap-3 mb-1">
-                    <p className="text-emerald-200/90 text-sm font-semibold">{actionsCount} actions du jour</p>
-                    {allDone && (
-                      <span className="rounded-full bg-emerald-500/30 px-3 py-1 text-emerald-200 text-xs font-semibold">
-                        Journée validée ✓
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-white/60 text-xs mb-4">Tu valides ta journée en accomplissant les {actionsCount} actions. Les actions communes (★ matin, 🌙 soir) ne comptent pas dans ce nombre. Si tu rechutes, tu perds la validation du jour.</p>
-                  <div className="space-y-3">
-                    {(() => {
-                      const u = getUser();
-                      const itemsToShow = shownItems(actionItems, actionLabels);
-                      return itemsToShow.map((item, i) => {
-                        const id = String(i + 1) as ActionId;
-                        const isInvocationsMatin = item.title === "Invocations du matin";
-                        const isInvocationsSoir = item.title === "Invocations avant de dormir";
-                        const isBaseAction = isInvocationsMatin || isInvocationsSoir;
-                        const isDhikr = /dhikr|invocation/i.test(item.title);
-                        const done = isActionDoneToday(item.title, item.desc);
-                        const sinLabel = item.sin && u ? getSinLabel(item.sin, u) : null;
-                        const numberedIndex = itemsToShow.filter(
-                          (_, j) => j < i && itemsToShow[j].title !== "Invocations du matin" && itemsToShow[j].title !== "Invocations avant de dormir"
-                        ).length + 1;
-                        return (
-                        <button
-                          key={id}
-                          type="button"
-                          onClick={() => openModal(`action-${i}`)}
-                          className={`w-full rounded-xl border px-4 py-3.5 text-left flex items-start gap-3 transition-all ${
-                            done
-                              ? "bg-white/5 border-white/10 opacity-70 hover:opacity-90"
-                              : isBaseAction
-                                ? "border-amber-400/40 bg-amber-500/15 hover:bg-amber-500/20"
-                                : "action-todo bg-emerald-500/15 border-emerald-400/35 hover:bg-emerald-500/20"
-                          }`}
-                        >
-                          <span
-                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
-                              done
-                                ? "bg-emerald-500/30 text-emerald-200"
-                                : isBaseAction
-                                  ? "bg-amber-400/40 text-amber-100"
-                                  : item.sin === focusSin
-                                    ? "bg-amber-500/25 text-amber-200"
-                                    : "bg-emerald-500/20 text-emerald-200"
-                            }`}
-                            aria-hidden
-                            title={isBaseAction ? "Action de base pour tout le monde" : undefined}
-                          >
-                            {done ? "✓" : isInvocationsMatin ? "★" : isInvocationsSoir ? "🌙" : numberedIndex}
-                          </span>
-                          <div className="flex-1 min-w-0">
-                            <span className={`text-sm font-medium ${done ? "text-white/80 line-through" : "text-white"}`}>
-                              {item.title}
-                            </span>
-                            {isBaseAction && (
-                              <p className="text-xs mt-0.5 text-amber-200/90 font-medium">
-                                Action de base pour tout le monde
-                              </p>
-                            )}
-                            {sinLabel && !isBaseAction && (
-                              <p className="text-xs mt-0.5 text-emerald-200/70">
-                                → {sinLabel}
-                              </p>
-                            )}
-                            {isDhikr && done && (
-                              <span className="inline-block mt-1 rounded-full bg-emerald-500/30 px-2 py-0.5 text-emerald-200 text-xs font-semibold">
-                                Terminé
-                              </span>
-                            )}
-                          </div>
-                        </button>
-                      );
-                    });
-                    })()}
-                  </div>
-                  {/* Ajouter une action de soi-même — ex. sadaqa (masqué en mode essai) */}
-                  {!isGuest && (
-                  <div className="mt-4 pt-4 border-t border-white/10">
-                    <p className="text-emerald-200/90 text-sm font-semibold mb-2">Ajouter une action de toi-même</p>
-                    <p className="text-white/60 text-xs mb-3">Une action en plus qui compte pour ta journée.</p>
-                    <button
-                      type="button"
-                      onClick={() => router.push("/sadaqa")}
-                      className="w-full rounded-xl border border-amber-400/35 bg-amber-500/15 hover:bg-amber-500/20 px-4 py-3.5 text-left flex items-center gap-3 transition-all"
-                    >
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm bg-amber-500/25 text-amber-200" aria-hidden>
-                        🤲
-                      </span>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-white">
-                          Faire une sadaqa (don)
-                        </p>
-                        <p className="text-amber-200/80 text-xs mt-0.5">La sadaqa efface le péché comme l&apos;eau éteint le feu.</p>
-                        {sadaqaDoneToday && (
-                          <span className="inline-block mt-1 text-emerald-200/90 text-xs">
-                            Tu as déjà fait un don aujourd&apos;hui — tu peux en refaire si tu veux.
-                          </span>
-                        )}
-                      </div>
-                      <span className="text-white/40 shrink-0" aria-hidden>
-                        <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                        </svg>
-                      </span>
-                    </button>
-                  </div>
-                  )}
-                </>
+                <button key={i} type="button" onClick={() => openModal(`action-${i}`)} className={`flex min-h-[52px] items-center gap-2 rounded-2xl px-3 py-2 text-left ${done ? "bg-white/[0.04]" : "bg-amber-500/15"}`}>
+                  <span className="text-lg" aria-hidden>{done ? "✅" : item.title === "Invocations du matin" ? "🌅" : "🌙"}</span>
+                  <span className={`text-xs font-medium leading-tight ${done ? "text-white/55 line-through" : "text-amber-100"}`}>{item.title}</span>
+                </button>
               );
-            })()}
+            })}
           </div>
-        </div>
+        </section>
+      )}
 
-        {/* Bloc : Mon but en arrêtant mes péchés — verrouillé en mode essai */}
-        {isGuest ? (
-          <LockedFeatureCard
-            title="Mon but en arrêtant mes péchés"
-            description="Écris ta motivation pour te rappeler pourquoi tu avances."
-          />
-        ) : (
-        <div className="rounded-2xl bg-white/5 border border-white/10 px-5 py-4 but-scintille">
-          <div className="flex items-start justify-between gap-3 mb-3">
-            <div className="flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-white/70 text-sm font-medium" aria-hidden>?</span>
-              <span className="text-white/80 text-sm font-medium">Mon but en arrêtant mes péchés est …</span>
-            </div>
-            {!whyStopEditing && (
-              <button
-                type="button"
-                onClick={startEditWhyStop}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white/60 hover:bg-white/10 hover:text-white/80 transition-colors"
-                aria-label="Modifier la phrase"
-              >
-                <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                </svg>
-              </button>
-            )}
-          </div>
-          {whyStopEditing ? (
-            <div className="space-y-3">
-              <textarea
-                value={whyStopDraft}
-                onChange={(e) => setWhyStopDraft(e.target.value)}
-                placeholder="Ex. me rapprocher d'Allah et devenir une meilleure personne."
-                rows={4}
-                className="w-full rounded-xl bg-white/10 border border-white/20 px-4 py-3 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 resize-none"
-              />
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={saveWhyStop}
-                  className="flex-1 rounded-xl bg-emerald-500/20 border border-emerald-400/40 py-2.5 text-emerald-200 text-sm font-medium hover:bg-emerald-500/30 transition-colors"
-                >
-                  Enregistrer
-                </button>
-                <button
-                  type="button"
-                  onClick={cancelEditWhyStop}
-                  className="rounded-xl bg-white/10 py-2.5 px-4 text-white/70 text-sm font-medium hover:bg-white/15 transition-colors"
-                >
-                  Annuler
-                </button>
-              </div>
-            </div>
-          ) : (
-            <p className="text-white/90 text-sm leading-relaxed whitespace-pre-wrap min-h-[2.5rem]">
-              {whyStop || "Ex. me rapprocher d'Allah. Clique sur le crayon pour modifier."}
-            </p>
-          )}
-        </div>
-        )}
-
-        {/* Bloc : Tenté / Résisté — verrouillé en mode essai */}
-        {isGuest ? (
-          <LockedFeatureCard
-            title="Tes victoires face à la tentation"
-            description="Compte les fois où tu as résisté et vois ta progression."
-          />
-        ) : (
-        <div className="rounded-2xl bg-white/5 border border-white/10 px-5 py-5">
-          <p className="text-white/80 text-sm font-semibold mb-4 text-center">
-            Tes victoires face à la tentation
-          </p>
-          <div className="grid grid-cols-2 gap-4 mb-4">
-            <div className="rounded-xl bg-amber-500/15 border border-amber-400/30 py-3 px-4 text-center">
-              <p className="text-2xl font-bold text-amber-200 tabular-nums">{stats.tempted}</p>
-              <p className="text-amber-200/80 text-xs mt-0.5">fois tenté</p>
-            </div>
-            <div className="rounded-xl bg-emerald-500/20 border border-emerald-400/40 py-3 px-4 text-center">
-              <p className="text-2xl font-bold text-emerald-200 tabular-nums">{stats.resisted}</p>
-              <p className="text-emerald-200/80 text-xs mt-0.5">fois résisté</p>
-            </div>
-          </div>
-          {stats.tempted > 0 ? (
-            <div className="space-y-2">
-              <div className="h-2 rounded-full bg-white/10 overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-emerald-400/80 transition-all duration-500"
-                  style={{ width: `${Math.min(100, ratio ?? 0)}%` }}
-                />
-              </div>
-              <p className="text-white/70 text-xs text-center">
-                Tu tiens bon dans <span className="font-semibold text-emerald-300">{ratio}%</span> des cas
-              </p>
-            </div>
-          ) : (
-            <p className="text-white/50 text-xs text-center">
-              Tu n&apos;as pas encore eu besoin d&apos;aide — continue comme ça.
-            </p>
-          )}
-        </div>
-        )}
-
-        {/* Bloc Communauté : Invite un proche (toujours visible) */}
-        <ShareCard
-          title="🤝 Invite un proche"
-          description="StopHaram est plus facile à tenir à deux. Invite quelqu'un à rejoindre les Stopprs et faites le chemin ensemble."
-          shareTitle="StopHaram"
-          shareText={`Je viens de commencer StopHaram. Rejoins-moi et on se fait un défi à 2 pour reprendre le contrôle.\n➡️ Installe l'app ici : ${APP_URL}`}
-          primaryLabel="Partager l'invitation"
-          secondaryLabel="Copier le message"
-          copyLinkLabel="Copier le lien"
-        />
-
-        {/* Rappel prière + Horaires */}
-        <PrayerTimesCard />
-
-        {/* Quiz du jour */}
-        <QuizLudiqueBlock />
-
-        <p className="text-white/50 text-sm leading-relaxed max-w-[320px]">
-          Allah voit tes efforts, même ceux que personne ne voit.
-        </p>
+      {/* Raccourcis */}
+      <section className="grid grid-cols-3 gap-2" aria-label="Raccourcis">
+        {([
+          ["📖", "Quiz du jour", () => openModal("quiz")],
+          ["🕌", "Prières", () => openModal("prieres")],
+          ["🤲", sadaqaDoneToday ? "Sadaqa ✓" : "Sadaqa", () => router.push("/sadaqa")],
+          ["🎯", "Mon but", () => openModal("but")],
+          ["🏆", "Mes victoires", () => openModal("victoires")],
+          ["🤝", "Inviter", () => openModal("inviter")],
+        ] as const).map(([icon, label, go]) => (
+          <button key={label} type="button" onClick={go} className={`${CARD} flex min-h-[72px] flex-col items-center justify-center gap-1 px-1 active:bg-white/15 transition`}>
+            <span className="text-2xl leading-none" aria-hidden>{icon}</span>
+            <span className="text-xs font-medium text-white/85">{label}</span>
+          </button>
+        ))}
       </section>
 
-      {/* Bouton Je vais craquer — fixe, reste visible au scroll (rouge alerte mais pas fort, type bouton panique) */}
-      <div className="fixed bottom-20 left-0 right-0 z-20 flex justify-center px-6 max-w-[420px] mx-auto">
-        <button
-          type="button"
-          onClick={handleJeVaisCraquer}
-          className="w-full rounded-2xl bg-red-950 border-2 border-red-500/60 py-3 text-white font-semibold text-base hover:bg-red-900 hover:border-red-500/70 focus:outline-none focus:ring-2 focus:ring-red-500/50 transition-all shadow-lg flex flex-col items-center gap-0.5"
-        >
-          <span className="text-base flex items-center gap-2">
-            <span className="stress-emoji">😰</span>
-            Je vais craquer
-          </span>
-          <span className="text-red-200 font-medium text-xs">O Allah aide-moi 🤲</span>
-        </button>
-      </div>
+      {modal === "quiz" && <Sheet title="Quiz du jour" onClose={closeModal}><QuizLudiqueBlock /></Sheet>}
+      {modal === "prieres" && <Sheet title="Horaires de prière" onClose={closeModal}><PrayerTimesCard /></Sheet>}
+      {modal === "inviter" && (
+        <Sheet title="Inviter un proche" onClose={closeModal}>
+          <ShareCard
+            description="StopHaram est plus facile à tenir à deux. Invite quelqu'un à rejoindre les Stopprs et faites le chemin ensemble."
+            shareTitle="StopHaram"
+            shareText={`Je viens de commencer StopHaram. Rejoins-moi et on se fait un défi à 2 pour reprendre le contrôle.\n➡️ Installe l'app ici : ${APP_URL}`}
+            primaryLabel="Partager l'invitation"
+            secondaryLabel="Copier le message"
+            copyLinkLabel="Copier le lien"
+          />
+        </Sheet>
+      )}
+      {modal === "but" && (
+        <Sheet title="Mon but" onClose={closeModal}>
+          <label htmlFor="mon-but" className="mb-2 block text-sm text-white/75">Mon but en arrêtant mes péchés est…</label>
+          <textarea
+            id="mon-but"
+            value={whyStopDraft ?? whyStop}
+            onChange={(e) => setWhyStopDraft(e.target.value)}
+            placeholder="Ex. me rapprocher d'Allah et devenir une meilleure personne."
+            rows={4}
+            className="mb-3 w-full resize-none rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/50"
+          />
+          <button type="button" onClick={saveWhyStop} className={BTN}>Enregistrer</button>
+        </Sheet>
+      )}
+      {modal === "victoires" && (
+        <Sheet title="Tes victoires face à la tentation" onClose={closeModal}>
+          <div className="grid grid-cols-2 gap-2">
+            <Stat value={stats.tempted} label="fois tenté" tone="text-amber-200" />
+            <Stat value={stats.resisted} label="fois résisté" tone="text-emerald-200" />
+          </div>
+          <p className="mt-4 text-center text-sm text-white/75">
+            {ratio !== null ? <>Tu tiens bon dans <strong className="text-emerald-300">{ratio}%</strong> des cas.</> : "Tu n'as pas encore eu besoin d'aide, continue comme ça."}
+          </p>
+          <p className="mt-2 text-center text-sm text-white/60">Allah voit tes efforts, même ceux que personne ne voit.</p>
+        </Sheet>
+      )}
 
       {/* Modal détail action — explication + bouton Validée */}
       {selectedActionIndex !== null && (() => {
@@ -1081,54 +583,10 @@ export default function HomePage() {
         const done = isActionDoneToday(item.title, item.desc);
         const sinLabel = item.sin && u ? getSinLabel(item.sin, u) : null;
         return (
-          <div
-            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm px-4 pb-8 sm:pb-0"
-            onClick={() => closeModal()}
-            role="presentation"
-          >
-            <div
-              className="w-full max-w-lg rounded-2xl bg-slate-900 border border-white/15 shadow-xl overflow-hidden"
-              onClick={(e) => e.stopPropagation()}
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="action-detail-title"
-            >
-              <div className="p-6 max-h-[85vh] overflow-y-auto">
-                <div className="flex items-start justify-between gap-3 mb-4">
-                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-lg font-bold ${
-                    item.title === "Invocations du matin"
-                      ? "bg-amber-400/40 text-amber-100"
-                      : item.title === "Invocations avant de dormir"
-                        ? "bg-indigo-400/40 text-indigo-100"
-                        : "bg-emerald-500/25 text-emerald-200"
-                  }`}>
-                    {item.title === "Invocations du matin"
-                      ? "★"
-                      : item.title === "Invocations avant de dormir"
-                        ? "🌙"
-                        : itemsToShow.filter(
-                            (_, j) =>
-                              j < selectedActionIndex &&
-                              itemsToShow[j].title !== "Invocations du matin" &&
-                              itemsToShow[j].title !== "Invocations avant de dormir"
-                          ).length + 1}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => closeModal()}
-                    className="text-white/50 hover:text-white/80 transition-colors p-1"
-                    aria-label="Fermer"
-                  >
-                    <svg className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                  </button>
-                </div>
-                <h2 id="action-detail-title" className="text-xl font-semibold text-white mb-2">
-                  {item.title}
-                </h2>
+          <Sheet title={item.title} onClose={closeModal}>
+              <div className="mb-4">
                 {sinLabel && (
-                  <p className="text-emerald-200/80 text-sm mb-4">→ {sinLabel}</p>
+                  <p className="text-emerald-200/80 text-sm mb-3">{sinLabel}</p>
                 )}
                 <div className="prose prose-invert prose-sm max-w-none mb-5">
                   <p className="text-white/90 leading-relaxed">
@@ -1143,12 +601,12 @@ export default function HomePage() {
                   );
                   return (
                     <blockquote className="border-l-4 border-emerald-500/50 pl-4 py-2 text-white/70 text-sm italic">
-                      « {text} » — {ref}
+                      « {text} » {ref}
                     </blockquote>
                   );
                 })()}
               </div>
-              <div className="p-4 pt-0 flex flex-col gap-2">
+              <div className="flex flex-col gap-2">
                 {done ? (
                   <>
                     <button
@@ -1204,16 +662,9 @@ export default function HomePage() {
                       onClick={() => {
                         router.replace("/dhikr/matin");
                       }}
-                      className="w-full rounded-xl bg-emerald-500/25 border border-emerald-400/50 py-3.5 text-emerald-200 font-semibold hover:bg-emerald-500/35 transition-colors"
+                      className={BTN}
                     >
                       Ouvrir les invocations du matin
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => closeModal()}
-                      className="w-full rounded-xl bg-white/10 border border-white/20 py-2.5 text-white/80 text-sm"
-                    >
-                      Fermer
                     </button>
                   </div>
                 ) : item.title === "Invocations avant de dormir" ? (
@@ -1226,16 +677,9 @@ export default function HomePage() {
                       onClick={() => {
                         router.replace("/dhikr/soir");
                       }}
-                      className="w-full rounded-xl bg-emerald-500/25 border border-emerald-400/50 py-3.5 text-emerald-200 font-semibold hover:bg-emerald-500/35 transition-colors"
+                      className={BTN}
                     >
                       Ouvrir les invocations avant de dormir
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => closeModal()}
-                      className="w-full rounded-xl bg-white/10 border border-white/20 py-2.5 text-white/80 text-sm"
-                    >
-                      Fermer
                     </button>
                   </div>
                 ) : foisTarget != null ? (
@@ -1255,7 +699,7 @@ export default function HomePage() {
                         }
                       }}
                       disabled={done}
-                      className={`w-full rounded-xl border py-4 px-4 flex items-center justify-between transition-colors ${
+                      className={`w-full rounded-2xl border min-h-20 px-5 flex items-center justify-between transition-colors ${
                         done
                           ? "bg-emerald-500/20 border-emerald-400/40 text-emerald-200"
                           : "bg-white/10 border-white/20 text-white hover:bg-white/15 active:scale-[0.98]"
@@ -1266,13 +710,6 @@ export default function HomePage() {
                         {foisCount}<span className="text-white/50 font-normal">/{foisTarget}</span>
                       </span>
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => closeModal()}
-                      className="w-full rounded-xl bg-white/10 border border-white/20 py-2.5 text-white/80 text-sm"
-                    >
-                      Fermer
-                    </button>
                   </div>
                 ) : isDhikr ? (
                   <button
@@ -1280,7 +717,7 @@ export default function HomePage() {
                     onClick={() => {
                       router.replace("/dhikr/matin");
                     }}
-                    className="w-full rounded-xl bg-amber-500/30 border border-amber-400/50 py-3.5 text-amber-200 font-semibold hover:bg-amber-500/40 transition-colors"
+                    className={BTN}
                   >
                     Aller au dhikr
                   </button>
@@ -1291,14 +728,13 @@ export default function HomePage() {
                       handleToggleActionByTitle(item.title, e);
                       closeModal();
                     }}
-                    className="w-full rounded-xl bg-emerald-500/30 border border-emerald-400/50 py-3.5 text-emerald-200 font-semibold hover:bg-emerald-500/40 transition-colors"
+                    className={BTN}
                   >
-                    Validée
+                    C&apos;est fait ✓
                   </button>
                 )}
               </div>
-            </div>
-          </div>
+          </Sheet>
         );
       })()}
     </div>

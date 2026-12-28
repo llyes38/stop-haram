@@ -9,6 +9,7 @@ import {
   type SadaqaCause,
 } from "@/lib/sadaqaData";
 import BackButton from "@/components/BackButton";
+import { Fold } from "@/components/ui";
 import { addDon } from "@/lib/sadaqaStorage";
 
 const AMOUNT_PRESETS = [5, 10, 20, 50] as const;
@@ -65,8 +66,8 @@ export default function SadaqaPage() {
   const partnerLogoUrl = selected ? getPartnerLogoUrl(selected) : null;
 
   return (
-    <div className="w-full flex flex-col px-6 pt-8 pb-8 text-white max-w-[420px] mx-auto">
-      <header className="mb-6">
+    <div className="w-full flex flex-col px-4 pt-3 pb-4 text-white max-w-[420px] mx-auto">
+      <header className="mb-4">
         <div className="flex items-center gap-3">
           <BackButton onClick={() => (selected ? close() : nav.back("/home"))} />
           <h1 className="text-xl font-bold tracking-tight text-white">Sadaqa</h1>
@@ -76,39 +77,16 @@ export default function SadaqaPage() {
         </p>
       </header>
 
-      {/* Hadith + verset */}
-      <div className="rounded-2xl bg-amber-500/10 border border-amber-400/25 px-5 py-4 mb-6">
-        <p className="text-amber-200 font-semibold text-sm mb-2">Hadith</p>
-        <p className="text-white/95 text-base mb-2" dir="rtl">
-          {SADAQA_HADITH.ar}
-        </p>
-        <p className="text-white/90 text-sm italic mb-4">&quot;{SADAQA_HADITH.fr}&quot;</p>
-        <p className="text-amber-200/80 text-xs">{SADAQA_HADITH.ref}</p>
-        <div className="mt-4 pt-4 border-t border-amber-400/20">
-          <p className="text-amber-200 font-semibold text-sm mb-1">Verset</p>
-          <p className="text-white/90 text-sm italic">&quot;{SADAQA_VERSE.text}&quot;</p>
-          <p className="text-amber-200/80 text-xs mt-1">{SADAQA_VERSE.ref}</p>
-        </div>
-      </div>
-
       {!selected ? (
         <>
-          <p className="text-white/80 text-sm mb-3">
-            Choisis une cause, puis donne directement sur la page du partenaire.
-          </p>
-          <div className="rounded-xl bg-amber-500/10 border border-amber-400/20 px-4 py-3 mb-4">
-            <p className="text-amber-200/90 text-xs font-medium mb-1">Projets sadaqa</p>
-            <p className="text-white/80 text-xs leading-relaxed">
-              Les dons se font sur le site de chaque association partenaire. Tu seras redirigé vers leur page sécurisée.
-            </p>
-          </div>
-          <div className="grid gap-3">
+          <p className="mb-3 text-sm text-white/80">Choisis une cause. Tu donnes ensuite sur le site sécurisé de l&apos;association partenaire.</p>
+          <div className="grid gap-2">
             {SADAQA_CAUSES.map((c) => (
               <button
                 key={c.id}
                 type="button"
                 onClick={() => open(c.id)}
-                className="w-full rounded-xl bg-white/5 border border-white/10 px-4 py-4 text-left flex items-center gap-4 hover:bg-white/10 transition-colors"
+                className="w-full rounded-xl bg-white/5 border border-white/10 px-3 py-2.5 text-left flex items-center gap-3 hover:bg-white/10 transition-colors"
               >
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-500/20 text-lg">
                   {c.icon}
@@ -134,6 +112,15 @@ export default function SadaqaPage() {
                 </span>
               </button>
             ))}
+          </div>
+          <div className="mt-3">
+            <Fold title="Hadith et verset" icon="📖">
+              <p className="mb-2 text-lg leading-loose" dir="rtl" lang="ar">{SADAQA_HADITH.ar}</p>
+              <p className="text-sm italic text-white/90">« {SADAQA_HADITH.fr} »</p>
+              <p className="mb-4 mt-1 text-xs text-amber-200/80">{SADAQA_HADITH.ref}</p>
+              <p className="text-sm italic text-white/90">« {SADAQA_VERSE.text} »</p>
+              <p className="mt-1 text-xs text-amber-200/80">{SADAQA_VERSE.ref}</p>
+            </Fold>
           </div>
         </>
       ) : done ? (

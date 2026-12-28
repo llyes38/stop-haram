@@ -22,7 +22,8 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: system-ui, -apple-system, Roboto, "Segoe UI", sans-serif;
+  -webkit-tap-highlight-color: transparent;
 }
 
 @keyframes stress-shake {
@@ -89,4 +90,15 @@ body {
 }
 .but-scintille {
   animation: but-scintille 2.2s ease-in-out infinite;
+}
+
+/* Fenêtres du bas, blocs repliables */
+@keyframes sheet-up { from { transform: translateY(100%); } }
+@keyframes sheet-fade { from { opacity: 0; } }
+.sheet { animation: sheet-up 0.26s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.sheet-back { animation: sheet-fade 0.2s ease-out; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold[open] .fold-arrow { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
