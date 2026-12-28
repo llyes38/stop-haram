@@ -32,12 +32,14 @@ Upstash et QStash ne servent plus.
 | `STRIPE_PRICE_ID_OFFRIR_MONTHLY`, `STRIPE_PRICE_ID_OFFRIR_ANNUAL` | prix des cadeaux |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | clés des notifications : `npx web-push generate-vapid-keys` |
 | `VAPID_MAILTO` | `mailto:` suivi de l'email de contact |
-| `CRON_SECRET` | donné à l'étape 4 |
 | `OPENAI_API_KEY` | OpenAI, pour « Se confier » |
 
-## 4. Rappels automatiques
+## 4. Notifications automatiques
 
-SQL Editor, coller `supabase/rappels-toutes-les-5-minutes.sql`, puis Run. La valeur affichée est `CRON_SECRET` : la copier dans Vercel, puis redéployer.
+1. SQL Editor, coller `supabase/migrations/20261229000000_notifications.sql`, puis Run. Il peut être relancé sans risque.
+2. Pour la version d'essai seulement : Vercel > Settings > Deployment Protection > « Protection Bypass for Automation », créer une clé, puis redéployer.
+
+Rien à copier : l'app donne son adresse au minuteur dès que quelqu'un enregistre un rappel. Le site en ligne remplace alors la version d'essai tout seul.
 
 ## 5. Vérifier
 
@@ -46,6 +48,6 @@ SQL Editor, coller `supabase/rappels-toutes-les-5-minutes.sql`, puis Run. La val
 3. Régler le rappel dix minutes plus tard, fermer l'app et attendre.
 4. Faire un vrai achat, vérifier la carte « Mon abonnement », puis résilier.
 
-Si un rappel n'arrive pas, regarder les derniers appels dans Supabase :
+Si un rappel n'arrive pas, regarder dans Supabase :
 `select status_code, content, created from net._http_response order by created desc limit 5;`
-401 : `CRON_SECRET` différent des deux côtés. 200 avec `"due":0` : personne n'a de rappel à cette heure.
+401 : la version d'essai refuse l'appel (clé Vercel absente ou changée). Aucune ligne : `select url, is_live from cron_targets;` est vide, il faut enregistrer un rappel dans l'app.

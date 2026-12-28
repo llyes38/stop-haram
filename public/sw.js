@@ -14,6 +14,7 @@ self.addEventListener("push", (event) => {
       body: data.body || "Pense à tes actions du jour.",
       icon: data.icon || "/icon-192.png",
       badge: "/badge.png",
+      ...(data.tag ? { tag: data.tag, renotify: true } : {}),
       vibrate: [300, 100, 300],
       data: { url: data.url || "/home" },
     })

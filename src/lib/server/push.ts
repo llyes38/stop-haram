@@ -2,7 +2,7 @@ import webpush from "web-push";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getSiteUrl } from "@/lib/siteUrl";
 
-export type PushMessage = { title: string; body: string; url: string };
+export type PushMessage = { title: string; body: string; url: string; tag?: string };
 export type PushResult = { sent: number; total: number };
 
 type Row = { endpoint: string; p256dh: string; auth: string };
@@ -23,7 +23,7 @@ function configure(): void {
 }
 
 /** Envoie un message sur tous les appareils d'un compte. Oublie les appareils désinscrits. */
-export async function sendPushToUser(userId: string, message: PushMessage): Promise<PushResult> {
+export async function sendPushToUser(userId: string, message: PushMessage, ttl = 6 * 3600): Promise<PushResult> {
   configure();
   const admin = createAdminClient();
   const { data, error } = await admin
@@ -39,7 +39,7 @@ export async function sendPushToUser(userId: string, message: PushMessage): Prom
         await webpush.sendNotification(
           { endpoint: row.endpoint, keys: { p256dh: row.p256dh, auth: row.auth } },
           payload,
-          { TTL: 6 * 3600, urgency: "high", timeout: 10_000 }
+          { TTL: ttl, urgency: "high", timeout: 10_000 }
         );
         return true;
       } catch (e) {

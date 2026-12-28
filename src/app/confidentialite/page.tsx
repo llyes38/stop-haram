@@ -21,7 +21,7 @@ export default function ConfidentialitePage() {
           enregistre qu&apos;avec ton accord, donné à la connexion.
         </li>
         <li>L&apos;état de ton abonnement. Ta carte bancaire est gérée par Stripe, on ne la voit jamais.</li>
-        <li>L&apos;heure de ton rappel et l&apos;adresse technique de ton téléphone pour les notifications.</li>
+        <li>L&apos;heure de ton rappel, la ville de tes heures de prière et l&apos;adresse technique de ton téléphone pour les notifications.</li>
         <li>Ton pseudo, ton score et ton Instagram, seulement si tu rejoins le classement. Les autres abonnés les voient.</li>
       </ul>
       <p>Avant la connexion, tes réponses restent sur ton téléphone.</p>
@@ -34,7 +34,6 @@ export default function ConfidentialitePage() {
       <h2>Qui nous aide à faire marcher l&apos;app</h2>
       <ul>
         <li>Supabase (comptes et données), Vercel (site), Stripe (paiement), OpenAI (compagnon).</li>
-        <li>Aladhan, qui reçoit la ville choisie pour calculer les heures de prière.</li>
         <li>Google, Apple ou Mozilla, qui transportent les notifications.</li>
         <li>Microsoft Clarity, seulement si tu acceptes. Les textes de l&apos;app sont masqués. <ConsentReset /></li>
       </ul>

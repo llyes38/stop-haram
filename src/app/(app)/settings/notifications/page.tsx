@@ -1,188 +1,231 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import BackButton from "@/components/BackButton";
-import { useNav } from "@/lib/nav";
+import CityPicker from "@/components/CityPicker";
 import PushPermission from "@/components/PushPermission";
+import { BTN_SOFT, CARD, Chevron, Fold } from "@/components/ui";
+import { useUrlStep } from "@/lib/nav";
+import { formatTime, LEADS, METHODS, PRAYERS, type PrayerPrefs } from "@/lib/prayer";
+import { loadPrayers, savePrayers, withCity, type City, type PrayerData } from "@/lib/prayersApi";
 import { defaultReminder, loadReminder, saveReminder, type ReminderPrefs } from "@/lib/reminders";
 import { usePushNotifications } from "@/lib/usePushNotifications";
 
-const TIMEZONES = [
-  "Europe/Paris",
-  "Europe/London",
-  "Europe/Brussels",
-  "Europe/Madrid",
-  "Africa/Algiers",
-  "Africa/Casablanca",
-  "Africa/Tunis",
-  "America/Montreal",
-  "America/New_York",
-  "America/Los_Angeles",
-  "Asia/Dubai",
-  "Asia/Istanbul",
-  "Africa/Douala",
-  "Africa/Abidjan",
-];
+const INPUT = "rounded-xl border border-white/20 bg-white/10 px-3 h-11 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400/50";
 
-export default function SettingsNotificationsPage() {
-  const nav = useNav();
-  const { status: pushStatus, error: pushError, enable } = usePushNotifications();
-  const [prefs, setPrefs] = useState<ReminderPrefs>(defaultReminder);
-  const [loaded, setLoaded] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
-  const timezones = TIMEZONES.includes(prefs.timezone) ? TIMEZONES : [prefs.timezone, ...TIMEZONES];
+function Switch({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <button type="button" role="switch" aria-label={label} aria-checked={checked} onClick={() => onChange(!checked)} className="-my-1 flex h-11 w-14 shrink-0 items-center justify-end">
+      <span className={`flex h-8 w-[52px] items-center rounded-full p-1 transition-colors ${checked ? "bg-emerald-500" : "bg-white/20"}`}>
+        <span className={`h-6 w-6 rounded-full bg-white shadow transition-transform ${checked ? "translate-x-5" : ""}`} />
+      </span>
+    </button>
+  );
+}
+
+/** Tout ce qui envoie une notification. Chaque choix s'enregistre tout seul. */
+export default function NotificationsPage() {
+  const { status, error: pushError, enable } = usePushNotifications();
+  const { value: sheet, open: openSheet, close: closeSheet } = useUrlStep("voir");
+  const [daily, setDaily] = useState<ReminderPrefs | null>(null);
+  const [prayer, setPrayer] = useState<PrayerData | null>(null);
+  const [note, setNote] = useState<{ text: string; bad?: boolean } | null>(null);
+  const [testing, setTesting] = useState(false);
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
 
   useEffect(() => {
-    loadReminder()
-      .then((saved) => saved && setPrefs(saved))
-      .catch((e: Error) => setError(e.message))
-      .finally(() => setLoaded(true));
+    Promise.all([loadReminder(), loadPrayers()]).then(
+      ([d, p]) => {
+        setDaily(d ?? { ...defaultReminder(), enabled: false });
+        setPrayer(p);
+      },
+      (e: Error) => setNote({ text: e.message, bad: true })
+    );
   }, []);
 
-  // Autoriser l'appareil suffit pour recevoir le rappel à l'heure affichée.
-  const handleEnable = async () => {
-    setError(null);
-    if (!(await enable())) return;
-    const next = { ...prefs, enabled: true };
-    setPrefs(next);
-    try {
-      await saveReminder(next);
-      setMessage(`C'est activé : un rappel par jour à ${next.time}.`);
-    } catch (err) {
-      setError((err as Error).message);
-    }
-  };
+  useEffect(() => {
+    if (!note || note.bad) return;
+    const id = setTimeout(() => setNote(null), 2500);
+    return () => clearTimeout(id);
+  }, [note]);
 
-  const handleSave = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSaving(true);
-    setError(null);
-    try {
-      if (prefs.enabled && pushStatus !== "subscribed" && !(await enable())) {
-        setError("Autorise d'abord les notifications sur cet appareil, sinon le rappel ne peut pas arriver.");
-        return;
+  /** Un enregistrement à la fois, dans l'ordre des choix. */
+  const save = (send: () => Promise<unknown>, undo: () => void) => {
+    queue.current = queue.current.then(send).then(
+      () => setNote({ text: "Enregistré ✓" }),
+      (e: Error) => {
+        undo();
+        setNote({ text: e.message, bad: true });
       }
-      await saveReminder(prefs);
-      nav.returnTo("/account");
-    } catch (err) {
-      setError((err as Error).message);
-    } finally {
-      setSaving(false);
-    }
+    );
   };
 
-  if (!loaded) {
-    return (
-      <div className="w-full flex flex-col px-6 pt-6 pb-8 text-white">
-        <p className="text-white/70 text-sm">Chargement…</p>
-      </div>
-    );
-  }
+  const allowed = async () => {
+    if (status === "subscribed" || (await enable())) return true;
+    setNote({ text: "Autorise d'abord les notifications sur ce téléphone.", bad: true });
+    return false;
+  };
 
+  const changeDaily = async (patch: Partial<ReminderPrefs>) => {
+    if (!daily || (patch.enabled && !(await allowed()))) return;
+    const next = { ...daily, ...patch, timezone: defaultReminder().timezone };
+    if (!next.time || !next.quietStart || !next.quietEnd) return;
+    setDaily(next);
+    save(() => saveReminder(next), () => setDaily(daily));
+  };
+
+  const applyPrayer = (next: PrayerPrefs) => {
+    const before = prayer;
+    setPrayer((p) => ({ today: p?.today ?? null, prefs: next }));
+    save(async () => {
+      const saved = await savePrayers(next);
+      setPrayer((p) => (p?.prefs === next ? { ...saved, prefs: next } : p));
+    }, () => setPrayer(before));
+  };
+
+  const togglePrayers = async (on: boolean) => {
+    if (on && !(await allowed())) return;
+    if (!prayer?.prefs) return openSheet("ville");
+    applyPrayer({ ...prayer.prefs, enabled: on });
+  };
+
+  const pickCity = (city: City) => {
+    closeSheet();
+    const old = prayer?.prefs ?? null;
+    applyPrayer(withCity(city, old, old ? old.enabled : status === "subscribed"));
+  };
+
+  const test = async () => {
+    if (!(await allowed())) return;
+    setTesting(true);
+    try {
+      const res = await fetch("/api/push/test", { method: "POST" });
+      const data = await res.json().catch(() => ({}));
+      setNote(res.ok ? { text: "Envoyée. Elle arrive dans quelques secondes." } : { text: data.error ?? "Erreur. Réessaie.", bad: true });
+    } catch {
+      setNote({ text: "Pas de connexion internet. Réessaie.", bad: true });
+    }
+    setTesting(false);
+  };
+
+  const p = prayer?.prefs;
   return (
-    <div className="w-full flex flex-col px-6 pt-6 pb-8 text-white">
-      <header className="mb-6">
-        <div className="flex items-center gap-3 mb-2">
-          <BackButton fallback="/account" />
-          <h1 className="text-xl font-bold tracking-tight text-white">Rappels planifiés</h1>
-        </div>
-        <p className="text-white/70 text-sm">Un rappel par jour à l&apos;heure de ton choix. Les heures sont dans ton fuseau.</p>
+    <div className="flex w-full flex-col gap-3 px-4 pb-4 pt-3 text-white">
+      <header className="flex items-center gap-3">
+        <BackButton fallback="/account" />
+        <h1 className="text-lg font-bold">Notifications</h1>
       </header>
 
-      <div className="mb-6">
-        <PushPermission status={pushStatus} error={pushError} onEnable={() => void handleEnable()} />
-        {message && <p role="status" className="mt-3 text-emerald-200 text-sm text-center">{message}</p>}
-      </div>
+      {status !== "subscribed" && <PushPermission status={status} error={pushError} onEnable={() => void enable()} />}
 
-      <form onSubmit={handleSave} className="space-y-6">
-        {/* Un seul bloc : Rappel quotidien */}
-        <div className="rounded-xl bg-white/5 border border-white/10 p-4 space-y-3">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <label className="text-white/90 text-sm font-medium block">Rappel quotidien</label>
-              <p className="text-white/55 text-xs mt-0.5">Recevoir une notification de rappel par jour (check-in, actions du jour) à l&apos;heure choisie.</p>
+      {!daily || !prayer ? (
+        !note && <p className="text-sm text-white/60">Chargement…</p>
+      ) : (
+        <>
+          <section className={`${CARD} p-4`}>
+            <div className="flex items-center gap-3">
+              <span className="text-2xl" aria-hidden>🕌</span>
+              <div className="min-w-0 flex-1">
+                <h2 className="font-bold">Prières</h2>
+                <p className="text-xs text-white/70">Un rappel à chaque prière, même app fermée</p>
+              </div>
+              <Switch label="Rappels de prière" checked={!!p?.enabled} onChange={(v) => void togglePrayers(v)} />
             </div>
-            <button
-              type="button"
-              role="switch"
-              aria-label="Rappel quotidien"
-              aria-checked={prefs.enabled}
-              onClick={() => setPrefs((p) => ({ ...p, enabled: !p.enabled }))}
-              className={`relative inline-flex h-6 w-11 shrink-0 rounded-full border border-transparent transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-400/50 ${prefs.enabled ? "bg-emerald-500" : "bg-white/20"}`}
-            >
-              <span className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${prefs.enabled ? "translate-x-5" : "translate-x-1"}`} style={{ top: "2px" }} />
+            <button type="button" onClick={() => openSheet("ville")} className="mt-3 flex min-h-12 w-full items-center gap-2 rounded-2xl bg-white/[0.06] px-3 text-left">
+              <span aria-hidden>📍</span>
+              <span className="flex-1 text-sm font-semibold">{p ? p.city : "Choisir ma ville"}</span>
+              <Chevron />
             </button>
-          </div>
-          {prefs.enabled && (
-            <div>
-              <label htmlFor="daily-checkin-time" className="block text-white/70 text-xs mb-1">Heure du rappel</label>
-              <input
-                id="daily-checkin-time"
-                type="time"
-                value={prefs.time}
-                onChange={(e) => setPrefs((p) => ({ ...p, time: e.target.value }))}
-                className="rounded-lg bg-white/10 border border-white/20 px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400/50"
-              />
-            </div>
-          )}
-        </div>
+            {p && (
+              <>
+                <div className="mt-2 grid grid-cols-5 gap-1.5">
+                  {PRAYERS.map((name) => {
+                    const on = p.prayers.includes(name);
+                    const at = prayer.today?.find((t) => t.name === name)?.at;
+                    return (
+                      <button
+                        key={name}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => applyPrayer({ ...p, prayers: PRAYERS.filter((x) => (x === name ? !on : p.prayers.includes(x))) })}
+                        className={`flex min-h-16 flex-col items-center justify-center rounded-2xl border text-xs transition ${on ? "border-emerald-400/60 bg-emerald-500/25 text-white" : "border-white/10 bg-white/[0.04] text-white/60"}`}
+                      >
+                        <span className="text-sm font-bold tabular-nums">{at ? formatTime(at, p.timezone) : "…"}</span>
+                        <span>{name}</span>
+                        <span className="text-[11px] leading-none">{on ? "🔔" : "🔕"}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <label className="mt-3 flex items-center justify-between gap-3 text-sm">
+                  Me prévenir
+                  <select id="prayer-lead" value={p.lead} onChange={(e) => applyPrayer({ ...p, lead: Number(e.target.value) })} className={INPUT}>
+                    {LEADS.map((l) => (
+                      <option key={l} value={l} className="bg-[#0d2818]">{l ? `${l} min avant` : "à l'heure pile"}</option>
+                    ))}
+                  </select>
+                </label>
+              </>
+            )}
+          </section>
 
-        {/* Fuseau */}
-        <div>
-          <label htmlFor="notif-timezone" className="block text-white/80 text-sm font-medium mb-1.5">Fuseau horaire</label>
-          <select
-            id="notif-timezone"
-            value={prefs.timezone}
-            onChange={(e) => setPrefs((p) => ({ ...p, timezone: e.target.value }))}
-            className="w-full rounded-xl bg-white/10 border border-white/20 px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400/50"
-          >
-            {timezones.map((tz) => (
-              <option key={tz} value={tz} className="bg-[#0d2818] text-white">
-                {tz.replace(/_/g, " ")}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {/* Heures calmes */}
-        <div className="rounded-xl bg-white/5 border border-white/10 p-4 space-y-3">
-          <label className="text-white/90 text-sm font-medium">Heures calmes (pas de notif)</label>
-          <p className="text-white/60 text-xs">Les rappels tombant dans cette plage sont décalés après la fin.</p>
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label htmlFor="quiet-start" className="block text-white/70 text-xs mb-1">Début</label>
-              <input
-                id="quiet-start"
-                type="time"
-                value={prefs.quietStart}
-                onChange={(e) => setPrefs((p) => ({ ...p, quietStart: e.target.value }))}
-                className="w-full rounded-lg bg-white/10 border border-white/20 px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400/50"
-              />
+          <section className={`${CARD} p-4`}>
+            <div className="flex items-center gap-3">
+              <span className="text-2xl" aria-hidden>⏰</span>
+              <div className="min-w-0 flex-1">
+                <h2 className="font-bold">Actions du jour</h2>
+                <p className="text-xs text-white/70">Un rappel par jour, à ton heure</p>
+              </div>
+              <Switch label="Rappel quotidien" checked={daily.enabled} onChange={(v) => void changeDaily({ enabled: v })} />
             </div>
-            <div>
-              <label htmlFor="quiet-end" className="block text-white/70 text-xs mb-1">Fin</label>
-              <input
-                id="quiet-end"
-                type="time"
-                value={prefs.quietEnd}
-                onChange={(e) => setPrefs((p) => ({ ...p, quietEnd: e.target.value }))}
-                className="w-full rounded-lg bg-white/10 border border-white/20 px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400/50"
-              />
-            </div>
-          </div>
-        </div>
+            <label className="mt-3 flex items-center justify-between gap-3 text-sm">
+              Heure du rappel
+              <input id="daily-checkin-time" type="time" value={daily.time} onChange={(e) => void changeDaily({ time: e.target.value })} className={INPUT} />
+            </label>
+          </section>
 
-        {error && <p role="alert" className="text-amber-200 text-sm text-center">{error}</p>}
-        <button
-          type="submit"
-          disabled={saving}
-          className="w-full rounded-xl bg-emerald-500/30 border border-emerald-400/50 py-3 text-emerald-200 font-semibold text-sm hover:bg-emerald-500/40 disabled:opacity-50 transition-colors"
-        >
-          {saving ? "Enregistrement…" : "Enregistrer"}
-        </button>
-      </form>
+          <button type="button" onClick={() => void test()} disabled={testing} className={BTN_SOFT}>{testing ? "Envoi…" : "Envoyer une notification de test"}</button>
+
+          <Fold title="Plus de réglages" icon="⚙️">
+            <div className="space-y-4 text-sm">
+              {p && (
+                <>
+                  <label className="block text-white/80">
+                    Calcul des horaires
+                    <select id="prayer-method" value={p.method} onChange={(e) => applyPrayer({ ...p, method: Number(e.target.value) })} className={`${INPUT} mt-1 w-full`}>
+                      {Object.entries(METHODS).map(([id, label]) => <option key={id} value={id} className="bg-[#0d2818]">{label}</option>)}
+                    </select>
+                    <span className="mt-1 block text-xs text-white/60">Si les heures ne sont pas celles de ta mosquée, essaie un autre calcul.</span>
+                  </label>
+                  <label className="block text-white/80">
+                    École pour Asr
+                    <select id="prayer-school" value={p.school} onChange={(e) => applyPrayer({ ...p, school: Number(e.target.value) })} className={`${INPUT} mt-1 w-full`}>
+                      <option value={0} className="bg-[#0d2818]">Malikite, chaféite, hanbalite</option>
+                      <option value={1} className="bg-[#0d2818]">Hanafite</option>
+                    </select>
+                  </label>
+                </>
+              )}
+              <div>
+                <p className="text-white/80">Heures calmes pour le rappel des actions</p>
+                <div className="mt-1 flex items-center gap-2">
+                  <input aria-label="Début des heures calmes" type="time" value={daily.quietStart} onChange={(e) => void changeDaily({ quietStart: e.target.value })} className={`${INPUT} min-w-0 flex-1`} />
+                  <span>à</span>
+                  <input aria-label="Fin des heures calmes" type="time" value={daily.quietEnd} onChange={(e) => void changeDaily({ quietEnd: e.target.value })} className={`${INPUT} min-w-0 flex-1`} />
+                </div>
+                <p className="mt-1 text-xs text-white/60">Un rappel qui tombe dans ces heures arrive juste après. Les prières ne sont pas concernées.</p>
+              </div>
+            </div>
+          </Fold>
+        </>
+      )}
+
+      {note && (
+        <p role={note.bad ? "alert" : "status"} className={`fixed bottom-20 left-1/2 z-[60] w-max max-w-[90vw] -translate-x-1/2 rounded-2xl px-4 py-2 text-center text-sm font-semibold shadow-lg ${note.bad ? "bg-amber-300 text-amber-950" : "bg-emerald-400 text-emerald-950"}`}>
+          {note.text}
+        </p>
+      )}
+      {sheet === "ville" && <CityPicker onPick={pickCity} onClose={() => closeSheet()} />}
     </div>
   );
 }

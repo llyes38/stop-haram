@@ -27,14 +27,11 @@ import { generatePlan, ACTION_1, needsAIActionsForCustomSin } from "@/lib/progra
 import { compressImageToBase64 } from "@/lib/profilePhoto";
 import { setProfile } from "@/lib/authState";
 import type { SelectedSin } from "@/lib/storage";
-import { usePushNotifications } from "@/lib/usePushNotifications";
-import { defaultReminder, loadReminder, saveReminder, type ReminderPrefs } from "@/lib/reminders";
-import PushPermission from "@/components/PushPermission";
 import { APP_URL, canShare, shareWithNative, copyToClipboard } from "@/lib/share";
 import { useAuthStatus } from "@/components/auth/AuthProvider";
 import SubscriptionCard from "@/components/SubscriptionCard";
 
-type Tab = "profil" | "objectifs" | "plan" | "notifications";
+type Tab = "profil" | "objectifs" | "plan";
 type View = "list" | Tab;
 
 function CardRow({
@@ -120,46 +117,8 @@ const selectStyle = {
   backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='rgba(255,255,255,0.5)'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E\")",
 };
 
-function NotifToggle({
-  label,
-  description,
-  checked,
-  onChange,
-}: {
-  label: string;
-  description: string;
-  checked: boolean;
-  onChange: (v: boolean) => void;
-}) {
-  return (
-    <div className="flex items-center justify-between gap-4 rounded-xl bg-white/5 border border-white/10 px-4 py-3">
-      <div className="min-w-0 flex-1">
-        <p className="text-white/90 text-sm font-medium">{label}</p>
-        {description && (
-          <p className="text-white/60 text-xs mt-0.5">{description}</p>
-        )}
-      </div>
-      <button
-        type="button"
-        role="switch"
-        aria-label={label}
-        aria-checked={checked}
-        onClick={() => onChange(!checked)}
-        className={`relative inline-flex h-7 w-12 flex-shrink-0 rounded-full border-2 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-400/50 ${
-          checked ? "border-emerald-400/50 bg-emerald-500/30" : "border-white/20 bg-white/10"
-        }`}
-      >
-        <span
-          className={`pointer-events-none inline-block h-6 w-6 translate-y-0.5 rounded-full bg-white shadow transition-transform ${
-            checked ? "translate-x-5" : "translate-x-0.5"
-          }`}
-        />
-      </button>
-    </div>
-  );
-}
 
-const VIEWS: View[] = ["profil", "objectifs", "plan", "notifications"];
+const VIEWS: View[] = ["profil", "objectifs", "plan"];
 
 export default function AccountPage() {
   const router = useRouter();
@@ -185,11 +144,6 @@ export default function AccountPage() {
   const [saved, setSaved] = useState(false);
   const [photoUploading, setPhotoUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [reminder, setReminder] = useState<ReminderPrefs | null>(null);
-  const [reminderMessage, setReminderMessage] = useState<string | null>(null);
-  const [testing, setTesting] = useState(false);
-  const { status: pushStatus, error: pushError, enable: enablePush } = usePushNotifications();
-  const reminderOn = !!reminder?.enabled;
 
   useEffect(() => {
     let u = getUser();
@@ -232,40 +186,6 @@ export default function AccountPage() {
       setEditEnfantsGarcons(u.profileInfo?.enfantsGarcons != null ? String(u.profileInfo.enfantsGarcons) : "");
     }
   }, []);
-
-  useEffect(() => {
-    if (view !== "notifications") return;
-    loadReminder()
-      .then((prefs) => setReminder(prefs ?? { ...defaultReminder(), enabled: false }))
-      .catch((e: Error) => setReminderMessage(e.message));
-  }, [view]);
-
-  const handleReminderChange = async (enabled: boolean) => {
-    setReminderMessage(null);
-    if (enabled && pushStatus !== "subscribed" && !(await enablePush())) return;
-    const next = { ...(reminder ?? defaultReminder()), enabled };
-    try {
-      await saveReminder(next);
-      setReminder(next);
-    } catch (e) {
-      setReminderMessage((e as Error).message);
-    }
-  };
-
-  const handleTestPush = async () => {
-    setReminderMessage(null);
-    if (pushStatus !== "subscribed" && !(await enablePush())) return;
-    setTesting(true);
-    try {
-      const res = await fetch("/api/push/test", { method: "POST" });
-      const data = await res.json().catch(() => ({}));
-      setReminderMessage(res.ok ? "Envoyée. Elle arrive dans quelques secondes." : data.error ?? "Erreur. Réessaie.");
-    } catch {
-      setReminderMessage("Pas de connexion internet. Réessaie.");
-    } finally {
-      setTesting(false);
-    }
-  };
 
   const handleSaveProfil = () => {
     if (!user) return;
@@ -411,7 +331,7 @@ export default function AccountPage() {
           )}
         </div>
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-white">{view === "list" ? "Compte" : view === "profil" ? "Mon profil" : view === "objectifs" ? "Objectifs" : view === "notifications" ? "Notifications" : "Plan"}</h1>
+          <h1 className="text-xl font-bold tracking-tight text-white">{view === "list" ? "Compte" : view === "profil" ? "Mon profil" : view === "objectifs" ? "Objectifs" : "Plan"}</h1>
           {view === "list" && <p className="text-sm text-white/75">Salam {user.name || "toi"}</p>}
         </div>
       </header>
@@ -441,15 +361,9 @@ export default function AccountPage() {
               />
               <CardRow
                 icon={<svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>}
-                label="Notifications"
-                onClick={() => openView("notifications")}
+                label="Notifications et prières"
+                onClick={() => router.push("/settings/notifications")}
                 iconColor="text-indigo-400"
-              />
-              <CardRow
-                icon={<svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>}
-                label="Horaires de prière"
-                onClick={() => router.push("/account/prayer-settings")}
-                iconColor="text-amber-400"
               />
           </div>
           <div className={`${CARD} divide-y divide-white/[0.07] overflow-hidden`}>
@@ -483,40 +397,6 @@ export default function AccountPage() {
       ) : (
         /* === CONTENU ONDLET (profil, objectifs, plan, notifications) === */
         <>
-      {tab === "notifications" && (
-        <section className="space-y-5">
-          <PushPermission status={pushStatus} error={pushError} onEnable={() => void handleReminderChange(true)} />
-          <NotifToggle
-            label="Rappel quotidien"
-            description={
-              reminderOn
-                ? `Une notification par jour à ${reminder?.time} pour penser à tes actions.`
-                : "Une notification par jour, à l'heure que tu choisis, pour penser à tes actions."
-            }
-            checked={reminderOn}
-            onChange={(v) => void handleReminderChange(v)}
-          />
-          <div className={`${CARD} overflow-hidden`}>
-          <CardRow
-            icon={<span aria-hidden>⏰</span>}
-            label="Choisir l'heure du rappel"
-            onClick={() => router.push("/settings/notifications")}
-          />
-          </div>
-          <div className="pt-4 border-t border-white/10">
-            <button
-              type="button"
-              disabled={testing}
-              onClick={() => void handleTestPush()}
-              className="w-full rounded-xl bg-white/10 border border-white/20 py-3 px-4 text-white/90 text-sm font-medium hover:bg-white/15 transition-colors disabled:opacity-60"
-            >
-              {testing ? "Envoi…" : "Envoyer une notif de test"}
-            </button>
-            {reminderMessage && <p role="status" className="mt-3 text-center text-sm text-white/80">{reminderMessage}</p>}
-          </div>
-        </section>
-      )}
-
       {tab === "profil" && (
         <section className="grid grid-flow-dense grid-cols-2 gap-3">
           {/* Photo de profil */}

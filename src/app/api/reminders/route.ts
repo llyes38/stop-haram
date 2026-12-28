@@ -1,18 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireUser } from "@/lib/server/access";
+import { registerCronTarget } from "@/lib/server/cronTarget";
+import { isTimezone } from "@/lib/server/timezone";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
-
-function isTimezone(tz: unknown): tz is string {
-  if (typeof tz !== "string" || tz.length > 60) return false;
-  try {
-    new Intl.DateTimeFormat("fr", { timeZone: tz });
-    return /^[A-Za-z_]+(\/[A-Za-z0-9_+-]+)*$/.test(tz);
-  } catch {
-    return false;
-  }
-}
 
 /** Réglages du rappel quotidien. null si la personne n'a encore rien choisi. */
 export async function GET() {
@@ -63,5 +55,6 @@ export async function PUT(request: NextRequest) {
     console.error("[reminders]", error.message);
     return NextResponse.json({ error: "Enregistrement impossible. Réessaie." }, { status: 500 });
   }
+  await registerCronTarget();
   return NextResponse.json({ ok: true });
 }
