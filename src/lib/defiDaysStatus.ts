@@ -32,6 +32,14 @@ export function setDefiDayStatus(day: number, status: DayStatus): void {
   window.localStorage.setItem(KEY, JSON.stringify(current));
 }
 
+/** Une action du jour a été recommencée : la journée n'est plus validée. */
+export function unvalidateDefiDay(day: number): void {
+  const current = getDefiDaysStatus();
+  if (current[day] !== "validated") return;
+  delete current[day];
+  window.localStorage.setItem(KEY, JSON.stringify(current));
+}
+
 export function clearDefiDaysStatus(): void {
   if (typeof window === "undefined") return;
   window.localStorage.removeItem(KEY);

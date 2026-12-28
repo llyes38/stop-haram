@@ -11,6 +11,19 @@ const fail = (e: { message: string }) => {
   return NextResponse.json({ error: "Erreur serveur. Réessaie." }, { status: 500 });
 };
 
+const int = (v: unknown, max: number) =>
+  typeof v === "number" && Number.isFinite(v) ? Math.min(max, Math.max(0, Math.round(v))) : 0;
+
+function readScore(b: Record<string, unknown> | null) {
+  const completed = typeof b?.completed_at === "string" ? Date.parse(b.completed_at) : NaN;
+  return {
+    // Score maximal possible : 30 jours x 10 points + 50 + 150.
+    score: int(b?.score, 500),
+    streak_days: int(b?.streak_days, 30),
+    completed_at: Number.isFinite(completed) ? new Date(completed).toISOString() : null,
+  };
+}
+
 /** Profil communauté du compte connecté. */
 export async function GET() {
   const { user, response } = await requireAccess();
@@ -36,10 +49,6 @@ export async function PUT(request: NextRequest) {
   if (handle && !/^[A-Za-z0-9._]{1,30}$/.test(handle)) {
     return NextResponse.json({ error: "Ce nom Instagram n'est pas valide." }, { status: 400 });
   }
-  const int = (v: unknown, max: number) =>
-    typeof v === "number" && Number.isFinite(v) ? Math.min(max, Math.max(0, Math.round(v))) : 0;
-  const completed = typeof b.completed_at === "string" ? Date.parse(b.completed_at) : NaN;
-
   const { data, error } = await createAdminClient()
     .from("leaderboard_entries")
     .upsert(
@@ -48,10 +57,7 @@ export async function PUT(request: NextRequest) {
         user_id: user.id,
         display_name: name,
         instagram_handle: handle || null,
-        // Score maximal possible : 30 jours x 10 points + 50 + 150.
-        score: int(b.score, 500),
-        streak_days: int(b.streak_days, 30),
-        completed_at: Number.isFinite(completed) ? new Date(completed).toISOString() : null,
+        ...readScore(b),
         consent_public: b.consent_public === true,
         challenge_id: CHALLENGE_ID,
         updated_at: new Date().toISOString(),
@@ -61,6 +67,18 @@ export async function PUT(request: NextRequest) {
     .select(FIELDS)
     .single();
   return error ? fail(error) : NextResponse.json({ entry: data });
+}
+
+/** Garde le score à jour pour les personnes déjà visibles dans le classement. */
+export async function PATCH(request: NextRequest) {
+  const { user, response } = await requireAccess();
+  if (response) return response;
+  const { error } = await createAdminClient()
+    .from("leaderboard_entries")
+    .update({ ...readScore(await request.json().catch(() => null)), updated_at: new Date().toISOString() })
+    .eq("user_id", user.id)
+    .eq("consent_public", true);
+  return error ? fail(error) : NextResponse.json({ ok: true });
 }
 
 /** Retire le profil du classement et l'efface. */

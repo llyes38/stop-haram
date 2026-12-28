@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import BottomNav from "@/components/BottomNav";
 import FlyingPoint from "@/components/FlyingPoint";
@@ -8,6 +8,8 @@ import PointsBadge from "@/components/PointsBadge";
 import PrayerTimeReminder from "@/components/PrayerTimeReminder";
 import { useAuthStatus } from "@/components/auth/AuthProvider";
 import { hasDecouverteSeen } from "@/lib/decouverteStorage";
+import { publishProgress } from "@/lib/challengeProgress";
+import { useDayVersion } from "@/lib/counters";
 import { refreshStreak } from "@/lib/rechuteCheck";
 
 /** Pages réservées aux personnes qui ont accès à l'app (vérifié par AppGuard). */
@@ -16,6 +18,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { access } = useAuthStatus();
   const [ready, setReady] = useState(false);
+  const dayVersion = useDayVersion();
   const badgeRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -25,7 +28,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       return;
     }
     setReady(true);
-  }, [router, pathname]);
+    void publishProgress();
+  }, [router, pathname, dayVersion]);
 
   if (!ready) {
     return (
@@ -52,7 +56,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <div ref={badgeRef} className="flex justify-end px-6 pt-4 pb-1">
           <PointsBadge />
         </div>
-        {children}
+        <Fragment key={dayVersion}>{children}</Fragment>
       </main>
       <BottomNav />
     </div>

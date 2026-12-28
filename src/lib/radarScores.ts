@@ -4,6 +4,7 @@
  */
 
 import { getUser } from "@/lib/storage";
+import { getStreakDays } from "@/lib/counters";
 import { getDayNumber } from "@/lib/storage";
 import { getTemptationStats } from "@/lib/temptationStats";
 import { getProgressStats } from "@/lib/progressStats";
@@ -56,7 +57,7 @@ export function getRadarScores(): RadarScores {
   const dons = getDons();
   const defiStatus = getDefiDaysStatus();
 
-  const streakDays = u?.streakDays ?? 0;
+  const streakDays = getStreakDays();
   const startDateISO = u?.startDateISO;
   const challengeDay = startDateISO
     ? Math.min(DEFI_JOURS, Math.max(1, getDayNumber(startDateISO)))

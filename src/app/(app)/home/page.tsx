@@ -3,6 +3,8 @@
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useUrlStep } from "@/lib/nav";
+import { formatStreak, getDefiDay, isActionDoneToday, isDayDone, useStreakMs } from "@/lib/counters";
+import { publishProgress } from "@/lib/challengeProgress";
 import { getUser, saveUser, getDayNumber, getDailyActionLabels, getDailyActionsWithSins, getSinLabel } from "@/lib/storage";
 import { getProfile } from "@/lib/authState";
 import { generatePlan } from "@/lib/programEngine";
@@ -25,7 +27,7 @@ import PrayerTimesCard from "@/components/PrayerTimesCard";
 import QuizLudiqueBlock from "@/components/QuizLudiqueBlock";
 import { todayKey } from "@/lib/date";
 import { hasDonToday } from "@/lib/sadaqaStorage";
-import { getDefiDaysStatus, setDefiDayStatus } from "@/lib/defiDaysStatus";
+import { getDefiDaysStatus, setDefiDayStatus, unvalidateDefiDay } from "@/lib/defiDaysStatus";
 import { addDefiDayPoints, addActionPoint, flyPointToBadge } from "@/lib/pointsGratitude";
 import { getLevelFromDay, LEVEL_EMOJIS, LEVEL_NAMES } from "@/lib/defiLevels";
 import StopHaramLogo from "@/components/brand/StopHaramLogo";
@@ -55,7 +57,6 @@ import {
 
 const DEFI_JOURS = 30;
 
-const LAST_STREAK_START_KEY = "last_streak_start_iso";
 
 /** Versets et hadiths en rapport précis avec le thème de l'action. */
 type VerseRef = { text: string; ref: string };
@@ -216,9 +217,9 @@ export default function HomePage() {
   const { isGuest } = useAuthStatus();
   const pathname = usePathname();
   const [name, setName] = useState("");
-  const [streakDays, setStreakDays] = useState<number | null>(null);
-  const [elapsed, setElapsed] = useState<{ days: number; hours: number; minutes: number; seconds: number } | null>(null);
-  const [streakStartIso, setStreakStartIso] = useState<string | null>(null);
+  const streakMs = useStreakMs();
+  const streakDays = Math.floor(streakMs / 86_400_000);
+  const elapsed = formatElapsed(streakMs);
   const [stats, setStats] = useState<{ tempted: number; resisted: number }>({ tempted: 0, resisted: 0 });
   const [whyStop, setWhyStop] = useState("");
   const [whyStopEditing, setWhyStopEditing] = useState(false);
@@ -319,96 +320,18 @@ export default function HomePage() {
   }, [selectedActionIndex, actionItems, actionLabels]);
 
   useEffect(() => {
-    const items = shownItems(actionItems, actionLabels);
-    const itemsToValidate = items.filter((item) => item.title !== "Invocations du matin");
-    const allDone = itemsToValidate.every((item) => {
-      const label = item.title;
-      if (label === "Invocations avant de dormir") return dhikrSoirDoneToday;
-      const target = getFoisTarget(item.title, item.desc ?? "");
-      if (target != null) {
-        return getDhikrFoisCount(item.title) >= target || completedTitles.includes(label);
-      }
-      const isDhikr = /dhikr|invocation/i.test(label);
-      return isDhikr ? dhikrDoneToday : completedTitles.includes(label);
-    });
-    if (allDone && challengeDay >= 1 && challengeDay <= 30) {
-      const status = getDefiDaysStatus();
-      if (status[challengeDay] !== "validated") {
-        setDefiDayStatus(challengeDay, "validated");
-        setDefiStatus({ ...status, [challengeDay]: "validated" });
-        addDefiDayPoints(challengeDay);
-      }
-    }
-  }, [actionLabels, actionItems, completedTitles, dhikrDoneToday, dhikrSoirDoneToday, challengeDay]);
+    // Avant ou après les 30 jours, il n'y a rien à valider.
+    const day = getDefiDay();
+    if (day < 1 || day > DEFI_JOURS || !isDayDone(actionItems)) return;
+    const status = getDefiDaysStatus();
+    if (status[day] === "validated") return;
+    setDefiDayStatus(day, "validated");
+    setDefiStatus({ ...status, [day]: "validated" });
+    addDefiDayPoints(day);
+    void publishProgress();
+  }, [actionItems, completedTitles, dhikrDoneToday, dhikrFoisCount]);
 
-  // Affichage immédiat du timer sur premier rendu (mobile inclus) : lecture synchrone avant paint.
-  useLayoutEffect(() => {
-    if (typeof window === "undefined") return;
-    const start = window.localStorage.getItem(LAST_STREAK_START_KEY);
-    const user = getUser();
-    const legacyDays = window.localStorage.getItem("days_clean");
-    const days = user?.streakDays ?? (legacyDays != null && legacyDays !== "" ? parseInt(legacyDays, 10) : null);
-    const effectiveStart = start || (days != null && days > 0 ? new Date(Date.now() - days * 86400000).toISOString() : null);
-    if (effectiveStart) {
-      setElapsed(formatElapsed(Date.now() - new Date(effectiveStart).getTime()));
-    } else if (days === 0) {
-      setElapsed(formatElapsed(0));
-    }
-  }, []);
-
-  // Re-lit le compteur et le timer depuis le storage (au montage et à chaque fois qu'on revient sur la page).
-  // Le compteur horaire = même logique que le compteur de jours : il ne doit pas se remettre à zéro à l'actualisation.
-  // On persiste la date de début (ou une approximation si legacy) pour que les heures restent cohérentes après refresh.
-  useEffect(() => {
-    const user = getUser();
-    const legacyName = typeof window === "undefined" ? null : window.localStorage.getItem("user_name");
-    const legacyDays = typeof window === "undefined" ? null : window.localStorage.getItem("days_clean");
-    const days = user?.streakDays ?? (legacyDays != null && legacyDays !== "" ? parseInt(legacyDays, 10) : null);
-    setName(user?.name?.trim() || getProfile()?.name?.trim() || legacyName?.trim() || "");
-    setStreakDays(days ?? null);
-    if (typeof window === "undefined") return;
-    let start = window.localStorage.getItem(LAST_STREAK_START_KEY);
-    if (!start && days != null && days > 0) {
-      const approx = new Date(Date.now() - days * 86400000).toISOString();
-      window.localStorage.setItem(LAST_STREAK_START_KEY, approx);
-      start = approx;
-    }
-    setStreakStartIso(start || null);
-    if (start) {
-      const tick = () => {
-        const startDate = new Date(start!).getTime();
-        setElapsed(formatElapsed(Date.now() - startDate));
-      };
-      tick();
-      const t = setInterval(tick, 1000);
-      return () => clearInterval(t);
-    } else {
-      setElapsed(days === 0 ? formatElapsed(0) : null);
-    }
-  }, [pathname]);
-
-  // Re-lit le prénom, streak et timer depuis localStorage (après rechute, tout doit être cohérent)
-  useEffect(() => {
-    const syncFromStorage = () => {
-      const u = getUser();
-      const profile = getProfile();
-      const legacy = typeof window === "undefined" ? "" : window.localStorage.getItem("user_name")?.trim() || "";
-      setName(u?.name?.trim() || profile?.name?.trim() || legacy || "");
-      if (u?.streakDays != null) setStreakDays(u.streakDays);
-      // Quand l'user a rechuté (compteur à 0), le timer affiché doit être 0, pas l'ancien
-      if (u?.streakDays === 0) setElapsed(formatElapsed(0));
-    };
-    const t = setTimeout(syncFromStorage, 500);
-    const onVisibility = () => { if (document.visibilityState === "visible") syncFromStorage(); };
-    document.addEventListener("visibilitychange", onVisibility);
-    return () => {
-      clearTimeout(t);
-      document.removeEventListener("visibilitychange", onVisibility);
-    };
-  }, []);
-
-  const hasStreak = streakDays != null && Number.isFinite(streakDays) && streakDays >= 0;
-  const currentStatut = getCurrentStatut(streakDays ?? null);
+  const currentStatut = getCurrentStatut(streakDays);
 
   const ratio = stats.tempted > 0 ? Math.round((100 * stats.resisted) / stats.tempted) : null;
 
@@ -492,7 +415,7 @@ export default function HomePage() {
   };
 
   const handleShareResult = async () => {
-    const text = hasStreak && streakDays != null
+    const text = streakDays > 0
       ? `Je suis sur la bonne voie depuis ${streakDays} jour${streakDays > 1 ? "s" : ""} avec StopHaram. Rejoins-moi ! ${APP_URL}`
       : `Je reprends le contrôle avec StopHaram. Rejoins-moi ! ${APP_URL}`;
     const ok = await shareWithNative({ title: "StopHaram", text, url: APP_URL });
@@ -660,7 +583,7 @@ export default function HomePage() {
               <p className="text-white/70 text-sm pt-2">Tous les statuts</p>
               <div className="space-y-2">
                 {STATUTS.map((s) => {
-                  const unlocked = isStatutUnlocked(s, streakDays ?? null);
+                  const unlocked = isStatutUnlocked(s, streakDays);
                   return (
                     <div
                       key={s.id}
@@ -736,21 +659,11 @@ export default function HomePage() {
               )}
             </p>
             <div className="text-center">
-              {hasStreak && (
-                <p className="text-3xl sm:text-4xl font-bold text-white tabular-nums">
-                  {streakDays === 0 ? "Jour 0" : `${streakDays} jour${streakDays > 1 ? "s" : ""}`}
-                </p>
-              )}
-              {/* N'afficher le détail du timer que s'il est cohérent avec le compteur : à Jour 0, on n'affiche pas un ancien "5j 11h". Sur mobile : police plus petite pour que la ligne tienne et ne soit pas coupée. */}
-              {elapsed != null && (streakDays !== 0 || elapsed.days === 0) && (
-                <p className="text-base sm:text-xl sm:text-2xl font-bold text-white/95 tabular-nums mt-2">
-                  {elapsed.days > 0 && `${elapsed.days}j `}
-                  {String(elapsed.hours).padStart(2, "0")}h {String(elapsed.minutes).padStart(2, "0")}min {String(elapsed.seconds).padStart(2, "0")}s
-                </p>
-              )}
-              {!hasStreak && !elapsed && (
-                <p className="text-white/90 text-lg">Chaque effort compte.</p>
-              )}
+              <p className="text-3xl sm:text-4xl font-bold text-white tabular-nums">{formatStreak(streakDays)}</p>
+              <p className="text-base sm:text-2xl font-bold text-white/95 tabular-nums mt-2">
+                {elapsed.days > 0 && `${elapsed.days}j `}
+                {String(elapsed.hours).padStart(2, "0")}h {String(elapsed.minutes).padStart(2, "0")}min {String(elapsed.seconds).padStart(2, "0")}s
+              </p>
             </div>
             <p className="text-emerald-200/90 text-xs text-center mt-2">sans rechute</p>
             <p className="text-white/90 text-lg text-center mt-3 font-medium" dir="rtl" lang="ar" aria-label="Al hamdou lillah">الحمد لله</p>
@@ -900,14 +813,7 @@ export default function HomePage() {
               const itemsToCount = actionItems.length > 0 ? actionItems : actionLabels.map((l) => ({ title: l }));
               const baseTitles = ["Invocations du matin", "Invocations avant de dormir"];
               const actionsCount = itemsToCount.filter((item) => !baseTitles.includes(item.title)).length;
-              const allDone = itemsToCount
-                .filter((item) => item.title !== "Invocations du matin")
-                .every((item) => {
-                  const label = "title" in item ? item.title : item;
-                  if (label === "Invocations avant de dormir") return dhikrSoirDoneToday;
-                  const isDhikr = /dhikr|invocation/i.test(label);
-                  return isDhikr ? dhikrDoneToday : completedTitles.includes(label);
-                });
+              const allDone = isDayDone(itemsToCount);
               return (
                 <>
                   <div className="flex items-center justify-between gap-3 mb-1">
@@ -929,14 +835,7 @@ export default function HomePage() {
                         const isInvocationsSoir = item.title === "Invocations avant de dormir";
                         const isBaseAction = isInvocationsMatin || isInvocationsSoir;
                         const isDhikr = /dhikr|invocation/i.test(item.title);
-                        const done =
-                          isInvocationsMatin
-                            ? dhikrDoneToday
-                            : isInvocationsSoir
-                              ? dhikrSoirDoneToday
-                              : /dhikr|invocation/i.test(item.title)
-                                ? dhikrDoneToday
-                                : completedTitles.includes(item.title);
+                        const done = isActionDoneToday(item.title, item.desc);
                         const sinLabel = item.sin && u ? getSinLabel(item.sin, u) : null;
                         const numberedIndex = itemsToShow.filter(
                           (_, j) => j < i && itemsToShow[j].title !== "Invocations du matin" && itemsToShow[j].title !== "Invocations avant de dormir"
@@ -1179,14 +1078,7 @@ export default function HomePage() {
         const isDhikr = /dhikr|invocation/i.test(item.title);
         const foisTarget = getFoisTarget(item.title, item.desc ?? "");
         const foisCount = foisTarget != null ? (dhikrFoisCount ?? getDhikrFoisCount(item.title)) : 0;
-        const done =
-          item.title === "Invocations du matin"
-            ? dhikrDoneToday
-            : item.title === "Invocations avant de dormir"
-              ? dhikrSoirDoneToday
-              : foisTarget != null
-                ? foisCount >= foisTarget || completedTitles.includes(item.title)
-                : completedTitles.includes(item.title);
+        const done = isActionDoneToday(item.title, item.desc);
         const sinLabel = item.sin && u ? getSinLabel(item.sin, u) : null;
         return (
           <div
@@ -1289,6 +1181,11 @@ export default function HomePage() {
                           handleToggleActionByTitle(item.title);
                         } else {
                           handleToggleActionByTitle(item.title);
+                        }
+                        if (!isDayDone(actionItems)) {
+                          unvalidateDefiDay(getDefiDay());
+                          setDefiStatus(getDefiDaysStatus());
+                          void publishProgress();
                         }
                         closeModal();
                       }}

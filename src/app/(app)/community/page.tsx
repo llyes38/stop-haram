@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import {
   getChallengeProgress,
   computeCommunityScore,
+  publishProgress,
   type ChallengeProgress,
 } from "@/lib/challengeProgress";
 import { updateLastRoute } from "@/lib/authState";
@@ -159,7 +160,8 @@ export default function CommunityPage() {
   useEffect(() => {
     setLeaderboardLoading(true);
     setLeaderboardError(null);
-    fetch("/api/community/leaderboard")
+    publishProgress()
+      .then(() => fetch("/api/community/leaderboard"))
       .then((r) => {
         if (!r.ok) throw new Error("Erreur réseau");
         return r.json();
@@ -454,7 +456,7 @@ export default function CommunityPage() {
           <div>
             <span className="text-white/50 text-xs block">Statut</span>
             <span className="text-white font-medium">
-              {(progress?.streakDays ?? 0) >= 30 ? "Terminé ✅" : "En cours"}
+              {!progress?.challengeDay ? "Pas commencé" : progress.challengeDay > 30 || progress.isCompleted ? "Terminé ✅" : "En cours"}
             </span>
           </div>
         </div>

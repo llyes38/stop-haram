@@ -34,7 +34,7 @@ type Snapshot = Record<string, string>;
 type Meta = { userId: string; base: Snapshot; updatedAt: string | null };
 type Remote = { keys: Snapshot; updatedAt: string };
 
-function isSynced(key: string): boolean {
+export function isSynced(key: string): boolean {
   if (EXCLUDED.test(key)) return false;
   return key.startsWith("stopharam_") || key.startsWith("dhikr_") || EXTRA_KEYS.has(key);
 }
@@ -100,6 +100,49 @@ function mergeObjects(remote: string, local: string): string {
   }
 }
 
+/** Compteurs : on garde la plus grande valeur, un total ne recule jamais. */
+const COUNTERS =
+  /^(stopharam_temptation_stats|stopharam_progress_stats|stopharam_quiz_gratitude_total|stopharam_points_spent|dhikr_(matin|soir)_counts|dhikr_fois_.*)$/;
+
+type Json = number | string | boolean | null | Json[] | { [k: string]: Json };
+
+function mergeMax(r: Json, l: Json): Json {
+  if (typeof r === "number" && typeof l === "number") return Math.max(r, l);
+  if (r && l && typeof r === "object" && typeof l === "object" && !Array.isArray(r) && !Array.isArray(l)) {
+    const out = { ...r, ...l };
+    for (const k of Object.keys(out)) if (k in r && k in l) out[k] = mergeMax(r[k], l[k]);
+    // Totaux du jour : seuls ceux du jour le plus récent comptent.
+    if (typeof r.date === "string" && typeof l.date === "string" && r.date !== l.date) {
+      const newest = r.date > l.date ? r : l;
+      for (const k of Object.keys(newest)) if (k === "date" || k.endsWith("Today")) out[k] = newest[k];
+    }
+    return out;
+  }
+  return l;
+}
+
+/** Changé sur les deux appareils à la fois. */
+function mergeBoth(key: string, remote: string, local: string): string {
+  // Dates ISO : la rechute la plus récente l'emporte.
+  if (key === "last_streak_start_iso") return remote > local ? remote : local;
+  if (MERGED_KEYS.has(key)) return mergeObjects(remote, local);
+  try {
+    if (COUNTERS.test(key)) return JSON.stringify(mergeMax(JSON.parse(remote), JSON.parse(local)));
+    const r = JSON.parse(remote);
+    const l = JSON.parse(local);
+    if (key.startsWith("stopharam_points_") && Array.isArray(r) && Array.isArray(l)) {
+      return JSON.stringify([...new Set([...r, ...l])]);
+    }
+    if (key === "stopharam_user" && r && l) {
+      const startDateISO = [r.startDateISO ?? "", l.startDateISO ?? ""].sort()[1];
+      return JSON.stringify({ ...r, ...l, startDateISO, profileInfo: { ...r.profileInfo, ...l.profileInfo } });
+    }
+  } catch {
+    // Valeur illisible : celle de cet appareil l'emporte.
+  }
+  return local;
+}
+
 /** Fusion : ce qui n'a changé que d'un côté l'emporte ; sinon, priorité à cet appareil. */
 export function mergeSnapshots(base: Snapshot, local: Snapshot, remote: Snapshot): Snapshot {
   const out: Snapshot = {};
@@ -112,7 +155,7 @@ export function mergeSnapshots(base: Snapshot, local: Snapshot, remote: Snapshot
     let value: string | undefined;
     if (!localChanged) value = r;
     else if (!remoteChanged) value = l;
-    else if (l !== undefined && r !== undefined && MERGED_KEYS.has(key)) value = mergeObjects(r, l);
+    else if (l !== undefined && r !== undefined) value = mergeBoth(key, r, l);
     else value = l ?? r;
     if (value !== undefined) out[key] = value;
   }

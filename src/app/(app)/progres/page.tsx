@@ -6,6 +6,7 @@ import { getUser, getDailyActionsWithSins } from "@/lib/storage";
 import { getCompletedActionTitlesForToday, getActionHistoryLastDays } from "@/lib/dailyActions";
 import { getDons } from "@/lib/sadaqaStorage";
 import { dayKey, todayKey } from "@/lib/date";
+import { isActionDoneToday, useStreakDays } from "@/lib/counters";
 
 function formatDateIso(iso: string): string {
   const d = new Date(iso + "T12:00:00");
@@ -17,30 +18,11 @@ function formatDateIso(iso: string): string {
   return d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
 }
 
-const STORAGE_KEYS = { days_clean: "days_clean" } as const;
-
-function getDaysClean(): number | null {
-  if (typeof window === "undefined") return null;
-  const raw = window.localStorage.getItem(STORAGE_KEYS.days_clean);
-  if (raw === null || raw === "") return null;
-  const n = parseInt(raw, 10);
-  return Number.isFinite(n) ? n : null;
-}
-
-function isDhikrOrInvocation(title: string): boolean {
-  return /dhikr|invocation|rappel/i.test(title);
-}
-
-function isInvocationsMatin(title: string): boolean {
-  return title === "Invocations du matin";
-}
-
 export default function ProgresPage() {
   const router = useRouter();
-  const [daysClean, setDaysClean] = useState<number | null>(null);
+  const daysClean = useStreakDays();
   const [actionItems, setActionItems] = useState<Array<{ title: string; desc?: string }>>([]);
   const [completedTitles, setCompletedTitles] = useState<string[]>([]);
-  const [dhikrMatinDoneToday, setDhikrMatinDoneToday] = useState(false);
   const [donsToday, setDonsToday] = useState(0);
   const [recentDons, setRecentDons] = useState<Array<{ label: string; amount: number; date: string }>>([]);
 
@@ -52,18 +34,13 @@ export default function ProgresPage() {
       sum += d.count;
       return { ...d, cumulative: sum };
     });
-  }, [daysClean, completedTitles.length]);
+  }, []);
 
   useEffect(() => {
-    setDaysClean(getDaysClean());
     const u = getUser();
     const items = getDailyActionsWithSins(u ?? null);
     setActionItems(items);
     setCompletedTitles(getCompletedActionTitlesForToday());
-    if (typeof window !== "undefined") {
-      const raw = window.localStorage.getItem("dhikr_matin_done");
-      setDhikrMatinDoneToday(raw === todayKey());
-    }
     const dons = getDons();
     const today = todayKey();
     setDonsToday(dons.filter((d) => d.dateIso === today).length);
@@ -75,13 +52,7 @@ export default function ProgresPage() {
     );
   }, []);
 
-  const isActionDone = (title: string): boolean => {
-    if (isInvocationsMatin(title)) return dhikrMatinDoneToday;
-    if (isDhikrOrInvocation(title)) return dhikrMatinDoneToday || completedTitles.includes(title);
-    return completedTitles.includes(title);
-  };
-
-  const statusText = daysClean !== null ? `Jour ${daysClean} sans rechute` : "Chaque effort compte";
+  const statusText = `Jour ${daysClean} sans rechute`;
 
   return (
     <div className="w-full flex flex-col px-6 pt-8 pb-8 text-white max-w-[420px] mx-auto">
@@ -99,7 +70,7 @@ export default function ProgresPage() {
         <div className="rounded-xl bg-emerald-500/15 border border-emerald-400/30 px-4 py-4">
           <div className="flex items-center gap-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-500/30 text-emerald-200 text-lg font-bold">
-              {daysClean != null ? daysClean : "—"}
+              {daysClean}
             </span>
             <div>
               <p className="font-semibold text-white">{statusText}</p>
@@ -165,8 +136,8 @@ export default function ProgresPage() {
             <h2 className="text-white/90 text-sm font-semibold">Actions du jour</h2>
             <div className="space-y-2">
               {actionItems.map((item, i) => {
-                const done = isActionDone(item.title);
-                const isBase = isInvocationsMatin(item.title);
+                const done = isActionDoneToday(item.title, item.desc);
+                const isBase = item.title === "Invocations du matin";
                 return (
                   <div
                     key={i}

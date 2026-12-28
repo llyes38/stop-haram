@@ -1,5 +1,6 @@
 "use client";
 
+import { STATUTS } from "@/lib/statuts";
 import BackButton from "@/components/BackButton";
 import Link from "next/link";
 
@@ -202,9 +203,9 @@ export default function FonctionnementPage() {
           <div className="space-y-2 text-sm text-white/90 pl-8">
             <p>Tu débloques des statuts selon ta progression :</p>
             <ul className="list-disc list-inside space-y-1 text-white/80">
-              <li>Nouveau-né (0-1 jour)</li>
-              <li>Débutant (2-7 jours)</li>
-              <li>Persévérant (8-14 jours)</li>
+              {STATUTS.slice(0, 3).map((x) => (
+                <li key={x.id}>{x.label} (à partir de {x.minDays} jour{x.minDays > 1 ? "s" : ""})</li>
+              ))}
               <li>Et d&apos;autres jusqu&apos;à 90 jours...</li>
             </ul>
             <p className="text-white/70 text-xs mt-3">

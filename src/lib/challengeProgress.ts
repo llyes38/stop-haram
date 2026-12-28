@@ -2,7 +2,8 @@
  * Progression du défi 30 jours — pour la Communauté (classement, score).
  */
 
-import { getUser, getDayNumber } from "@/lib/storage";
+import { getDefiDay, getStreakDays } from "@/lib/counters";
+import { getUser } from "@/lib/storage";
 import { getDefiDaysStatus } from "@/lib/defiDaysStatus";
 
 export type ChallengeProgress = {
@@ -11,6 +12,7 @@ export type ChallengeProgress = {
   lastDayCompletedAt: string | null;
   hadRelapse: boolean;
   startDateISO: string | null;
+  /** 0 : pas commencé ; plus de 30 : les 30 jours sont passés. */
   challengeDay: number;
   isCompleted: boolean;
 };
@@ -33,7 +35,7 @@ export function getChallengeProgress(): ChallengeProgress {
 
   const user = getUser();
   const startDateISO = user?.startDateISO?.trim() || null;
-  const challengeDay = startDateISO ? Math.min(Math.max(1, getDayNumber(startDateISO)), 30) : 0;
+  const challengeDay = getDefiDay();
 
   const defiStatus = getDefiDaysStatus();
   const validatedDays = Object.entries(defiStatus)
@@ -45,13 +47,13 @@ export function getChallengeProgress(): ChallengeProgress {
   const lastDayCompletedAt =
     lastValidated > 0 && startDateISO
       ? (() => {
-          const d = new Date(startDateISO);
+          const d = new Date(`${startDateISO.slice(0, 10)}T12:00:00`);
           d.setDate(d.getDate() + lastValidated - 1);
           return d.toISOString();
         })()
       : null;
 
-  const streakDays = user?.streakDays ?? 0;
+  const streakDays = getStreakDays();
 
   const hadRelapse = false;
 
@@ -81,4 +83,27 @@ export function computeCommunityScore(progress: ChallengeProgress): number {
   if (progress.completedDays >= 30) score += 150;
   if (progress.hadRelapse) score = Math.max(0, score - 20);
   return score;
+}
+
+let lastPublished = "";
+
+/** Met à jour son score dans le classement. Le serveur ignore l'appel si la personne n'y apparaît pas. */
+export async function publishProgress(): Promise<void> {
+  const progress = getChallengeProgress();
+  const body = JSON.stringify({
+    score: computeCommunityScore(progress),
+    streak_days: progress.streakDays,
+    completed_at: progress.isCompleted ? progress.lastDayCompletedAt : null,
+  });
+  if (body === lastPublished) return;
+  try {
+    const res = await fetch("/api/community/entry", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body,
+    });
+    if (res.ok) lastPublished = body;
+  } catch {
+    // Hors connexion : on réessaie au prochain écran.
+  }
 }

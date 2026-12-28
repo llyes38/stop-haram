@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useStreakDays } from "@/lib/counters";
 import { getUser, saveUser, getDayNumber, getSinLabel, hasDefiStarted, getDailyActionsWithSins } from "@/lib/storage";
 import { generatePlan, ACTION_1 } from "@/lib/programEngine";
 import { getLevelFromDay, LEVEL_NAMES, LEVEL_EMOJIS, getLevelBounds } from "@/lib/defiLevels";
@@ -116,7 +117,7 @@ export default function ParcoursPage() {
     setPoints(getTotalPoints());
   };
 
-  const streakDays = user?.streakDays ?? null;
+  const streakDays = useStreakDays();
 
   const chartDataProgres = useMemo(() => {
     const raw = getActionHistoryLastDays(14);
@@ -125,7 +126,7 @@ export default function ParcoursPage() {
       sum += d.count;
       return { ...d, cumulative: sum };
     });
-  }, [streakDays]);
+  }, []);
   const focusSinLabel = user?.plan?.focusSin ? getSinLabel(user.plan.focusSin, user) : null;
   const challengeDay = user?.startDateISO
     ? Math.min(Math.max(getDayNumber(user.startDateISO), 1), DEFI_JOURS)
@@ -233,9 +234,7 @@ export default function ParcoursPage() {
           <div className="rounded-2xl bg-emerald-500/15 border border-emerald-400/30 px-5 py-4">
             <p className="text-emerald-200 font-semibold text-sm mb-1">Série sans rechute</p>
             <p className="text-2xl font-bold text-white tabular-nums">
-              {streakDays != null && Number.isFinite(streakDays)
-                ? `${streakDays} jour${streakDays !== 1 ? "s" : ""}`
-                : "—"}
+              {`${streakDays} jour${streakDays !== 1 ? "s" : ""}`}
             </p>
           </div>
           {/* Radar StopHaram — 6 dimensions */}
@@ -586,7 +585,6 @@ export default function ParcoursPage() {
                 const updated = {
                   ...user,
                   startDateISO: today,
-                  streakDays: 0,
                   lastCheckinISO: today,
                 };
                 saveUser(updated);
