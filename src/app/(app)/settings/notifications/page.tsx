@@ -12,7 +12,7 @@ const TIMEZONES = [
   "Europe/London",
   "Europe/Brussels",
   "Europe/Madrid",
-  "Europe/Algiers",
+  "Africa/Algiers",
   "Africa/Casablanca",
   "Africa/Tunis",
   "America/Montreal",
@@ -31,6 +31,7 @@ export default function SettingsNotificationsPage() {
   const [loaded, setLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
   const timezones = TIMEZONES.includes(prefs.timezone) ? TIMEZONES : [prefs.timezone, ...TIMEZONES];
 
   useEffect(() => {
@@ -39,6 +40,20 @@ export default function SettingsNotificationsPage() {
       .catch((e: Error) => setError(e.message))
       .finally(() => setLoaded(true));
   }, []);
+
+  // Autoriser l'appareil suffit pour recevoir le rappel à l'heure affichée.
+  const handleEnable = async () => {
+    setError(null);
+    if (!(await enable())) return;
+    const next = { ...prefs, enabled: true };
+    setPrefs(next);
+    try {
+      await saveReminder(next);
+      setMessage(`C'est activé : un rappel par jour à ${next.time}.`);
+    } catch (err) {
+      setError((err as Error).message);
+    }
+  };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -85,7 +100,8 @@ export default function SettingsNotificationsPage() {
       </header>
 
       <div className="mb-6">
-        <PushPermission status={pushStatus} error={pushError} onEnable={() => void enable()} />
+        <PushPermission status={pushStatus} error={pushError} onEnable={() => void handleEnable()} />
+        {message && <p role="status" className="mt-3 text-emerald-200 text-sm text-center">{message}</p>}
       </div>
 
       <form onSubmit={handleSave} className="space-y-6">

@@ -538,7 +538,7 @@ export default function AccountPage() {
         <>
       {tab === "notifications" && (
         <section className="space-y-5">
-          <PushPermission status={pushStatus} error={pushError} onEnable={() => void enablePush()} />
+          <PushPermission status={pushStatus} error={pushError} onEnable={() => void handleReminderChange(true)} />
           <NotifToggle
             label="Rappel quotidien"
             description={

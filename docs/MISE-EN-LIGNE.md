@@ -18,7 +18,8 @@ Upstash et QStash ne servent plus.
    `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`.
 2. **Portail client** : l'activer, avec le changement de carte et la résiliation.
 3. **Emails** : activer le rappel avant renouvellement.
-4. **Prix** : vérifier 9,99 € par mois et 59,94 € par an. Les deux prix « offrir » sont des paiements uniques.
+4. **Un seul abonnement par personne** : Settings > Checkout and Payment Links, activer « Limit customers to 1 subscription ». Sinon une personne abonnée mais pas connectée peut payer deux fois.
+5. **Prix** : vérifier 9,99 € par mois et 59,94 € par an. Les deux prix « offrir » sont des paiements uniques.
 
 ## 3. Vercel (Settings > Environment Variables)
 
