@@ -11,6 +11,8 @@ import { supabase } from "@/lib/supabase/client";
 
 const GOOGLE_ENABLED = process.env.NEXT_PUBLIC_GOOGLE_LOGIN === "1";
 const RESEND_AFTER = 60;
+/** Longueur réglée dans Supabase : Authentication > Sign In / Providers > Email. */
+const CODE_LENGTH = 8;
 
 function readableError(error: { status?: number; code?: string; message: string }): string {
   if (error.status === 429) return "Trop d'essais. Attends une minute puis réessaie.";
@@ -142,7 +144,7 @@ function LoginContent() {
         className="space-y-4"
         onSubmit={(e) => {
           e.preventDefault();
-          if (code.length >= 6) void verify(code);
+          if (code.length === CODE_LENGTH) void verify(code);
         }}
       >
         <h1 className="text-2xl font-bold">Entre ton code</h1>
@@ -153,17 +155,17 @@ function LoginContent() {
           ref={codeRef}
           value={code}
           onChange={(e) => {
-            const next = e.target.value.replace(/\D/g, "").slice(0, 6);
+            const next = e.target.value.replace(/\D/g, "").slice(0, CODE_LENGTH);
             setCode(next);
-            if (next.length === 6 && !busy) void verify(next);
+            if (next.length === CODE_LENGTH && !busy) void verify(next);
           }}
           inputMode="numeric"
           autoComplete="one-time-code"
           aria-label="Code reçu par email"
-          placeholder="000000"
-          className="w-full rounded-xl bg-white/10 border border-white/20 px-4 py-3 text-center text-2xl tracking-[0.4em] text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-emerald-400/50"
+          placeholder={"0".repeat(CODE_LENGTH)}
+          className="w-full rounded-xl bg-white/10 border border-white/20 px-4 py-3 text-center text-2xl tracking-[0.25em] text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-emerald-400/50"
         />
-        <button type="submit" disabled={busy || code.length < 6} className={button}>
+        <button type="submit" disabled={busy || code.length < CODE_LENGTH} className={button}>
           {busy ? "Vérification…" : "Continuer"}
         </button>
         <button type="button" disabled={busy || wait > 0} onClick={() => void sendCode()} className={`${secondary} disabled:opacity-50`}>

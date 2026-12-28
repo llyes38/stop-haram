@@ -7,7 +7,7 @@ Upstash et QStash ne servent plus.
 
 1. **Sauvegarde** : Database > Backups, ou exporter les tables si le plan gratuit n'en propose pas.
 2. **Base** : SQL Editor, coller `supabase/migrations/20261228000000_refonte_base.sql`, puis Run. Il peut être relancé sans risque.
-3. **Email de connexion** : Authentication > Emails. Dans les modèles « Magic Link » et « Confirm signup », afficher le code : `Ton code StopHaram : {{ .Token }}`. Régler la longueur du code sur 6 chiffres.
+3. **Email de connexion** : Authentication > Emails. Dans les modèles « Magic Link » et « Confirm signup », afficher le code : `Ton code StopHaram : {{ .Token }}`. Garder la longueur du code sur 8 chiffres, comme `CODE_LENGTH` dans `src/app/login/page.tsx`.
 4. **Envoi des emails** : relier un service SMTP. L'envoi fourni par Supabase est réservé aux essais et très limité.
 5. **Adresses** : Authentication > URL Configuration. Site URL `https://stop-haram.com`, redirection `https://stop-haram.com/auth/callback`.
 
