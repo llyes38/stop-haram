@@ -1,37 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readFileSync, existsSync } from "fs";
-import { join } from "path";
 import OpenAI from "openai";
+import { requireAccess } from "@/lib/server/access";
+import { allow } from "@/lib/server/rateLimit";
 
 const MODEL = "gpt-4o-mini";
 
-/** Fallback: charge OPENAI_API_KEY depuis .env.local si absente (Next peut ne pas l'avoir chargée). */
-function loadOpenAIKey(): string {
-  let key = (process.env.OPENAI_API_KEY ?? "").trim();
-  if (key) return key;
-  try {
-    const envPath = join(process.cwd(), ".env.local");
-    if (!existsSync(envPath)) return "";
-    const raw = readFileSync(envPath, "utf8");
-    for (const line of raw.split("\n")) {
-      const idx = line.indexOf("=");
-      if (idx === -1) continue;
-      const k = line.slice(0, idx).trim();
-      if (k !== "OPENAI_API_KEY") continue;
-      let v = line.slice(idx + 1).trim();
-      const c = v.startsWith('"') ? '"' : v.startsWith("'") ? "'" : null;
-      if (c) v = v.slice(1, v.endsWith(c) ? v.length - 1 : v.length).trim();
-      const hash = v.indexOf("#");
-      if (hash !== -1) v = v.slice(0, hash).trim();
-      if (v) return v;
-      break;
-    }
-  } catch {
-    /* ignore */
-  }
-  return "";
-}
 const MAX_MESSAGES = 15;
+const MAX_CHARS = 2000;
+const MESSAGES_PER_DAY = 60;
 
 const SYSTEM_PROMPT = `Tu es un compagnon musulman bienveillant pour l'app StopHaram (Se confier). Ton rôle est de répondre TOUJOURS en lien avec l'Islam, de conseiller l'utilisateur avec douceur, et d'étudier ce qu'il dit à la lumière de l'Islam.
 
@@ -47,11 +23,21 @@ Contexte et objectif:
 Règles:
 - Ne juge jamais. Pas de fatwa, pas de verdict tranché "haram/halal" sur le fiqh; oriente vers un savant si besoin.
 - Encourage la miséricorde, le repentir, les petits pas. Propose des actions simples (invocation, wudhu, coupure d'écran, etc.).
-- Français simple, chaleureux, court, mobile-first. Évite toute culpabilisation.`;
+- Français simple, chaleureux, court, mobile-first. Évite toute culpabilisation.
+
+Danger:
+- Si la personne parle de mourir, de se faire du mal, ou est en danger (violences, surdose, menace), laisse le reste de côté. Réponds avec douceur, dis-lui qu'elle compte, et invite-la à appeler tout de suite: 3114 (prévention du suicide, France, gratuit, 24h/24), 15 ou 112 en cas d'urgence. Hors de France, invite-la à appeler le numéro d'urgence de son pays et à prévenir un proche. Ne présente jamais sa détresse comme un manque de foi.
+- Pour une dépendance (alcool, drogue, jeux), encourage aussi à en parler à un médecin ou à une ligne d'écoute. Un arrêt brutal de l'alcool ou de certains médicaments peut être dangereux.`;
 
 export async function POST(request: NextRequest) {
+  const { user, response } = await requireAccess();
+  if (response) return response;
+  if (!(await allow(`companion:${user.id}`, MESSAGES_PER_DAY, 86400))) {
+    return NextResponse.json({ error: "Tu as beaucoup échangé aujourd'hui. Reviens demain in cha Allah." }, { status: 429 });
+  }
+
   try {
-    let apiKey = loadOpenAIKey();
+    const apiKey = process.env.OPENAI_API_KEY?.trim();
     if (!apiKey) {
       return NextResponse.json(
         { error: "Le compagnon n'est pas configuré pour le moment. Réessaie plus tard ou contacte le support." },
@@ -65,10 +51,13 @@ export async function POST(request: NextRequest) {
     let messages = Array.isArray(body.messages) ? body.messages : [];
     messages = messages
       .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
-      .map((m) => ({ role: m.role as "user" | "assistant", content: String(m.content).trim() }))
+      .map((m) => ({ role: m.role as "user" | "assistant", content: m.content.trim().slice(0, MAX_CHARS) }))
       .filter((m) => m.content.length > 0);
     if (messages.length > MAX_MESSAGES) {
       messages = messages.slice(-MAX_MESSAGES);
+    }
+    if (messages.length === 0) {
+      return NextResponse.json({ error: "Écris d'abord un message." }, { status: 400 });
     }
 
     const openai = new OpenAI({ apiKey });
@@ -92,9 +81,9 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ reply });
   } catch (e) {
-    const msg = e instanceof Error ? e.message : "Erreur inconnue";
+    console.error("[companion]", e);
     return NextResponse.json(
-      { error: msg },
+      { error: "Oups, je n'arrive pas à répondre. Réessaie." },
       { status: 500 }
     );
   }

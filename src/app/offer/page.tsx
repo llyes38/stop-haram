@@ -4,20 +4,13 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { updateLastRoute } from "@/lib/authState";
+import { hasLocalAccess } from "@/lib/access";
+import { ANNUAL_PRICE, MONTHLY_PRICE, formatPrice } from "@/lib/pricing";
 import StopHaramLogo from "@/components/brand/StopHaramLogo";
 
-const PAID_KEY = "stopharam_paid";
-
-// Tarif mensuel normal 9,99 € → annuel 119,88 € ; -50 % Ramadan = 59,94 €/an = 4,99 €/mois
-const MONTHLY_PRICE = 9.99;
-const YEARLY_FULL = MONTHLY_PRICE * 12; // 119,88 €
-const DISCOUNT_PERCENT = 50;
-const YEARLY_DISCOUNTED = (YEARLY_FULL * (100 - DISCOUNT_PERCENT)) / 100; // 59,94 €
-const MONTHLY_EQUIVALENT = Math.floor((YEARLY_DISCOUNTED / 12) * 100) / 100; // 4,995 → 4,99 €/mois
-
-function formatPrice(value: number): string {
-  return value.toFixed(2).replace(".", ",") + " €";
-}
+const YEARLY_FULL = MONTHLY_PRICE * 12;
+const MONTHLY_EQUIVALENT = Math.floor((ANNUAL_PRICE / 12) * 100) / 100;
+const DISCOUNT_PERCENT = Math.round((1 - ANNUAL_PRICE / YEARLY_FULL) * 100);
 
 export default function OfferPage() {
   const router = useRouter();
@@ -25,7 +18,7 @@ export default function OfferPage() {
 
   useEffect(() => {
     updateLastRoute("/offer");
-    if (typeof window !== "undefined" && window.localStorage.getItem(PAID_KEY) === "true") {
+    if (hasLocalAccess()) {
       setAlreadyPaid(true);
     }
   }, []);
@@ -42,8 +35,8 @@ export default function OfferPage() {
         window.location.href = data.url;
         return;
       }
-    } catch (_e) {
-      /* fallback */
+    } catch {
+      // La page suivante permet de réessayer et affiche l'erreur.
     }
     router.push("/checkout");
   };
@@ -88,7 +81,7 @@ export default function OfferPage() {
             <div className="rounded-2xl bg-emerald-500/20 border border-emerald-400/40 px-4 py-6">
               <p className="text-emerald-200 font-semibold text-center mb-4">Tu as déjà accès</p>
               <Link
-                href="/app"
+                href="/home"
                 className="block w-full rounded-xl bg-emerald-500 py-3 text-white font-semibold text-center hover:bg-emerald-600 transition-colors"
               >
                 Aller à l&apos;app
@@ -103,10 +96,10 @@ export default function OfferPage() {
             {/* Titre offre — visible seulement pour les non-clients */}
             <section className="text-center mt-4 mb-6">
               <h1 className="text-2xl sm:text-3xl font-bold uppercase tracking-wide text-white">
-                Offre exceptionnelle
+                Offre annuelle
               </h1>
               <p className="text-sm text-white/80 mt-1">
-                Tu ne la reverras plus.
+                Donne-toi une année pour changer.
               </p>
             </section>
 
@@ -121,7 +114,7 @@ export default function OfferPage() {
                 </p>
               </div>
               <p className="text-sm text-white/85 mt-4 text-center">
-                Cette offre expire à la fin du Ramadan.
+                Par rapport à 12 mois payés au mois.
               </p>
             </section>
 
@@ -148,7 +141,7 @@ export default function OfferPage() {
                     <span className="text-base font-normal text-white/80">/mois</span>
                   </p>
                   <p className="text-xs text-white/60 mt-0.5">
-                    {formatPrice(YEARLY_DISCOUNTED)} pour 12 mois
+                    {formatPrice(ANNUAL_PRICE)} pour 12 mois
                   </p>
                 </div>
               </div>
@@ -166,13 +159,12 @@ export default function OfferPage() {
               <p className="text-xs text-center text-white/70">
                 Annulable à tout moment · Reprends le contrôle
               </p>
-              <button
-                type="button"
-                onClick={() => {}}
+              <Link
+                href="/login"
                 className="block w-full text-center text-sm text-white/60 hover:text-white/80 underline underline-offset-2 transition-colors"
               >
-                Restaurer un achat
-              </button>
+                J&apos;ai déjà un abonnement
+              </Link>
             </section>
 
             {/* Footer */}

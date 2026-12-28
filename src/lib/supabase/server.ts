@@ -1,35 +1,17 @@
-import { createServerClient } from "@supabase/ssr";
+import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-if (!supabaseUrl || !supabaseAnonKey) {
-  throw new Error(
-    "NEXT_PUBLIC_SUPABASE_URL et NEXT_PUBLIC_SUPABASE_ANON_KEY sont requis pour le client serveur."
-  );
-}
-
-/**
- * Client Supabase pour le serveur (Route Handlers, Server Components, etc.).
- * Lit et écrit les cookies de la requête (session Auth).
- */
+/** Client Supabase pour les routes serveur : lit la session dans les cookies de la requête. */
 export async function createClient() {
-  const cookieStore = await cookies();
-
-  return createServerClient(supabaseUrl, supabaseAnonKey, {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !anonKey) throw new Error("NEXT_PUBLIC_SUPABASE_URL et NEXT_PUBLIC_SUPABASE_ANON_KEY sont requis.");
+  const store = cookies();
+  return createServerClient(url, anonKey, {
     cookies: {
-      getAll() {
-        return cookieStore.getAll();
-      },
-      setAll(cookiesToSet) {
-        try {
-          cookiesToSet.forEach(({ name, value, options }) =>
-            cookieStore.set(name, value, options)
-          );
-        } catch {
-          // Peut être ignoré si appelé depuis un Server Component sans middleware.
-        }
+      getAll: () => store.getAll(),
+      setAll(list: { name: string; value: string; options: CookieOptions }[]) {
+        list.forEach(({ name, value, options }) => store.set(name, value, options));
       },
     },
   });

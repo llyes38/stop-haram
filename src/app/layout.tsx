@@ -2,43 +2,32 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
 import AppGuard from "@/components/AppGuard";
+import Clarity from "@/components/Clarity";
 import { Providers } from "./providers";
 
 export const metadata: Metadata = {
   title: "StopHaram",
   description: "Un accompagnement discret et bienveillant",
-  icons: {
-    icon: "/favicon.png",
-    apple: "/favicon.png",
-  },
+  icons: { icon: "/icon-192.png", apple: "/apple-icon.png" },
+  appleWebApp: { capable: true, title: "StopHaram", statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
   viewportFit: "cover",
+  themeColor: "#0a1f12",
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: ReactNode;
-}) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="fr" suppressHydrationWarning>
-      <head>
-        <script
-          type="text/javascript"
-          dangerouslySetInnerHTML={{
-            __html: `(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "vg8n0esx45");`,
-          }}
-        />
-      </head>
-      <body className="antialiased">
+    <html lang="fr">
+      {/* data-clarity-mask : aucun texte de l'app n'est envoyé à la mesure d'audience. */}
+      <body className="antialiased" data-clarity-mask="true">
         <Providers>
           <AppGuard>{children}</AppGuard>
         </Providers>
+        <Clarity />
       </body>
     </html>
   );

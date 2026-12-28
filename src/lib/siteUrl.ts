@@ -1,16 +1,12 @@
-/**
- * URL de base de l'app (prod ou local).
- * - En prod : NEXT_PUBLIC_SITE_URL ou NEXT_PUBLIC_APP_URL ou https://stop-haram.vercel.app
- * - En local : http://localhost:3000
- * Ne pas hardcoder un domaine unique.
- */
+/** Adresse publique du site, sans barre oblique finale. */
 export function getSiteUrl(): string {
-  if (typeof window !== "undefined") {
-    return window.location.origin;
+  if (typeof window !== "undefined") return window.location.origin;
+  if (process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL) {
+    return `https://${process.env.VERCEL_URL}`;
   }
-  const env =
-    process.env.NEXT_PUBLIC_SITE_URL ??
-    process.env.NEXT_PUBLIC_APP_URL;
-  if (env) return env;
-  return "https://stop-haram.vercel.app";
+  const url =
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    process.env.NEXT_PUBLIC_APP_URL ||
+    "https://stop-haram.com";
+  return url.replace(/\/+$/, "");
 }

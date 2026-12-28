@@ -2,11 +2,6 @@ import { clearDecouverteSeen } from "@/lib/decouverteStorage";
 import { resetTemptationStats } from "@/lib/temptationStats";
 import { clearDefiDaysStatus } from "@/lib/defiDaysStatus";
 
-export interface StopharamAuth {
-  isLoggedIn: boolean;
-  email?: string;
-}
-
 export interface StopharamState {
   onboardingComplete: boolean;
   lastRoute?: string;
@@ -21,26 +16,8 @@ export interface StopharamProfile {
   [key: string]: unknown;
 }
 
-const AUTH_KEY = "stopharam_auth";
 const STATE_KEY = "stopharam_state";
 const PROFILE_KEY = "stopharam_profile";
-
-export function getAuth(): StopharamAuth | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const raw = window.localStorage.getItem(AUTH_KEY);
-    if (!raw) return null;
-    return JSON.parse(raw) as StopharamAuth;
-  } catch {
-    return null;
-  }
-}
-
-export function setAuth(auth: StopharamAuth): void {
-  if (typeof window === "undefined") return;
-  window.localStorage.setItem(AUTH_KEY, JSON.stringify(auth));
-  window.localStorage.setItem("is_logged_in", auth.isLoggedIn ? "true" : "false");
-}
 
 export function getState(): StopharamState | null {
   if (typeof window === "undefined") return null;
@@ -79,12 +56,6 @@ export function setProfile(profile: StopharamProfile): void {
   window.localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
 }
 
-export function isLoggedIn(): boolean {
-  const auth = getAuth();
-  if (auth?.isLoggedIn) return true;
-  return typeof window !== "undefined" && window.localStorage.getItem("is_logged_in") === "true";
-}
-
 export function isOnboardingComplete(): boolean {
   const state = getState();
   return state?.onboardingComplete === true;
@@ -111,11 +82,11 @@ export function completeOnboarding(): void {
   setState({ ...state, onboardingComplete: true });
 }
 
+/** Ouvertes à tous : découverte de l'app avant l'abonnement. L'aide d'urgence reste toujours accessible. */
 const PARCOURS_ROUTES = [
   "/profile",
   "/quiz",
   "/analysis",
-  "/analysis/result",
   "/symptoms",
   "/awareness",
   "/onboarding",
@@ -124,23 +95,39 @@ const PARCOURS_ROUTES = [
   "/plan",
   "/offer",
   "/checkout",
-  "/signup",
-  "/test",
+  "/summary",
   "/urgence",
 ];
 
-const PUBLIC_ROUTES = ["/start", "/login", "/signup", "/logo", "/auth", "/success", "/recuperer-lien-cadeau", "/debug", "/create-account", "/paywall", "/forgot-password", "/reset-password"];
+/** Ouvertes à tous, y compris aux personnes abonnées. */
+const FREE_ROUTES = [
+  "/login",
+  "/auth",
+  "/success",
+  "/recuperer-lien-cadeau",
+  "/cgu",
+  "/confidentialite",
+  "/mentions-legales",
+  "/logo",
+];
 
-export const FIRST_PARCOURS_STEP = "/profile";
+const matches = (pathname: string, routes: string[]) =>
+  routes.some((r) => pathname === r || pathname.startsWith(r + "/"));
 
-export function isPublicRoute(pathname: string): boolean {
-  return PUBLIC_ROUTES.some((r) => pathname === r || pathname.startsWith(r + "/"));
+export const isParcoursRoute = (pathname: string) => matches(pathname, PARCOURS_ROUTES);
+export const isFreeRoute = (pathname: string) => matches(pathname, FREE_ROUTES);
+export const isStartRoute = (pathname: string) => pathname === "/" || matches(pathname, ["/start"]);
+
+/** Le quiz a-t-il été rempli ? (réponses enregistrées avec le plan) */
+export function hasQuizData(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const user = JSON.parse(window.localStorage.getItem("stopharam_user") ?? "null");
+    return !!user?.answers && !!user?.plan?.days?.length;
+  } catch {
+    return false;
+  }
 }
 
-export function isParcoursRoute(pathname: string): boolean {
-  return PARCOURS_ROUTES.some((r) => pathname === r || pathname.startsWith(r + "/"));
-}
-
-export function isAppRoute(pathname: string): boolean {
-  return ["/home", "/parcours", "/progress", "/account", "/community", "/urgence", "/sadaqa", "/checkin", "/"].includes(pathname) || pathname.startsWith("/home") || pathname.startsWith("/parcours") || pathname.startsWith("/progress") || pathname.startsWith("/account") || pathname.startsWith("/community") || pathname.startsWith("/sadaqa") || pathname.startsWith("/checkin");
-}
+/** Première page à montrer à une personne qui a accès à l'app. */
+export const appEntry = () => (hasQuizData() ? "/home" : "/profile");

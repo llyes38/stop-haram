@@ -2,8 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-
-const PAID_KEY = "stopharam_paid";
+import { hasLocalAccess } from "@/lib/access";
 
 type Objective = {
   id: string;
@@ -77,8 +76,8 @@ export default function ObjectivesPage() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (window.localStorage.getItem(PAID_KEY) === "true") {
-      router.replace("/app");
+    if (hasLocalAccess()) {
+      router.replace("/home");
       return;
     }
     const raw = window.localStorage.getItem("stopharam_objectives");

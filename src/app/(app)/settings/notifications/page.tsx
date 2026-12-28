@@ -3,43 +3,9 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import PushPermission from "@/components/PushPermission";
+import { defaultReminder, loadReminder, saveReminder, type ReminderPrefs } from "@/lib/reminders";
 import { usePushNotifications } from "@/lib/usePushNotifications";
-
-const STORAGE_KEY = "stopharam_notification_prefs";
-
-type Prefs = {
-  timezone: string;
-  daily_checkin_enabled: boolean;
-  daily_checkin_time: string;
-  checkin_2h_enabled: boolean;
-  actions_morning: boolean;
-  actions_morning_time: string;
-  actions_evening: boolean;
-  actions_evening_time: string;
-  sin_reminder_enabled: boolean;
-  sin_reminder_time: string;
-  quiet_start: string;
-  quiet_end: string;
-  city: string | null;
-  country: string | null;
-};
-
-const DEFAULT_PREFS: Prefs = {
-  timezone: "Europe/Paris",
-  daily_checkin_enabled: true,
-  daily_checkin_time: "20:30",
-  checkin_2h_enabled: false,
-  actions_morning: true,
-  actions_morning_time: "08:30",
-  actions_evening: true,
-  actions_evening_time: "21:30",
-  sin_reminder_enabled: false,
-  sin_reminder_time: "23:00",
-  quiet_start: "23:30",
-  quiet_end: "08:00",
-  city: null,
-  country: null,
-};
 
 const TIMEZONES = [
   "Europe/Paris",
@@ -58,73 +24,35 @@ const TIMEZONES = [
   "Africa/Abidjan",
 ];
 
-function toTimeInput(v: string): string {
-  if (!v) return "20:30";
-  const [h, m] = v.split(":").map(Number);
-  const hh = Number.isFinite(h) ? h : 20;
-  const mm = Number.isFinite(m) ? m : 30;
-  return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
-}
-
-function fromTimeInput(s: string): string {
-  if (!s) return "20:30";
-  return s.slice(0, 5);
-}
-
 export default function SettingsNotificationsPage() {
   const router = useRouter();
-  const { status: pushStatus, requestPermissionAndSubscribe } = usePushNotifications();
-  const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS);
+  const { status: pushStatus, error: pushError, enable } = usePushNotifications();
+  const [prefs, setPrefs] = useState<ReminderPrefs>(defaultReminder);
   const [loaded, setLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const timezones = TIMEZONES.includes(prefs.timezone) ? TIMEZONES : [prefs.timezone, ...TIMEZONES];
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const data = JSON.parse(raw) as Partial<Prefs>;
-        setPrefs({
-          ...DEFAULT_PREFS,
-          ...data,
-          daily_checkin_time: toTimeInput(data.daily_checkin_time ?? ""),
-          actions_morning_time: toTimeInput(data.actions_morning_time ?? ""),
-          actions_evening_time: toTimeInput(data.actions_evening_time ?? ""),
-          sin_reminder_time: toTimeInput(data.sin_reminder_time ?? ""),
-          quiet_start: toTimeInput(data.quiet_start ?? ""),
-          quiet_end: toTimeInput(data.quiet_end ?? ""),
-        });
-      }
-    } catch {
-      /* ignore */
-    }
-    setLoaded(true);
+    loadReminder()
+      .then((saved) => saved && setPrefs(saved))
+      .catch((e: Error) => setError(e.message))
+      .finally(() => setLoaded(true));
   }, []);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
+    setError(null);
     try {
-      const toSave: Prefs = {
-        ...prefs,
-        daily_checkin_time: fromTimeInput(prefs.daily_checkin_time),
-        actions_morning_time: fromTimeInput(prefs.actions_morning_time),
-        actions_evening_time: fromTimeInput(prefs.actions_evening_time),
-        sin_reminder_time: fromTimeInput(prefs.sin_reminder_time),
-        quiet_start: fromTimeInput(prefs.quiet_start),
-        quiet_end: fromTimeInput(prefs.quiet_end),
-        // Un seul rappel : les autres désactivés
-        checkin_2h_enabled: false,
-        actions_morning: false,
-        actions_evening: false,
-        sin_reminder_enabled: false,
-      };
-      if (typeof window !== "undefined") {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+      if (prefs.enabled && pushStatus !== "subscribed" && !(await enable())) {
+        setError("Autorise d'abord les notifications sur cet appareil, sinon le rappel ne peut pas arriver.");
+        return;
       }
+      await saveReminder(prefs);
       router.replace("/account");
     } catch (err) {
-      alert("Erreur lors de la sauvegarde.");
+      setError((err as Error).message);
     } finally {
       setSaving(false);
     }
@@ -156,34 +84,9 @@ export default function SettingsNotificationsPage() {
         <p className="text-white/70 text-sm">Un rappel par jour à l&apos;heure de ton choix. Les heures sont dans ton fuseau.</p>
       </header>
 
-      {pushStatus !== "subscribed" && pushStatus !== "denied" && (
-        <div className="rounded-xl bg-amber-500/15 border border-amber-400/30 px-4 py-4 mb-6">
-          <p className="text-amber-200 text-sm font-medium mb-1">Autoriser les notifications sur cet appareil</p>
-          <p className="text-white/70 text-xs mb-3">Pour recevoir les rappels à l’heure choisie, ton téléphone doit autoriser l’app. Clique ci-dessous : le navigateur affichera « Autoriser ».</p>
-          <button
-            type="button"
-            onClick={() => requestPermissionAndSubscribe()}
-            className="w-full rounded-xl bg-amber-500/40 border border-amber-400/50 py-3 text-amber-100 font-semibold text-sm hover:bg-amber-500/50 transition-colors"
-          >
-            Activer les notifications
-          </button>
-        </div>
-      )}
-      {pushStatus === "denied" && (
-        <div className="rounded-xl bg-red-500/15 border border-red-400/25 px-4 py-3 space-y-2 mb-6">
-          <p className="text-red-200 text-sm">
-            Les notifications sont bloquées. Paramètres du navigateur → Notifications → StopHaram → Autoriser.
-          </p>
-          <p className="text-red-200/80 text-xs">Après avoir autorisé, clique ici pour réessayer :</p>
-          <button
-            type="button"
-            onClick={() => requestPermissionAndSubscribe()}
-            className="rounded-lg bg-red-500/30 border border-red-400/40 px-3 py-2 text-red-100 text-sm font-medium hover:bg-red-500/40"
-          >
-            Réessayer
-          </button>
-        </div>
-      )}
+      <div className="mb-6">
+        <PushPermission status={pushStatus} error={pushError} onEnable={() => void enable()} />
+      </div>
 
       <form onSubmit={handleSave} className="space-y-6">
         {/* Un seul bloc : Rappel quotidien */}
@@ -196,21 +99,21 @@ export default function SettingsNotificationsPage() {
             <button
               type="button"
               role="switch"
-              aria-checked={prefs.daily_checkin_enabled}
-              onClick={() => setPrefs((p) => ({ ...p, daily_checkin_enabled: !p.daily_checkin_enabled }))}
-              className={`relative inline-flex h-6 w-11 shrink-0 rounded-full border border-transparent transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-400/50 ${prefs.daily_checkin_enabled ? "bg-emerald-500" : "bg-white/20"}`}
+              aria-checked={prefs.enabled}
+              onClick={() => setPrefs((p) => ({ ...p, enabled: !p.enabled }))}
+              className={`relative inline-flex h-6 w-11 shrink-0 rounded-full border border-transparent transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-400/50 ${prefs.enabled ? "bg-emerald-500" : "bg-white/20"}`}
             >
-              <span className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${prefs.daily_checkin_enabled ? "translate-x-5" : "translate-x-1"}`} style={{ top: "2px" }} />
+              <span className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${prefs.enabled ? "translate-x-5" : "translate-x-1"}`} style={{ top: "2px" }} />
             </button>
           </div>
-          {prefs.daily_checkin_enabled && (
+          {prefs.enabled && (
             <div>
               <label htmlFor="daily-checkin-time" className="block text-white/70 text-xs mb-1">Heure du rappel</label>
               <input
                 id="daily-checkin-time"
                 type="time"
-                value={prefs.daily_checkin_time}
-                onChange={(e) => setPrefs((p) => ({ ...p, daily_checkin_time: e.target.value }))}
+                value={prefs.time}
+                onChange={(e) => setPrefs((p) => ({ ...p, time: e.target.value }))}
                 className="rounded-lg bg-white/10 border border-white/20 px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400/50"
               />
             </div>
@@ -226,7 +129,7 @@ export default function SettingsNotificationsPage() {
             onChange={(e) => setPrefs((p) => ({ ...p, timezone: e.target.value }))}
             className="w-full rounded-xl bg-white/10 border border-white/20 px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400/50"
           >
-            {TIMEZONES.map((tz) => (
+            {timezones.map((tz) => (
               <option key={tz} value={tz} className="bg-[#0d2818] text-white">
                 {tz.replace(/_/g, " ")}
               </option>
@@ -244,8 +147,8 @@ export default function SettingsNotificationsPage() {
               <input
                 id="quiet-start"
                 type="time"
-                value={prefs.quiet_start}
-                onChange={(e) => setPrefs((p) => ({ ...p, quiet_start: e.target.value }))}
+                value={prefs.quietStart}
+                onChange={(e) => setPrefs((p) => ({ ...p, quietStart: e.target.value }))}
                 className="w-full rounded-lg bg-white/10 border border-white/20 px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400/50"
               />
             </div>
@@ -254,14 +157,15 @@ export default function SettingsNotificationsPage() {
               <input
                 id="quiet-end"
                 type="time"
-                value={prefs.quiet_end}
-                onChange={(e) => setPrefs((p) => ({ ...p, quiet_end: e.target.value }))}
+                value={prefs.quietEnd}
+                onChange={(e) => setPrefs((p) => ({ ...p, quietEnd: e.target.value }))}
                 className="w-full rounded-lg bg-white/10 border border-white/20 px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400/50"
               />
             </div>
           </div>
         </div>
 
+        {error && <p role="alert" className="text-amber-200 text-sm text-center">{error}</p>}
         <button
           type="submit"
           disabled={saving}

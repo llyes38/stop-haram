@@ -1,13 +1,256 @@
 "use client";
 
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import StopHaramLogo from "@/components/brand/StopHaramLogo";
+import { useAuthStatus } from "@/components/auth/AuthProvider";
+import { appEntry } from "@/lib/authState";
+import { getPendingGift } from "@/lib/pending";
+import { supabase } from "@/lib/supabase/client";
 
-/** Mode sans compte : redirection vers start. */
-export default function LoginPage() {
+const GOOGLE_ENABLED = process.env.NEXT_PUBLIC_GOOGLE_LOGIN === "1";
+const RESEND_AFTER = 60;
+
+function readableError(error: { status?: number; code?: string; message: string }): string {
+  if (error.status === 429) return "Trop d'essais. Attends une minute puis réessaie.";
+  if (error.code === "otp_expired") return "Ce code est faux ou a expiré. Vérifie-le ou demandes-en un nouveau.";
+  if (error.code === "email_address_invalid" || error.code === "validation_failed") return "Cette adresse email n'est pas valable.";
+  if (error.status === 0 || /fetch/i.test(error.message)) return "Pas de connexion internet. Réessaie.";
+  return "Ça n'a pas marché. Réessaie dans un instant.";
+}
+
+function LoginContent() {
   const router = useRouter();
+  const params = useSearchParams();
+  const { user, loading, access, accessError, notice, refreshAccess, signOut } = useAuthStatus();
+  const [email, setEmail] = useState(params.get("email") ?? "");
+  const [consent, setConsent] = useState(false);
+  const [step, setStep] = useState<"email" | "code">("email");
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [wait, setWait] = useState(0);
+  const codeRef = useRef<HTMLInputElement>(null);
+  const paid = params.get("paiement") === "ok";
+  const gift = typeof window !== "undefined" && !!getPendingGift();
+
   useEffect(() => {
-    router.replace("/start");
-  }, [router]);
-  return null;
+    if (user && !loading && access.active) router.replace(appEntry());
+  }, [user, loading, access.active, router]);
+
+  // Déjà connecté(e) avec un cadeau en attente : on l'active.
+  useEffect(() => {
+    if (user && !loading && getPendingGift()) void refreshAccess();
+  }, [user, loading, refreshAccess]);
+
+  useEffect(() => {
+    if (wait <= 0) return;
+    const t = setTimeout(() => setWait((w) => w - 1), 1000);
+    return () => clearTimeout(t);
+  }, [wait]);
+
+  useEffect(() => {
+    if (step === "code") codeRef.current?.focus();
+  }, [step]);
+
+  const sendCode = async () => {
+    setBusy(true);
+    setError(null);
+    const { error: e } = await supabase.auth.signInWithOtp({
+      email: email.trim(),
+      options: {
+        emailRedirectTo: `${window.location.origin}/auth/callback`,
+        data: { consent_at: new Date().toISOString() },
+      },
+    });
+    setBusy(false);
+    if (e) return setError(readableError(e));
+    setCode("");
+    setStep("code");
+    setWait(RESEND_AFTER);
+  };
+
+  const verify = async (token: string) => {
+    setBusy(true);
+    setError(null);
+    const { error: e } = await supabase.auth.verifyOtp({ email: email.trim(), token, type: "email" });
+    setBusy(false);
+    if (e) {
+      setError(readableError(e));
+      setCode("");
+      codeRef.current?.focus();
+    }
+  };
+
+  const withGoogle = async () => {
+    setError(null);
+    const { error: e } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: `${window.location.origin}/auth/callback` },
+    });
+    if (e) setError(readableError(e));
+  };
+
+  const button =
+    "w-full rounded-xl bg-white py-3.5 text-gray-900 font-semibold text-base shadow-lg hover:bg-gray-100 transition-colors disabled:bg-white/20 disabled:text-white/50 disabled:shadow-none";
+  const secondary = "w-full text-center text-sm text-white/70 underline underline-offset-2 hover:text-white py-2";
+
+  let content: React.ReactNode;
+
+  if (user && (loading || access.active)) {
+    content = <p className="text-white/80 text-sm text-center">Connexion réussie. Chargement de ton espace…</p>;
+  } else if (user) {
+    content = (
+      <div className="space-y-4">
+        <h1 className="text-2xl font-bold">{accessError ? "Petit souci de connexion" : "Tu es connecté(e)"}</h1>
+        <p className="text-white/80 text-sm leading-relaxed">
+          {accessError ? (
+            "Ton compte est ouvert, mais on n'a pas pu vérifier ton abonnement. Réessaie dans un instant."
+          ) : (
+            <>
+              {notice ? `${notice} ` : ""}
+              Aucun abonnement en cours pour <strong>{user.email}</strong>.
+              {paid && " Ton paiement peut mettre une minute à apparaître."}
+            </>
+          )}
+        </p>
+        {accessError || paid ? (
+          <button type="button" className={button} onClick={() => void refreshAccess()}>
+            Vérifier à nouveau
+          </button>
+        ) : (
+          <Link href="/checkout" className={`${button} block text-center`}>
+            Voir les abonnements
+          </Link>
+        )}
+        <button
+          type="button"
+          className={secondary}
+          onClick={async () => {
+            if (!(await signOut())) setError("Tes derniers changements ne sont pas encore sauvegardés. Réessaie avec internet.");
+            else setStep("email");
+          }}
+        >
+          Utiliser une autre adresse email
+        </button>
+      </div>
+    );
+  } else if (step === "code") {
+    content = (
+      <form
+        className="space-y-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (code.length >= 6) void verify(code);
+        }}
+      >
+        <h1 className="text-2xl font-bold">Entre ton code</h1>
+        <p className="text-white/80 text-sm leading-relaxed">
+          On vient d&apos;envoyer un code à <strong>{email.trim()}</strong>. Regarde aussi dans les spams.
+        </p>
+        <input
+          ref={codeRef}
+          value={code}
+          onChange={(e) => {
+            const next = e.target.value.replace(/\D/g, "").slice(0, 6);
+            setCode(next);
+            if (next.length === 6 && !busy) void verify(next);
+          }}
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          aria-label="Code reçu par email"
+          placeholder="000000"
+          className="w-full rounded-xl bg-white/10 border border-white/20 px-4 py-3 text-center text-2xl tracking-[0.4em] text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-emerald-400/50"
+        />
+        <button type="submit" disabled={busy || code.length < 6} className={button}>
+          {busy ? "Vérification…" : "Continuer"}
+        </button>
+        <button type="button" disabled={busy || wait > 0} onClick={() => void sendCode()} className={`${secondary} disabled:opacity-50`}>
+          {wait > 0 ? `Renvoyer un code dans ${wait} s` : "Renvoyer un code"}
+        </button>
+        <button type="button" onClick={() => { setStep("email"); setError(null); }} className={secondary}>
+          Changer d&apos;adresse email
+        </button>
+      </form>
+    );
+  } else {
+    content = (
+      <form
+        className="space-y-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void sendCode();
+        }}
+      >
+        <h1 className="text-2xl font-bold">
+          {paid ? "Paiement confirmé ✅" : gift ? "Active ton cadeau 🎁" : "Ton compte"}
+        </h1>
+        <p className="text-white/80 text-sm leading-relaxed">
+          {paid || gift
+            ? "Dernière étape : ton adresse email. Elle te permet de retrouver ton accès et tes progrès, même si tu changes de téléphone."
+            : "Entre ton adresse email. On t'envoie un code, il n'y a pas de mot de passe à retenir."}
+        </p>
+        <input
+          type="email"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          autoComplete="email"
+          aria-label="Adresse email"
+          placeholder="ton@email.com"
+          className="w-full rounded-xl bg-white/10 border border-white/20 px-4 py-3 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/50"
+        />
+        <label className="flex items-start gap-3 text-white/70 text-xs leading-relaxed">
+          <input
+            type="checkbox"
+            checked={consent}
+            onChange={(e) => setConsent(e.target.checked)}
+            className="mt-0.5 h-5 w-5 shrink-0 accent-emerald-500"
+          />
+          <span>
+            J&apos;accepte les <Link href="/cgu" className="underline">conditions</Link> et j&apos;autorise StopHaram à
+            enregistrer sur mon compte mes réponses et mes progrès, qui touchent à ma religion et à ma vie privée
+            (<Link href="/confidentialite" className="underline">confidentialité</Link>).
+          </span>
+        </label>
+        <button type="submit" disabled={busy || !consent || !email.trim()} className={button}>
+          {busy ? "Envoi…" : "Recevoir mon code"}
+        </button>
+        {GOOGLE_ENABLED && (
+          <button
+            type="button"
+            disabled={!consent}
+            onClick={() => void withGoogle()}
+            className="w-full rounded-xl bg-white/10 border border-white/20 py-3.5 font-semibold disabled:opacity-50"
+          >
+            Continuer avec Google
+          </button>
+        )}
+        {!paid && (
+          <button type="button" onClick={() => router.push("/start")} className={secondary}>
+            Retour
+          </button>
+        )}
+      </form>
+    );
+  }
+
+  return (
+    <main className="min-h-screen w-full bg-gradient-to-b from-[#0a1f12] via-[#0d2818] to-[#0a1c2e] text-white">
+      <div className="mx-auto flex w-full max-w-[420px] flex-col px-6 pt-10 pb-12">
+        <StopHaramLogo size={110} variant="dark" className="block mb-8" />
+        {content}
+        {error && <p role="alert" className="mt-4 text-amber-200 text-sm text-center">{error}</p>}
+      </div>
+    </main>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={null}>
+      <LoginContent />
+    </Suspense>
+  );
 }

@@ -3,11 +3,9 @@
  * Liées aux actions quotidiennes (Coran, dhikr, etc.).
  */
 
-const KEY = "stopharam_progress_stats";
+import { todayKey } from "@/lib/date";
 
-function todayKey(): string {
-  return new Date().toISOString().slice(0, 10);
-}
+const KEY = "stopharam_progress_stats";
 
 export interface ProgressStats {
   versetsTotal: number;

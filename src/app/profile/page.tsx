@@ -4,8 +4,9 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ensureUserDefaults, saveUser, domainsToSins } from "@/lib/storage";
 import { generatePlan } from "@/lib/programEngine";
-import { setAuth, setProfile, setState, updateLastRoute } from "@/lib/authState";
+import { setProfile, setState, updateLastRoute } from "@/lib/authState";
 import { resetTemptationStats } from "@/lib/temptationStats";
+import { todayKey } from "@/lib/date";
 import { clearDefiDaysStatus } from "@/lib/defiDaysStatus";
 
 export default function ProfilePage() {
@@ -37,8 +38,7 @@ export default function ProfilePage() {
     };
     window.localStorage.setItem("stopharam_profile", JSON.stringify(profile));
     setProfile({ name, ...profile });
-    setAuth({ isLoggedIn: true });
-    setState({ onboardingComplete: false, lastRoute: "/profile", startDate: new Date().toISOString().slice(0, 10), dayCount: 0 });
+    setState({ onboardingComplete: false, lastRoute: "/profile", startDate: todayKey(), dayCount: 0 });
     updateLastRoute("/profile");
     const domainLabelsRaw = window.localStorage.getItem("stopharam_domains");
     const domainLabels = domainLabelsRaw ? (JSON.parse(domainLabelsRaw) as string[]) : [];

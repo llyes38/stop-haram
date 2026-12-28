@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { getDeviceId } from "@/lib/deviceId";
 import {
   getChallengeProgress,
   computeCommunityScore,
@@ -10,12 +9,10 @@ import {
 import { updateLastRoute } from "@/lib/authState";
 
 const INSTAGRAM_URL = process.env.NEXT_PUBLIC_INSTAGRAM_URL?.trim() || "https://www.instagram.com/stopharam.app/";
-const CHALLENGE_ID = "challenge_30d_v1";
-const LEADERBOARD_LIMIT = 50;
 
 type MainTab = "communaute" | "partenaires";
 
-/** Partenaires de confiance par domaine — bien-être du musulman. À compléter avec tes liens. */
+/** Partenaires de confiance par domaine — bien-être du musulman. */
 const PARTENAIRES_PAR_DOMAINE: Array<{
   id: string;
   label: string;
@@ -52,15 +49,6 @@ const PARTENAIRES_PAR_DOMAINE: Array<{
     ],
   },
   {
-    id: "vetements",
-    label: "Vêtements & mode modeste",
-    emoji: "👔",
-    description: "Boutiques et marques pour une tenue pudente et élégante.",
-    liens: [
-      { nom: "Exemple mode", url: "#", description: "À remplacer par un partenaire de confiance" },
-    ],
-  },
-  {
     id: "nourriture",
     label: "Nourriture halal",
     emoji: "🥗",
@@ -74,30 +62,18 @@ const PARTENAIRES_PAR_DOMAINE: Array<{
       },
     ],
   },
-  {
-    id: "education",
-    label: "Éducation & spiritualité",
-    emoji: "📖",
-    description: "Cours en ligne, rappels, accompagnement spirituel.",
-    liens: [
-      { nom: "Exemple formation", url: "#", description: "À remplacer par un site de confiance" },
-    ],
-  },
 ];
 
 type LeaderboardEntry = {
-  device_key: string;
+  is_me: boolean;
   display_name: string;
   instagram_handle: string | null;
   score: number;
   streak_days: number;
   completed_at: string | null;
-  created_at?: string;
-  updated_at?: string;
 };
 
 type MyEntry = {
-  device_key: string;
   display_name: string;
   instagram_handle: string | null;
   score: number;
@@ -155,8 +131,6 @@ export default function CommunityPage() {
   const [joiningDraw, setJoiningDraw] = useState(false);
   const [toast, setToast] = useState<{ message: string; error?: boolean } | null>(null);
 
-  const deviceKey = typeof window !== "undefined" ? getDeviceId() : "";
-
   const refreshProgress = useCallback(() => {
     const p = getChallengeProgress();
     setProgress(p);
@@ -168,8 +142,7 @@ export default function CommunityPage() {
   }, [refreshProgress]);
 
   useEffect(() => {
-    if (!deviceKey) return;
-    fetch(`/api/community/me?device_key=${encodeURIComponent(deviceKey)}`)
+    fetch("/api/community/entry")
       .then((r) => r.json())
       .then((data) => {
         const entry = data?.entry ?? null;
@@ -181,14 +154,12 @@ export default function CommunityPage() {
         }
       })
       .catch(() => {});
-  }, [deviceKey]);
+  }, []);
 
   useEffect(() => {
     setLeaderboardLoading(true);
     setLeaderboardError(null);
-    fetch(
-      `/api/community/leaderboard?challenge_id=${CHALLENGE_ID}&limit=${LEADERBOARD_LIMIT}`
-    )
+    fetch("/api/community/leaderboard")
       .then((r) => {
         if (!r.ok) throw new Error("Erreur réseau");
         return r.json();
@@ -208,6 +179,36 @@ export default function CommunityPage() {
     setTimeout(() => setToast(null), 3000);
   };
 
+  /** Enregistre le profil et le score du moment. */
+  const saveEntry = async (name: string, isPublic: boolean): Promise<boolean> => {
+    const current = getChallengeProgress();
+    setProgress(current);
+    try {
+      const res = await fetch("/api/community/entry", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          display_name: name,
+          instagram_handle: instagramHandle.trim() || null,
+          score: computeCommunityScore(current),
+          streak_days: current.streakDays,
+          completed_at: current.isCompleted ? current.lastDayCompletedAt : null,
+          consent_public: isPublic,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showToast(data.error || "Erreur lors de l'enregistrement", true);
+        return false;
+      }
+      setMyEntry(data.entry);
+      return true;
+    } catch {
+      showToast("Pas de connexion internet. Réessaie.", true);
+      return false;
+    }
+  };
+
   const handleSaveProfile = async () => {
     const name = displayName.trim();
     if (name.length < 3 || name.length > 20) {
@@ -215,154 +216,42 @@ export default function CommunityPage() {
       return;
     }
     setSaving(true);
-    try {
-      const score = progress ? computeCommunityScore(progress) : 0;
-      const streakDays = progress?.streakDays ?? 0;
-      const completedAt =
-        progress?.isCompleted && progress?.lastDayCompletedAt
-          ? progress.lastDayCompletedAt
-          : null;
-      const res = await fetch("/api/community/upsert", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          device_key: deviceKey,
-          display_name: name,
-          instagram_handle: instagramHandle.replace(/^@/, "").trim() || null,
-          score,
-          streak_days: streakDays,
-          completed_at: completedAt,
-          consent_public: consentPublic,
-        }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        showToast(data?.error || "Erreur lors de l'enregistrement", true);
-        return;
-      }
-      showToast("Profil enregistré.");
-      setMyEntry((prev) =>
-        prev
-          ? {
-              ...prev,
-              display_name: name,
-              instagram_handle: instagramHandle.replace(/^@/, "").trim() || null,
-              score,
-              streak_days: streakDays,
-              completed_at: completedAt,
-              consent_public: consentPublic,
-            }
-          : null
-      );
-      if (consentPublic && streakDays > 0) {
-        setEntries((prev) => {
-          const next = [...prev];
-          const idx = next.findIndex((e) => e.device_key === deviceKey);
-          const newEntry = {
-            device_key: deviceKey,
-            display_name: name,
-            instagram_handle: instagramHandle.replace(/^@/, "").trim() || null,
-            score,
-            streak_days: streakDays,
-            completed_at: completedAt,
-          };
-          if (idx >= 0) next[idx] = { ...next[idx], ...newEntry };
-          else next.push(newEntry);
-          next.sort((a, b) => b.score - a.score);
-          return next.slice(0, LEADERBOARD_LIMIT);
-        });
-      }
-    } finally {
-      setSaving(false);
-    }
+    if (await saveEntry(name, consentPublic)) showToast("Profil enregistré.");
+    setSaving(false);
   };
 
   const handleWithdraw = async () => {
     setWithdrawing(true);
     try {
-      const res = await fetch("/api/community/withdraw", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ device_key: deviceKey }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        showToast(data?.error || "Erreur", true);
-        return;
-      }
+      const res = await fetch("/api/community/entry", { method: "DELETE" });
+      if (!res.ok) throw new Error();
       showToast("Tu as été retiré du classement.");
       setConsentPublic(false);
       setInstagramHandle("");
-      setMyEntry((prev) =>
-        prev
-          ? {
-              ...prev,
-              consent_public: false,
-              instagram_handle: null,
-              eligible_for_draw: false,
-              draw_month: null,
-            }
-          : null
-      );
-      setEntries((prev) => prev.filter((e) => e.device_key !== deviceKey));
+      setMyEntry(null);
+      setEntries((prev) => prev.filter((e) => !e.is_me));
+    } catch {
+      showToast("Erreur. Réessaie.", true);
     } finally {
       setWithdrawing(false);
     }
   };
 
   const handlePublishScore = async () => {
-    if (!progress || progress.streakDays <= 0 || !consentPublic) return;
-    setPublishing(true);
-    try {
-      const score = computeCommunityScore(progress);
-      const completedAt = progress.isCompleted && progress.lastDayCompletedAt ? progress.lastDayCompletedAt : null;
-      const res = await fetch("/api/community/upsert", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          device_key: deviceKey,
-          display_name: (() => {
-            const n = (displayName.trim() || myEntry?.display_name || "Anon").slice(0, 20);
-            return n.length >= 3 ? n : "Anon";
-          })(),
-          instagram_handle: instagramHandle.replace(/^@/, "").trim() || null,
-          score,
-          streak_days: progress.streakDays,
-          completed_at: completedAt,
-          consent_public: true,
-        }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        showToast(data?.error || "Erreur", true);
-        return;
-      }
-      showToast("Score publié.");
-      refreshProgress();
-      setMyEntry((prev) =>
-        prev
-          ? {
-              ...prev,
-              score,
-              streak_days: progress.streakDays,
-              completed_at: completedAt,
-              consent_public: true,
-            }
-          : null
-      );
-    } finally {
-      setPublishing(false);
+    const name = displayName.trim() || myEntry?.display_name || "";
+    if (name.length < 3) {
+      showToast("Choisis d'abord un pseudo (3 caractères minimum).", true);
+      return;
     }
+    setPublishing(true);
+    if (await saveEntry(name, true)) showToast("Score publié.");
+    setPublishing(false);
   };
 
   const handleJoinDraw = async () => {
     setJoiningDraw(true);
     try {
-      const res = await fetch("/api/community/join-draw", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ device_key: deviceKey }),
-      });
+      const res = await fetch("/api/community/join-draw", { method: "POST" });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         showToast(data?.error || "Erreur", true);
@@ -620,9 +509,9 @@ export default function CommunityPage() {
               <ul className="space-y-2">
                 {entries.map((e, i) => (
                   <li
-                    key={e.device_key}
+                    key={i}
                     className={`flex items-center gap-3 rounded-xl px-3 py-2 ${
-                      e.device_key === deviceKey ? "bg-amber-500/20 border border-amber-400/40" : "bg-white/5 border border-white/10"
+                      e.is_me ? "bg-amber-500/20 border border-amber-400/40" : "bg-white/5 border border-white/10"
                     }`}
                   >
                     <span className="w-6 text-white/70 text-sm font-medium">

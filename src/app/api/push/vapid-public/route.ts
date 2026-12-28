@@ -1,18 +1,12 @@
 import { NextResponse } from "next/server";
+import { vapidPublicKey } from "@/lib/server/push";
 
-/** Retourne la clé VAPID publique pour que le client puisse s'abonner aux notifications. */
+export const dynamic = "force-dynamic";
+
+/** Clé publique qui permet au téléphone de s'abonner aux notifications. */
 export async function GET() {
-  const publicKey =
-    process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ||
-    process.env.VAPID_PUBLIC_KEY;
-  if (!publicKey) {
-    return NextResponse.json(
-      { error: "Clé VAPID publique non configurée (voir .env.local ou variables d'environnement)." },
-      { status: 503, headers: { "Cache-Control": "no-store" } }
-    );
-  }
-  return NextResponse.json(
-    { publicKey },
-    { headers: { "Cache-Control": "no-store" } }
-  );
+  const publicKey = vapidPublicKey();
+  return publicKey
+    ? NextResponse.json({ publicKey })
+    : NextResponse.json({ error: "Notifications non configurées." }, { status: 503 });
 }

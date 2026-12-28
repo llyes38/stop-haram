@@ -2,13 +2,11 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { updateLastRoute, isOnboardingComplete } from "@/lib/authState";
+import { hasLocalAccess } from "@/lib/access";
+import { updateLastRoute } from "@/lib/authState";
 import ShareCard from "@/components/ShareCard";
 import { APP_URL } from "@/lib/share";
 import { awardIntroQuizPoints } from "@/lib/pointsGratitude";
-import { useSupabaseAuth } from "@/components/auth/AuthProvider";
-import { saveQuizResult } from "@/lib/results";
-import { incrementGuestActions } from "@/lib/authNudge";
 
 interface QuizAnswers {
   [key: string]: string | string[];
@@ -95,27 +93,18 @@ const stars = (
 
 const averageScore = 45;
 
-const PAID_KEY = "stopharam_paid";
-
 export default function AnalysisResultPage() {
   const router = useRouter();
-  // MVP : pas de compte Supabase
   const [userScore, setUserScore] = useState<number | null>(null);
   const [teaser, setTeaser] = useState<{ pointSensible: string; pointFort: string } | null>(null);
-  const [savedToCloud, setSavedToCloud] = useState(false);
-  const [showSavePrompt, setShowSavePrompt] = useState(false);
 
   useEffect(() => {
-    if (typeof window !== "undefined" && window.localStorage.getItem(PAID_KEY) === "true") {
-      router.replace("/app");
+    if (hasLocalAccess()) {
+      router.replace("/home");
       return;
     }
     updateLastRoute("/analysis/result");
   }, [router]);
-
-  useEffect(() => {
-    setShowSavePrompt(isOnboardingComplete());
-  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -129,27 +118,6 @@ export default function AnalysisResultPage() {
       awardIntroQuizPoints();
     }
   }, []);
-
-  useEffect(() => {
-    if (savedToCloud) return;
-    const savedQuiz = typeof window !== "undefined" ? window.localStorage.getItem("stopharam_quiz") : null;
-    const savedDomains = typeof window !== "undefined" ? window.localStorage.getItem("stopharam_domains") : null;
-    const domains: string[] = savedDomains ? JSON.parse(savedDomains) : [];
-    if (savedQuiz) {
-      const answers: QuizAnswers = JSON.parse(savedQuiz);
-      const score = calculateScore(answers, domains);
-      saveQuizResult({
-        answers,
-        analysis: { score },
-        sin_categories: domains,
-      }).then(({ ok }) => {
-        if (ok) {
-          setSavedToCloud(true);
-          incrementGuestActions();
-        }
-      });
-    }
-  }, [savedToCloud]);
 
   const score = userScore ?? 0;
 
@@ -249,10 +217,6 @@ export default function AnalysisResultPage() {
             </div>
           </div>
         </div>
-
-        {savedToCloud && (
-          <p className="text-emerald-300/90 text-sm text-center mb-4">✓ Résultats enregistrés</p>
-        )}
 
         {/* Bloc Défi à 2 : partage du résultat */}
         <div className="w-full max-w-[420px] mx-auto mb-6">

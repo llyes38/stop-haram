@@ -1,14 +1,15 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
+import { Suspense, useRef, useState, useEffect } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import StopHaramLogo from "@/components/brand/StopHaramLogo";
-import { setAuth, setState, isLoggedIn, isOnboardingComplete } from "@/lib/authState";
+import { setState } from "@/lib/authState";
 import { clearDecouverteSeen } from "@/lib/decouverteStorage";
 import { resetTemptationStats } from "@/lib/temptationStats";
 import { clearDefiDaysStatus } from "@/lib/defiDaysStatus";
-import { activateFreeMonthFromLink, activateGiftFromStripeCode } from "@/lib/pointsGratitude";
-import { persistLocalStateToProgress } from "@/lib/progressStorage";
+import { setPendingGift } from "@/lib/pending";
+import { useAuthStatus } from "@/components/auth/AuthProvider";
 
 const bgStyle1 = {
   background:
@@ -20,55 +21,41 @@ const bgStyle2 = {
     "linear-gradient(to bottom, #0a1f12 0%, #0d2818 25%, #064e3b 50%, #0f2d22 75%, #022c22 100%)",
 };
 
-type OfferStatus = "idle" | "checking" | "activated" | "invalid" | "no_offer";
+type OfferStatus = "none" | "checking" | "valid" | "invalid" | "error";
 
-export default function StartCarouselPage() {
+function StartCarousel() {
   const router = useRouter();
+  const { isAuthenticated, loading } = useAuthStatus();
   const searchParams = useSearchParams();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [slideIndex, setSlideIndex] = useState(0);
-  const [freeMonthReceived, setFreeMonthReceived] = useState(false);
   const [giftPlan, setGiftPlan] = useState<"monthly" | "annual" | null>(null);
-  const [offerStatus, setOfferStatus] = useState<OfferStatus>("idle");
+  const [offerStatus, setOfferStatus] = useState<OfferStatus>("checking");
 
   useEffect(() => {
-    const rawOffer = searchParams.get("offer");
-    const offer = typeof rawOffer === "string" ? rawOffer.trim() : "";
-    if (!offer) {
-      setOfferStatus("no_offer");
+    const code = searchParams.get("offer")?.trim();
+    if (!code) {
+      setOfferStatus("none");
       return;
     }
     setOfferStatus("checking");
-    (async () => {
-      try {
-        const res = await fetch(`/api/gift/validate?code=${encodeURIComponent(offer)}`);
-        const data = await res.json().catch(() => ({}));
-        if (data?.valid === true && (data.plan === "monthly" || data.plan === "annual")) {
-          const redeemRes = await fetch("/api/gift/redeem", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ code: offer }),
-          });
-          const redeem = await redeemRes.json().catch(() => ({}));
-          if (redeem?.plan) {
-            activateGiftFromStripeCode(redeem.plan);
-            setFreeMonthReceived(true);
-            setGiftPlan(redeem.plan);
-            setOfferStatus("activated");
-            return;
-          }
+    fetch("/api/gift/validate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code }),
+    })
+      .then(async (res) => {
+        if (!res.ok) throw new Error();
+        const data = (await res.json()) as { valid: boolean; plan?: "monthly" | "annual" };
+        if (data.valid && data.plan) {
+          setPendingGift(code);
+          setGiftPlan(data.plan);
+          setOfferStatus("valid");
+        } else {
+          setOfferStatus("invalid");
         }
-        if (offer.length >= 4) {
-          activateFreeMonthFromLink();
-          setFreeMonthReceived(true);
-          setOfferStatus("activated");
-          return;
-        }
-        setOfferStatus("invalid");
-      } catch {
-        setOfferStatus("invalid");
-      }
-    })();
+      })
+      .catch(() => setOfferStatus("error"));
   }, [searchParams]);
 
   const goToSlide = (index: number) => {
@@ -86,15 +73,14 @@ export default function StartCarouselPage() {
   };
 
   const handleCommencer = () => {
-    // Déjà payé et parcours terminé → home
-    if (isLoggedIn() && isOnboardingComplete()) {
-      router.push("/home");
+    // Déjà abonné(e) avec un cadeau en main : il s'ajoute au compte.
+    if (isAuthenticated) {
+      window.location.href = "/login";
       return;
     }
     clearDecouverteSeen();
     resetTemptationStats();
     clearDefiDaysStatus();
-    setAuth({ isLoggedIn: true });
     setState({
       onboardingComplete: false,
       lastRoute: undefined,
@@ -102,20 +88,14 @@ export default function StartCarouselPage() {
       dayCount: 0,
       relapse: undefined,
     });
-    persistLocalStateToProgress(null);
-    if (typeof window !== "undefined") {
-      window.localStorage.setItem("stopharam_guest_mode", "true");
-    }
     router.push("/profile");
   };
 
-  const hasOfferParam = typeof searchParams.get("offer") === "string" && searchParams.get("offer")?.length;
-  if (offerStatus === "checking" || (hasOfferParam && offerStatus === "idle")) {
+  if (loading || offerStatus === "checking") {
     return (
       <div className="min-h-[100dvh] w-full flex flex-col items-center justify-center bg-gradient-to-b from-[#0a1f12] via-[#0d2818] to-[#0a1c2e] text-white px-6">
         <StopHaramLogo size={140} variant="dark" className="block mb-6" />
-        <p className="text-white/90 text-sm font-medium">Activation du cadeau…</p>
-        <p className="text-white/60 text-xs mt-2">Un instant.</p>
+        <p className="text-white/70 text-sm">Chargement…</p>
       </div>
     );
   }
@@ -226,15 +206,24 @@ export default function StartCarouselPage() {
 
           <div className="relative z-30 flex flex-1 flex-col px-6 pt-10 pb-28 min-h-0">
             <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">Bienvenue !</h1>
-            {freeMonthReceived && (
+            {offerStatus === "valid" && (
               <div className="mt-3 rounded-xl bg-emerald-500/20 border border-emerald-400/40 px-4 py-3">
                 <p className="text-emerald-200 font-semibold text-sm">
-                  🎁 {giftPlan === "annual" ? "Offre annuelle activée !" : "1 mois gratuit activé !"}
+                  🎁 {giftPlan === "annual" ? "Un an offert !" : "1 mois offert !"}
                 </p>
-                <p className="text-white/90 text-xs mt-1">Un proche t&apos;a offert StopHaram. Profite bien de ton parcours.</p>
+                <p className="text-white/90 text-xs mt-1">
+                  Un proche t&apos;offre StopHaram. Réponds au quiz, puis entre ton email pour activer ton cadeau.
+                </p>
               </div>
             )}
-            <p className={`max-w-[320px] text-base leading-relaxed text-white/95 sm:text-lg ${freeMonthReceived ? "mt-4" : "mt-3"}`}>
+            {(offerStatus === "invalid" || offerStatus === "error") && (
+              <p className="mt-3 rounded-xl bg-amber-500/15 border border-amber-400/30 px-4 py-3 text-amber-200 text-sm">
+                {offerStatus === "invalid"
+                  ? "Ce lien cadeau n'est pas valable ou a déjà été utilisé."
+                  : "On n'a pas pu vérifier ton cadeau. Recharge la page pour réessayer."}
+              </p>
+            )}
+            <p className={`max-w-[320px] text-base leading-relaxed text-white/95 sm:text-lg ${offerStatus === "valid" ? "mt-4" : "mt-3"}`}>
               Commençons par mieux te connaître pour t&apos;accompagner pas à pas.
             </p>
             <div className="mt-8 flex items-center gap-2">
@@ -256,11 +245,14 @@ export default function StartCarouselPage() {
                 onClick={handleCommencer}
                 className="flex w-full items-center justify-center gap-2 rounded-2xl bg-white py-3.5 text-base font-semibold text-gray-900 shadow-lg transition-colors hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-white/50"
               >
-                Commencer le quizz
+                {isAuthenticated ? "Activer mon cadeau" : "Commencer le quiz"}
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M5 12h14M12 5l7 7-7 7" />
                 </svg>
               </button>
+              <Link href="/login" className="py-2 text-center text-sm text-white/80 underline underline-offset-2 hover:text-white">
+                J&apos;ai déjà un compte
+              </Link>
             </div>
           </div>
         </section>
@@ -282,5 +274,13 @@ export default function StartCarouselPage() {
         />
       </div>
     </div>
+  );
+}
+
+export default function StartPage() {
+  return (
+    <Suspense fallback={null}>
+      <StartCarousel />
+    </Suspense>
   );
 }

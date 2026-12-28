@@ -9,20 +9,14 @@ import {
   setRemindedToday,
   type Timings,
 } from "@/lib/prayerReminder";
-import {
-  getNotifPriere,
-  getNotifActions,
-  wasActionsRemindedToday,
-  setActionsRemindedToday,
-} from "@/lib/notificationPrefs";
+import { showLocalNotification } from "@/lib/pushClient";
 
 const REMIND_MINUTES = 5; // Rappel X min avant l'heure de prière
 const CHECK_INTERVAL_MS = 30_000; // Vérifier toutes les 30 s
-const ACTIONS_REMIND_HOUR = 9; // Rappel actions du jour le matin (entre 9h et 10h)
 
+/** Prévient avant la prochaine prière, quand l'app est ouverte. */
 export default function PrayerTimeReminder() {
   const timingsRef = useRef<Timings | null>(null);
-  const actionsRemindFiredRef = useRef(false);
 
   const fetchTimings = () => {
     const settings = getPrayerSettings();
@@ -53,7 +47,6 @@ export default function PrayerTimeReminder() {
     window.addEventListener("storage", onVisible);
 
     const checkPrayer = () => {
-      if (!getNotifPriere()) return;
       const timings = timingsRef.current;
       if (!timings) return;
 
@@ -70,44 +63,14 @@ export default function PrayerTimeReminder() {
         navigator.vibrate([200, 100, 200]);
       }
 
-      if (typeof Notification !== "undefined" && Notification.permission === "granted") {
-        new Notification("StopHaram — Prière", {
-          body: `Prochaine prière : ${next.name} dans ${mins} min (${next.time}).`,
-          icon: "/favicon.png",
-          tag: `prayer_${next.name}_${Date.now()}`,
-        });
-      }
+      void showLocalNotification(
+        "StopHaram — Prière",
+        `Prochaine prière : ${next.name} dans ${mins} min (${next.time}).`
+      );
     };
 
-    const checkActionsReminder = () => {
-      if (!getNotifActions() || wasActionsRemindedToday()) return;
-      if (actionsRemindFiredRef.current) return;
-      const now = new Date();
-      if (now.getHours() !== ACTIONS_REMIND_HOUR) return;
-
-      actionsRemindFiredRef.current = true;
-      setActionsRemindedToday();
-
-      if (navigator.vibrate) {
-        navigator.vibrate([200, 100, 200]);
-      }
-
-      if (typeof Notification !== "undefined" && Notification.permission === "granted") {
-        new Notification("StopHaram — Actions du jour", {
-          body: "Pense à faire tes actions du jour pour valider ta journée.",
-          icon: "/favicon.png",
-          tag: `actions_remind_${Date.now()}`,
-        });
-      }
-    };
-
-    const check = () => {
-      checkPrayer();
-      checkActionsReminder();
-    };
-
-    const id = setInterval(check, CHECK_INTERVAL_MS);
-    check();
+    const id = setInterval(checkPrayer, CHECK_INTERVAL_MS);
+    checkPrayer();
 
     return () => {
       clearInterval(id);

@@ -1,60 +1,69 @@
 import { NextRequest, NextResponse } from "next/server";
+import type Stripe from "stripe";
+import { confirmedEmail, getAccess, getSessionUser } from "@/lib/server/access";
+import { getStripe } from "@/lib/server/stripe";
+import { getSiteUrl } from "@/lib/siteUrl";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? process.env.NEXT_PUBLIC_APP_URL ?? "https://stop-haram.vercel.app";
+function prices(isGift: boolean): { monthly?: string; annual?: string } {
+  const env = process.env;
+  return isGift
+    ? { monthly: env.STRIPE_PRICE_ID_OFFRIR_MONTHLY, annual: env.STRIPE_PRICE_ID_OFFRIR_ANNUAL }
+    : { monthly: env.STRIPE_PRICE_ID_MONTHLY || env.STRIPE_PRICE_ID, annual: env.STRIPE_PRICE_ID_ANNUAL };
+}
 
 /**
- * POST /api/checkout
- * Body: { plan?: "monthly" | "annual", mode?: "offrir" }
- * Crée une session Stripe Checkout avec le prix mensuel ou annuel.
- * Si mode === "offrir", utilise les prix "offrir à un proche" (1 mois gratuit / annuel).
+ * Les deux prix « offrir » étaient inversés dans les réglages Vercel :
+ * on choisit d'après le montant, le moins cher étant celui d'un mois.
  */
+async function giftPriceId(stripe: Stripe, plan: "monthly" | "annual"): Promise<string | null> {
+  const { monthly, annual } = prices(true);
+  if (!monthly || !annual) return null;
+  const [a, b] = await Promise.all([stripe.prices.retrieve(monthly), stripe.prices.retrieve(annual)]);
+  const [cheap, expensive] = (a.unit_amount ?? 0) <= (b.unit_amount ?? 0) ? [a, b] : [b, a];
+  return plan === "annual" ? expensive.id : cheap.id;
+}
+
+/** Ouvre la page de paiement Stripe : abonnement, ou cadeau pour un proche. */
 export async function POST(request: NextRequest) {
-  const stripeSecret = process.env.STRIPE_SECRET_KEY;
-  const body = await request.json().catch(() => ({})) as { plan?: string; mode?: string };
-  const plan = body.plan === "annual" ? "annual" : "monthly";
-  const isOffrir = body.mode === "offrir";
+  const body = await request.json().catch(() => ({}));
+  const plan = body?.plan === "annual" ? "annual" : "monthly";
+  const isGift = body?.mode === "offrir";
 
-  // Offrir : 1 mois = 9,99 € (OFFRIR_MONTHLY), annuel = 59,94 € (OFFRIR_ANNUAL). Pas d'inversion.
-  const priceMonthly = isOffrir
-    ? (process.env.STRIPE_PRICE_ID_OFFRIR_MONTHLY ?? process.env.STRIPE_PRICE_ID_MONTHLY ?? process.env.STRIPE_PRICE_ID)
-    : (process.env.STRIPE_PRICE_ID_MONTHLY ?? process.env.STRIPE_PRICE_ID);
-  const priceAnnual = isOffrir
-    ? (process.env.STRIPE_PRICE_ID_OFFRIR_ANNUAL ?? process.env.STRIPE_PRICE_ID_ANNUAL)
-    : process.env.STRIPE_PRICE_ID_ANNUAL;
-  // Correction inversion : en mode offrir, "1 mois" doit ouvrir le prix 9,99 et "annuel" le prix 59,94.
-  const priceIdMonthly = isOffrir ? priceAnnual : priceMonthly;
-  const priceIdAnnual = isOffrir ? priceMonthly : priceAnnual;
-
-  const priceId = plan === "annual" && priceIdAnnual ? priceIdAnnual : priceIdMonthly;
-
-  if (stripeSecret && priceId) {
-    try {
-      const Stripe = (await import("stripe")).default;
-      const stripe = new Stripe(stripeSecret);
-      // Offrir à un proche : paiement unique (prix one-time). Abo classique : subscription (prix récurrent).
-      const mode = isOffrir ? "payment" : "subscription";
-      const session = await stripe.checkout.sessions.create({
-        mode,
-        line_items: [{ price: priceId, quantity: 1 }],
-        success_url: `${SITE_URL}/success?session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${SITE_URL}/paywall`,
-        allow_promotion_codes: true,
-        ...(isOffrir && {
-          metadata: { type: "gift", plan },
-        }),
-      });
-      const payload: { url: string; session_id?: string } = { url: session.url ?? `${SITE_URL}/paywall` };
-      if (isOffrir && session.id) payload.session_id = session.id;
-      return NextResponse.json(payload);
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e);
-      console.error("[checkout] Stripe error:", e);
-      return NextResponse.json(
-        { error: msg ? `Erreur checkout: ${msg}` : "Erreur checkout" },
-        { status: 500 }
-      );
-    }
+  const stripe = getStripe();
+  if (!stripe) {
+    return NextResponse.json({ error: "Le paiement n'est pas disponible pour le moment." }, { status: 503 });
   }
 
-  return NextResponse.json({ url: `${SITE_URL}/success?session_id=dev` });
+  try {
+    const user = await getSessionUser();
+    if (user && !isGift) {
+      const access = await getAccess(user);
+      if (access.source === "subscription") {
+        return NextResponse.json({ error: "Tu as déjà un abonnement en cours.", alreadyActive: true }, { status: 409 });
+      }
+    }
+
+    const price = isGift ? await giftPriceId(stripe, plan) : prices(false)[plan];
+    if (!price) {
+      console.error("[checkout] prix Stripe manquant", { plan, isGift });
+      return NextResponse.json({ error: "Cette offre n'est pas disponible pour le moment." }, { status: 503 });
+    }
+
+    const site = getSiteUrl();
+    const email = user ? confirmedEmail(user) : null;
+    const session = await stripe.checkout.sessions.create({
+      mode: isGift ? "payment" : "subscription",
+      line_items: [{ price, quantity: 1 }],
+      success_url: `${site}/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${site}/checkout${isGift ? "?mode=offrir" : ""}`,
+      allow_promotion_codes: true,
+      ...(user && { client_reference_id: user.id }),
+      ...(email && { customer_email: email }),
+      ...(isGift && { metadata: { type: "gift", plan } }),
+    });
+    return NextResponse.json({ url: session.url, sessionId: session.id });
+  } catch (e) {
+    console.error("[checkout]", e);
+    return NextResponse.json({ error: "Le paiement n'a pas pu s'ouvrir. Réessaie." }, { status: 502 });
+  }
 }

@@ -1,90 +1,78 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter, usePathname } from "next/navigation";
-import {
-  isLoggedIn,
-  isOnboardingComplete,
-  isPublicRoute,
-  isParcoursRoute,
-  isAppRoute,
-} from "@/lib/authState";
-import { useSupabaseAuth } from "@/components/auth/AuthProvider";
+import { Fragment, useEffect } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useAuthStatus } from "@/components/auth/AuthProvider";
+import { appEntry, hasQuizData, isFreeRoute, isParcoursRoute, isStartRoute } from "@/lib/authState";
 import InstallPrompt from "./InstallPrompt";
+
+/** Où envoyer la personne, ou null si elle peut rester sur cette page. */
+function redirectFor(pathname: string, hasAccess: boolean, isSignedIn: boolean): string | null {
+  if (isFreeRoute(pathname)) return null;
+  if (isStartRoute(pathname)) {
+    if (hasAccess) return appEntry();
+    return pathname === "/" ? "/start" : null;
+  }
+  if (isParcoursRoute(pathname)) return null;
+  if (!hasAccess) return isSignedIn ? "/offer" : "/start";
+  if (!hasQuizData()) return "/profile";
+  return null;
+}
 
 export default function AppGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  const pathname = usePathname();
-  const [ready, setReady] = useState(false);
-  const { loading: authLoading, isAuthenticated: isEntitled } = useSupabaseAuth();
+  const pathname = usePathname() ?? "/";
+  const { user, loading, accessError, isAuthenticated, dataVersion, refreshAccess } = useAuthStatus();
+
+  const isFree = isFreeRoute(pathname);
+  const target = loading ? null : redirectFor(pathname, isAuthenticated, !!user);
+  const needsAccess = !isFree && !isStartRoute(pathname) && !isParcoursRoute(pathname);
+  // Panne réseau : on ne renvoie pas une personne abonnée vers la page de paiement.
+  const blocked = !loading && accessError && needsAccess;
 
   useEffect(() => {
-    if (pathname == null) return;
-    // Racine "/" → toujours la 1ère page d'onboarding (évite d'atterrir sur /profile depuis le lien stop-haram.vercel.app)
-    if (pathname === "/") {
-      router.replace("/start");
-      return;
-    }
-    // Attendre que la session Supabase soit chargée avant de décider (évite de
-    // rediriger vers /start alors que l’utilisateur vient de se connecter via l’API callback).
-    if (authLoading) {
-      return;
-    }
-    const loggedIn = isLoggedIn();
-    const onboardingComplete = isOnboardingComplete();
-    const isPublic = isPublicRoute(pathname);
-    const isParcours = isParcoursRoute(pathname);
+    // Un lien cadeau ouvre toujours la page de départ, même pour une personne déjà abonnée.
+    if (!target || blocked || (pathname === "/start" && window.location.search.includes("offer="))) return;
+    router.replace(target);
+  }, [target, blocked, pathname, router]);
 
-    if (isPublic) {
-      const isLogoDemo = pathname === "/logo" || pathname.startsWith("/logo/");
-      if (isEntitled && onboardingComplete && !isLogoDemo) {
-        router.replace("/home");
-        return;
-      }
-      setReady(true);
-      return;
-    }
-
-    // Pas payé (pas client) : rediriger vers le début de l'onboarding (parcours nouveau user), pas vers l'offre directe.
-    if (!isEntitled) {
-      if (pathname === "/app" || pathname.startsWith("/app/")) {
-        router.replace("/start");
-        return;
-      }
-      if (isAppRoute(pathname)) {
-        router.replace("/start");
-        return;
-      }
-      // Parcours / onboarding : profile, quiz, plan, offer, checkout, etc. → autoriser
-      setReady(true);
-      return;
-    }
-
-    // Pas encore inscrit (onboarding non terminé) → envoyer vers /home pour laisser l'hydratation Supabase charger user_progress (reconnexion), sinon /home redirigera vers le parcours
-    if (!onboardingComplete) {
-      if (!isParcours && pathname !== "/home" && !pathname.startsWith("/home")) {
-        router.replace("/home");
-        return;
-      }
-      setReady(true);
-      return;
-    }
-
-    setReady(true);
-  }, [pathname, router, authLoading, isEntitled]);
-
-  if (!ready) {
+  if (blocked) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-[#0a1f12] via-[#0d2818] to-[#0a1c2e]">
+      <Screen>
+        <p className="text-white/90 text-sm mb-4 text-center">
+          Impossible de vérifier ton abonnement. Vérifie ta connexion internet.
+        </p>
+        <button
+          type="button"
+          onClick={() => void refreshAccess()}
+          className="rounded-xl bg-white px-6 py-3 text-gray-900 font-semibold text-sm"
+        >
+          Réessayer
+        </button>
+      </Screen>
+    );
+  }
+
+  if (!isFree && (loading || (target && pathname !== "/start"))) {
+    return (
+      <Screen>
         <p className="text-white/70 text-sm">Chargement…</p>
-      </div>
+      </Screen>
     );
   }
 
   return (
-    <>
+    <Fragment key={dataVersion}>
       {children}
-      <InstallPrompt />
-    </>
+      {!isFree && pathname !== "/urgence" && <InstallPrompt />}
+    </Fragment>
+  );
+}
+
+function Screen({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="min-h-screen flex flex-col items-center justify-center px-6 bg-gradient-to-b from-[#0a1f12] via-[#0d2818] to-[#0a1c2e]">
+      {children}
+    </div>
   );
 }

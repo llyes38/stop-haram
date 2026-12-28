@@ -1,142 +1,90 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import GiftLink from "@/components/GiftLink";
 import StopHaramLogo from "@/components/brand/StopHaramLogo";
+import { useAuthStatus } from "@/components/auth/AuthProvider";
+import { appEntry } from "@/lib/authState";
+import { setPendingSession } from "@/lib/pending";
 
-const PAID_KEY = "stopharam_paid";
-const PENDING_GIFT_URL_KEY = "stopharam_pending_gift_url";
-const PENDING_GIFT_SESSION_ID_KEY = "stopharam_pending_gift_session_id";
+type State =
+  | { step: "checking" }
+  | { step: "gift"; url: string }
+  | { step: "problem"; message: string };
 
-export default function SuccessPage() {
+function SuccessContent() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const sessionId = searchParams.get("session_id");
-  const modeOffrir = searchParams.get("mode") === "offrir";
-  const [status, setStatus] = useState<"checking" | "ok" | "gift" | "invalid" | "dev_offrir" | "gift_error">("checking");
-  const [giftUrl, setGiftUrl] = useState<string | null>(null);
+  const sessionId = useSearchParams().get("session_id") ?? "";
+  const { user, loading, refreshAccess } = useAuthStatus();
+  const [state, setState] = useState<State>({ step: "checking" });
+  const isSignedIn = !!user;
 
-  const fetchGiftAndVerify = async () => {
-    if (!sessionId || sessionId === "dev") return;
-    const r = await fetch(`/api/verify-session?session_id=${encodeURIComponent(sessionId)}`, { credentials: "include" });
-    const data = await r.json().catch(() => ({}));
-    if (data?.ok !== true) {
-      setStatus("invalid");
-      return;
-    }
-    // Toujours tenter gift/create : si c'est un cadeau (metadata), on affiche le lien ; sinon on redirige vers l'app.
-    const res = await fetch("/api/gift/create", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ session_id: sessionId }),
-    });
-    const gift = await res.json().catch(() => ({}));
-    if (gift?.url) {
-      setGiftUrl(gift.url);
-      setStatus("gift");
-      if (typeof window !== "undefined") {
-        window.localStorage.removeItem(PENDING_GIFT_SESSION_ID_KEY);
-        window.localStorage.setItem(PENDING_GIFT_URL_KEY, gift.url);
-        window.location.href = "/app";
+  const check = useCallback(async () => {
+    setState({ step: "checking" });
+    try {
+      const res = await fetch("/api/checkout/session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId }),
+      });
+      const data = await res.json();
+      if (!res.ok) return setState({ step: "problem", message: data.error });
+      if (!data.paid) {
+        return setState({ step: "problem", message: "Le paiement n'est pas encore confirmé. Réessaie dans une minute." });
       }
-      return;
-    }
-    if (res.status === 400 && (gift?.error === "Pas une session cadeau" || gift?.error?.includes("session cadeau"))) {
-      // Paiement OK mais pas un cadeau → abo classique
-      if (typeof window !== "undefined") {
-        window.localStorage.setItem(PAID_KEY, "true");
+      if (data.type === "gift") return setState({ step: "gift", url: data.url });
+
+      setPendingSession(sessionId);
+      if (isSignedIn) {
+        await refreshAccess();
+        router.replace(appEntry());
+      } else {
+        router.replace(`/login?paiement=ok${data.email ? `&email=${encodeURIComponent(data.email)}` : ""}`);
       }
-      router.replace("/app");
-      return;
+    } catch {
+      setState({ step: "problem", message: "Pas de connexion internet. Réessaie." });
     }
-    setStatus("gift_error");
-  };
+  }, [sessionId, isSignedIn, refreshAccess, router]);
 
   useEffect(() => {
-    if (!sessionId) {
-      setStatus("invalid");
-      return;
-    }
-    if (sessionId === "dev" && modeOffrir) {
-      setStatus("dev_offrir");
-      return;
-    }
-    fetchGiftAndVerify().catch(() => setStatus("invalid"));
-  }, [sessionId]);
-
-  useEffect(() => {
-    if (status === "invalid") {
-      router.replace("/start");
-    }
-  }, [status, router]);
-
-  if (status === "invalid") {
-    return null;
-  }
-
-  if (status === "dev_offrir") {
-    return (
-      <main className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-b from-[#0a1f12] to-[#0a1c2e] text-white px-6 max-w-[420px] mx-auto">
-        <StopHaramLogo size={120} variant="dark" className="block mb-6" />
-        <p className="text-amber-200 font-semibold text-lg mb-2">Mode test (offrir)</p>
-        <p className="text-white/90 text-sm text-center mb-4">
-          Aucun paiement Stripe. En production, après avoir payé, tu verras ici le <strong>lien à partager</strong> à ton proche pour qu&apos;il active l&apos;offre sur son téléphone.
-        </p>
-        <button
-          type="button"
-          onClick={() => router.replace("/app")}
-          className="w-full rounded-xl bg-white/15 border border-white/30 py-3 text-white font-medium text-sm"
-        >
-          Retour à l&apos;app
-        </button>
-      </main>
-    );
-  }
-
-  if (status === "gift_error") {
-    return (
-      <main className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-b from-[#0a1f12] to-[#0a1c2e] text-white px-6 max-w-[420px] mx-auto">
-        <StopHaramLogo size={120} variant="dark" className="block mb-6" />
-        <p className="text-amber-200 font-semibold text-lg mb-2">Paiement confirmé ✅</p>
-        <p className="text-white/90 text-sm text-center mb-4">
-          Le lien à partager n&apos;a pas pu être généré. Rafraîchis la page pour réessayer — le code sera créé à partir de ton paiement.
-        </p>
-        <button
-          type="button"
-          onClick={() => { setStatus("checking"); fetchGiftAndVerify(); }}
-          className="w-full rounded-xl bg-emerald-500/40 border border-emerald-400/50 py-3 text-emerald-100 font-semibold text-sm hover:bg-emerald-500/50 transition-colors"
-        >
-          Réessayer
-        </button>
-        <a
-          href="/recuperer-lien-cadeau"
-          className="mt-2 text-emerald-300 text-sm hover:text-emerald-200 underline"
-        >
-          Récupérer le lien plus tard (colle l&apos;URL de cette page)
-        </a>
-        <button
-          type="button"
-          onClick={() => router.replace("/app")}
-          className="mt-3 text-white/60 text-sm hover:text-white/80 underline"
-        >
-          Retour à l&apos;app
-        </button>
-      </main>
-    );
-  }
-
-  if (status === "gift" && giftUrl) {
-    return (
-      <main className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-b from-[#0a1f12] to-[#0a1c2e] text-white px-6 max-w-[420px] mx-auto">
-        <p className="text-white/70 text-sm">Paiement confirmé ✅ Redirection vers l&apos;app…</p>
-      </main>
-    );
-  }
+    if (!loading) void check();
+  }, [loading, check]);
 
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-b from-[#0a1f12] to-[#0a1c2e] text-white px-6 max-w-[420px] mx-auto">
-      <StopHaramLogo size={120} variant="dark" className="block mb-6" />
-      <p className="text-white/70 text-sm">Paiement confirmé ✅ Redirection…</p>
+    <main className="min-h-screen bg-gradient-to-b from-[#0a1f12] to-[#0a1c2e] text-white">
+      <div className="mx-auto flex min-h-screen w-full max-w-[420px] flex-col items-center justify-center px-6 py-12">
+        <StopHaramLogo size={120} variant="dark" className="block mb-6" />
+        {state.step === "checking" && <p className="text-white/70 text-sm">Vérification du paiement…</p>}
+        {state.step === "gift" && (
+          <>
+            <h1 className="text-xl font-bold mb-3">Paiement confirmé ✅</h1>
+            <GiftLink url={state.url} />
+            <button type="button" onClick={() => router.replace("/home")} className="mt-6 text-white/70 text-sm underline">
+              Retour à l&apos;app
+            </button>
+          </>
+        )}
+        {state.step === "problem" && (
+          <>
+            <p className="text-amber-200 text-sm text-center mb-4">{state.message}</p>
+            <button type="button" onClick={() => void check()} className="w-full rounded-xl bg-white py-3 text-gray-900 font-semibold text-sm">
+              Réessayer
+            </button>
+            <a href="mailto:contact.stopharam@gmail.com" className="mt-4 text-white/70 text-sm underline">
+              Nous écrire
+            </a>
+          </>
+        )}
+      </div>
     </main>
+  );
+}
+
+export default function SuccessPage() {
+  return (
+    <Suspense fallback={null}>
+      <SuccessContent />
+    </Suspense>
   );
 }

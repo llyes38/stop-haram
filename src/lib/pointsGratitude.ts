@@ -125,60 +125,13 @@ export function canOfferFreeMonth(): boolean {
   return getTotalPoints() >= POINTS_FOR_FREE_MONTH;
 }
 
-const FREE_MONTH_UNTIL_KEY = "stopharam_free_month_until";
-
-/** Pour le bénéficiaire : a-t-il un mois gratuit actif ? */
-export function hasActiveFreeMonth(): boolean {
-  if (typeof window === "undefined") return false;
-  const raw = window.localStorage.getItem(FREE_MONTH_UNTIL_KEY);
-  if (!raw) return false;
-  const until = new Date(raw).getTime();
-  return Number.isFinite(until) && until > Date.now();
-}
-
-/** Pour le bénéficiaire : activer 1 mois gratuit (appelé depuis le lien ?offer=CODE, points gratitude ou fallback) */
-export function activateFreeMonthFromLink(): void {
-  if (typeof window === "undefined") return;
-  window.localStorage.setItem("stopharam_paid", "true");
-  const d = new Date();
-  d.setMonth(d.getMonth() + 1);
-  window.localStorage.setItem(FREE_MONTH_UNTIL_KEY, d.toISOString());
-  window.localStorage.setItem("stopharam_forfait", "gratuit_1mois");
-}
-
-const GIFT_ANNUAL_UNTIL_KEY = "stopharam_gift_annual_until";
-
-/**
- * Pour le bénéficiaire : activer un cadeau Stripe (1 mois gratuit ou annuel) sur CE téléphone.
- * À appeler après validation + redeem du code (lien partagé par le donneur).
- */
-export function activateGiftFromStripeCode(plan: "monthly" | "annual"): void {
-  if (typeof window === "undefined") return;
-  window.localStorage.setItem("stopharam_paid", "true");
-  if (plan === "monthly") {
-    const d = new Date();
-    d.setMonth(d.getMonth() + 1);
-    window.localStorage.setItem(FREE_MONTH_UNTIL_KEY, d.toISOString());
-    window.localStorage.setItem("stopharam_forfait", "gratuit_1mois");
-  } else {
-    const d = new Date();
-    d.setFullYear(d.getFullYear() + 1);
-    window.localStorage.setItem(GIFT_ANNUAL_UNTIL_KEY, d.toISOString());
-    window.localStorage.setItem("stopharam_forfait", "annuel");
-  }
-}
-
-/** Utiliser 100 points pour générer un lien "1 mois gratuit". Retourne l'URL ou null. */
-export function usePointsForFreeMonth(): string | null {
-  if (typeof window === "undefined") return null;
-  if (!canOfferFreeMonth()) return null;
-
+/** Échange les points contre un lien « 1 mois offert ». Les points ne partent que si le lien est créé. */
+export async function createFreeMonthLink(): Promise<string> {
+  if (!canOfferFreeMonth()) throw new Error("Tu n'as pas encore assez de points.");
+  const res = await fetch("/api/gift/points", { method: "POST" });
+  const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+  if (!res.ok || !data.url) throw new Error(data.error ?? "Le lien n'a pas pu être créé. Réessaie.");
   addPointsSpent(POINTS_FOR_FREE_MONTH);
   window.dispatchEvent(new CustomEvent("stopharam-points-updated"));
-
-  const code = "FM" + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 8).toUpperCase();
-  const url = `${window.location.origin}/start?offer=${code}`;
-  window.localStorage.setItem("stopharam_last_free_month_code", code);
-  window.localStorage.setItem("stopharam_last_free_month_url", url);
-  return url;
+  return data.url;
 }

@@ -2,6 +2,8 @@
  * Utilitaires pour le rappel de l'heure de prière (minutes avant).
  */
 
+import { todayKey } from "@/lib/date";
+
 const STORAGE_KEYS = {
   city: "stopharam_city",
   country: "stopharam_country",
@@ -59,13 +61,13 @@ export function getReminderKey(dateIso: string, prayerName: string): string {
 
 export function wasRemindedToday(prayerName: string): boolean {
   if (typeof window === "undefined") return true;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayKey();
   return window.localStorage.getItem(getReminderKey(today, prayerName)) === "1";
 }
 
 export function setRemindedToday(prayerName: string): void {
   if (typeof window === "undefined") return;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayKey();
   window.localStorage.setItem(getReminderKey(today, prayerName), "1");
 }
 
@@ -91,7 +93,7 @@ export function getPrayerSettings(): { city: string; country: string } | null {
   let city = window.localStorage.getItem(STORAGE_KEYS.city)?.trim();
   let country = window.localStorage.getItem(STORAGE_KEYS.country)?.trim();
   if (!city) {
-    city = getProfileVille() ?? null;
+    city = getProfileVille() ?? undefined;
     if (!country && city) country = DEFAULT_COUNTRY;
   }
   if (!country && city) country = DEFAULT_COUNTRY;

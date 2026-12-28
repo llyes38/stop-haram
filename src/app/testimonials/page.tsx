@@ -2,8 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-
-const PAID_KEY = "stopharam_paid";
+import { hasLocalAccess } from "@/lib/access";
 
 type Entry = {
   type: "scholar" | "user";
@@ -60,8 +59,8 @@ export default function TestimonialsPage() {
   const router = useRouter();
 
   useEffect(() => {
-    if (typeof window !== "undefined" && window.localStorage.getItem(PAID_KEY) === "true") {
-      router.replace("/app");
+    if (hasLocalAccess()) {
+      router.replace("/home");
     }
   }, [router]);
 

@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { hasLocalAccess } from "@/lib/access";
+import { getPendingGift } from "@/lib/pending";
 import { updateLastRoute } from "@/lib/authState";
-
-const PAID_KEY = "stopharam_paid";
 
 type Profile = {
   firstName?: string;
@@ -50,8 +50,8 @@ export default function PlanPage() {
   const [objectiveDate, setObjectiveDate] = useState<string>(() => getObjectiveDate());
 
   useEffect(() => {
-    if (typeof window !== "undefined" && window.localStorage.getItem(PAID_KEY) === "true") {
-      window.location.href = "/app";
+    if (hasLocalAccess()) {
+      router.replace("/home");
       return;
     }
     updateLastRoute("/plan");
@@ -63,12 +63,11 @@ export default function PlanPage() {
     : "Nous avons créé ton plan personnalisé.";
 
   const handleUnlock = () => {
-    router.push("/checkout");
+    router.push(getPendingGift() ? "/login" : "/checkout");
   };
 
   const handleBismillah = () => {
-    // Page d'offre promo Ramadan -50%
-    router.push("/offer");
+    router.push(getPendingGift() ? "/login" : "/offer");
   };
 
   return (
@@ -268,7 +267,7 @@ export default function PlanPage() {
           {/* Offre exclusive style Quittr */}
           <div className="rounded-2xl border-2 border-amber-400/60 bg-gradient-to-br from-amber-500/20 to-amber-600/10 px-4 py-3 text-center">
             <p className="text-sm font-semibold text-amber-200">
-              Spécial Ramadan -50%
+              -50 % sur l&apos;abonnement annuel
             </p>
             <button
               type="button"

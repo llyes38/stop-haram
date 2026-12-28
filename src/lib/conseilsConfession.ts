@@ -5,6 +5,10 @@ import type { SelectedSin } from "./storage";
  * Ton introspection / exutoire, pas crise. L’utilisateur se confie, on catégorise et on répond par 1–2 rappels.
  */
 const CONSEILS_PAR_PECHE: Record<SelectedSin, string[]> = {
+  parents: [
+    "Appelle ou va voir tes parents aujourd'hui, même quelques minutes, avec une parole douce.",
+    "Demande-leur pardon si tu les as blessés, et invoque Allah pour eux.",
+  ],
   regard: [
     "Détourne le regard dès que possible : c’est le premier rempart. Le Prophète (ﷺ) a dit : « Le premier regard est pour toi, le second est contre toi. »",
     "Fais wudhu et répète « Astaghfirullah ». Change de pièce ou sors marcher quelques minutes.",

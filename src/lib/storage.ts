@@ -1,3 +1,6 @@
+import { calendarDaysBetween } from "./date";
+import { ACTION_1 } from "./programEngine";
+
 export type SelectedSin =
   | "porno"
   | "musique"
@@ -43,6 +46,8 @@ export interface ProfileInfo {
   whyStop?: string;
   /** Forfait choisi au début (checkout) : mensuel ou annuel */
   forfait?: "mensuel" | "annuel";
+  /** Nombre d'actions personnalisées par jour (3 par défaut) */
+  actionsPerDay?: number;
   /** Nombre d'enfants filles */
   enfantsFilles?: number;
   /** Nombre d'enfants garçons */
@@ -106,12 +111,9 @@ export function saveUser(user: StopHaramUser): void {
 
 export function getDayNumber(startDateISO: string): number {
   if (!startDateISO || startDateISO.trim() === "") return 0;
-  const start = new Date(startDateISO);
-  const today = new Date();
-  start.setHours(0, 0, 0, 0);
-  today.setHours(0, 0, 0, 0);
-  const diff = Math.floor((today.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
-  return Math.max(1, diff + 1);
+  // Une date seule (AAAA-MM-JJ) est un jour local, pas un jour UTC.
+  const start = new Date(startDateISO.length === 10 ? `${startDateISO}T00:00:00` : startDateISO);
+  return calendarDaysBetween(start, new Date()) + 1;
 }
 
 export function hasDefiStarted(user: StopHaramUser | null): boolean {
@@ -127,14 +129,7 @@ export function ensureUserDefaults(partial: Partial<StopHaramUser>): StopHaramUs
     if (scores[sin] === undefined) scores[sin] = 50;
   });
   const plan = partial.plan ?? existing?.plan;
-  let profileInfo = partial.profileInfo ?? existing?.profileInfo;
-  if (typeof window !== "undefined") {
-    const pending = window.localStorage.getItem("stopharam_forfait");
-    if ((pending === "mensuel" || pending === "annuel") && !profileInfo?.forfait) {
-      profileInfo = { ...profileInfo, forfait: pending };
-      window.localStorage.removeItem("stopharam_forfait");
-    }
-  }
+  const profileInfo = partial.profileInfo ?? existing?.profileInfo;
   const baseUser: StopHaramUser = {
     name: partial.name ?? existing?.name ?? "",
     selectedSins,
@@ -219,7 +214,6 @@ export function getStatutLabel(s: StatutPro): string {
   return (s && STATUT_LABELS[s]) || "—";
 }
 
-import { ACTION_1 } from "./programEngine";
 
 /** Labels des actions du jour : retourne toutes les actions selon actionsPerDay. */
 export function getDailyActionLabels(user: StopHaramUser | null): string[] {

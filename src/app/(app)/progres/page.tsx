@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { getUser, getDailyActionsWithSins } from "@/lib/storage";
 import { getCompletedActionTitlesForToday, getActionHistoryLastDays } from "@/lib/dailyActions";
 import { getDons } from "@/lib/sadaqaStorage";
-import { todayKey } from "@/lib/date";
+import { dayKey, todayKey } from "@/lib/date";
 
 function formatDateIso(iso: string): string {
   const d = new Date(iso + "T12:00:00");
@@ -13,7 +13,7 @@ function formatDateIso(iso: string): string {
   if (iso === today) return "Aujourd'hui";
   const yesterday = new Date();
   yesterday.setDate(yesterday.getDate() - 1);
-  if (iso === yesterday.toISOString().slice(0, 10)) return "Hier";
+  if (iso === dayKey(yesterday)) return "Hier";
   return d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
 }
 

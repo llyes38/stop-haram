@@ -1,40 +1,34 @@
-/* Service worker pour les notifications push StopHaram */
+/* Service worker StopHaram : reçoit et affiche les notifications. */
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
+
 self.addEventListener("push", (event) => {
   let data = {};
-  if (event.data) {
-    try {
-      data = event.data.json ? event.data.json() : JSON.parse(event.data.text());
-    } catch (_) {
-      data = { body: event.data.text() };
-    }
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = { body: event.data.text() };
   }
-  const title = data.title || "StopHaram";
-  const options = {
-    body: data.body || "Rappel : pense à tes actions du jour.",
-    icon: data.icon || "/file.svg",
-    badge: data.badge || "/file.svg",
-    tag: data.tag || "stopharam-push",
-    requireInteraction: !!data.requireInteraction,
-    data: { url: data.url || "/" },
-    vibrate: Array.isArray(data.vibrate) && data.vibrate.length ? data.vibrate : [300, 100, 300, 100, 300],
-    silent: !!data.silent,
-  };
-  event.waitUntil(self.registration.showNotification(title, options));
+  event.waitUntil(
+    self.registration.showNotification(data.title || "StopHaram", {
+      body: data.body || "Pense à tes actions du jour.",
+      icon: data.icon || "/icon-192.png",
+      badge: "/badge.png",
+      vibrate: [300, 100, 300],
+      data: { url: data.url || "/home" },
+    })
+  );
 });
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const url = event.notification?.data?.url || "/";
-  const urlToOpen = url.startsWith("http") ? url : new URL(url, self.location.origin).href;
+  const target = new URL(event.notification.data?.url || "/home", self.location.origin);
+  if (target.origin !== self.location.origin) return;
   event.waitUntil(
-    clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
-      if (list.length) {
-        // L'app est déjà ouverte : on ramène juste l'onglet au premier plan, sans recharger
-        list[0].focus();
-        return Promise.resolve();
-      }
-      // Aucune fenêtre ouverte : on ouvre l'app
-      if (clients.openWindow) return clients.openWindow(urlToOpen);
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
+      // Déjà ouverte : on la ramène devant, sans la recharger.
+      const open = windows[0];
+      return open ? open.focus() : self.clients.openWindow(target.href);
     })
   );
 });

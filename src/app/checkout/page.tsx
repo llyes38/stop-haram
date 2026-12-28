@@ -1,21 +1,14 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { Suspense, useState, useEffect, useCallback } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { updateLastRoute } from "@/lib/authState";
+import { ANNUAL_PRICE, MONTHLY_PRICE, formatPrice } from "@/lib/pricing";
 import { getUser, saveUser } from "@/lib/storage";
 import StopHaramLogo from "@/components/brand/StopHaramLogo";
 
-// Tarifs : mensuel 9,99 € ; annuel -50 % Ramadan = 59,94 €/an = 4,99 €/mois
-const MONTHLY_PRICE = 9.99;
-const YEARLY_FULL = MONTHLY_PRICE * 12;
-const DISCOUNT_PERCENT = 50;
-const YEARLY_DISCOUNTED = (YEARLY_FULL * (100 - DISCOUNT_PERCENT)) / 100;
-const MONTHLY_EQUIVALENT = Math.floor((YEARLY_DISCOUNTED / 12) * 100) / 100;
-
-function formatPrice(value: number): string {
-  return value.toFixed(2).replace(".", ",") + " €";
-}
+const MONTHLY_EQUIVALENT = Math.floor((ANNUAL_PRICE / 12) * 100) / 100;
 
 type Plan = "monthly" | "annual";
 
@@ -116,7 +109,7 @@ const SLIDES = [
   { title: "Tout en un lieu", subtitle: "Rappels, méditation, suivi. Une seule app." },
 ];
 
-export default function CheckoutPage() {
+function CheckoutContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const isOffrir = searchParams.get("mode") === "offrir";
@@ -144,14 +137,9 @@ export default function CheckoutPage() {
     setCheckoutError(null);
     setLoading(true);
     const forfait: "mensuel" | "annuel" = plan === "annual" ? "annuel" : "mensuel";
-    if (typeof window !== "undefined") {
-      window.localStorage.setItem("stopharam_forfait", forfait);
-      window.sessionStorage.setItem("stopharam_from_checkout", "true");
+    if (!isOffrir) {
       const u = getUser();
-      if (u) {
-        u.profileInfo = { ...u.profileInfo, forfait };
-        saveUser(u);
-      }
+      if (u) saveUser({ ...u, profileInfo: { ...u.profileInfo, forfait } });
     }
     try {
       const res = await fetch("/api/checkout", {
@@ -164,24 +152,19 @@ export default function CheckoutPage() {
       });
       const data = await res.json().catch(() => ({}));
       if (data.url) {
-        if (isOffrir && data.session_id && typeof window !== "undefined") {
-          window.localStorage.setItem("stopharam_pending_gift_session_id", data.session_id);
-        }
         window.location.href = data.url;
         return;
       }
-      if (!res.ok && data?.error) {
-        setCheckoutError(data.error);
-        setLoading(false);
+      if (data.alreadyActive) {
+        router.replace("/home");
         return;
       }
-    } catch (_e) {
+      setCheckoutError(data.error ?? "Le paiement n'a pas pu s'ouvrir. Réessaie.");
+      setLoading(false);
+    } catch {
       setCheckoutError("Erreur réseau. Réessaie.");
       setLoading(false);
-      return;
     }
-    setLoading(false);
-    router.push(isOffrir ? "/success?session_id=dev&mode=offrir" : "/success?session_id=dev");
   };
 
   return (
@@ -267,13 +250,15 @@ export default function CheckoutPage() {
               <div>
                 <p className="text-lg font-semibold text-white">{isOffrir ? "Offre annuelle" : "Annuel"}</p>
                 <p className="text-xs text-white/60 mt-0.5">
-                  {isOffrir ? "12 mois pour ton proche" : `12 mois · ${formatPrice(YEARLY_DISCOUNTED)}`}
+                  {isOffrir ? "12 mois pour ton proche" : `12 mois · ${formatPrice(ANNUAL_PRICE)}`}
                 </p>
               </div>
-              {!isOffrir && (
+              {isOffrir ? (
+                <p className="text-xl font-bold text-white">{formatPrice(ANNUAL_PRICE)}</p>
+              ) : (
                 <div className="text-right">
                   <p className="text-xl font-bold text-white">{formatPrice(MONTHLY_EQUIVALENT)}<span className="text-sm font-normal text-white/80">/mois</span></p>
-                  <p className="text-xs text-emerald-400/90 mt-0.5">-50 % Ramadan</p>
+                  <p className="text-xs text-emerald-400/90 mt-0.5">-50 %</p>
                 </div>
               )}
             </div>
@@ -290,12 +275,14 @@ export default function CheckoutPage() {
           >
             <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="text-lg font-semibold text-white">{isOffrir ? "1 mois gratuit" : "Mensuel"}</p>
+                <p className="text-lg font-semibold text-white">{isOffrir ? "1 mois" : "Mensuel"}</p>
                 <p className="text-xs text-white/60 mt-0.5">
-                  {isOffrir ? "Offre 1 mois pour un proche" : "Résiliable à tout moment"}
+                  {isOffrir ? "1 mois pour ton proche" : "Résiliable à tout moment"}
                 </p>
               </div>
-              {!isOffrir && (
+              {isOffrir ? (
+                <p className="text-xl font-bold text-white">{formatPrice(MONTHLY_PRICE)}</p>
+              ) : (
                 <div className="text-right">
                   <p className="text-xl font-bold text-white">{formatPrice(MONTHLY_PRICE)}<span className="text-sm font-normal text-white/80">/mois</span></p>
                 </div>
@@ -325,23 +312,30 @@ export default function CheckoutPage() {
               : isOffrir
                 ? plan === "annual"
                   ? "Offrir l'offre annuelle"
-                  : "Offrir 1 mois gratuit"
+                  : "Offrir 1 mois"
                 : plan === "annual"
                   ? "Profiter de l'offre annuelle"
                   : "S'abonner mensuellement"}
           </button>
           <p className="text-xs text-center text-white/70">
-            Annulable à tout moment · Paiement sécurisé
+            {isOffrir ? "Paiement unique · Paiement sécurisé" : "Renouvelé automatiquement · Annulable à tout moment"}
           </p>
-          <button
-            type="button"
-            onClick={() => {}}
+          <Link
+            href="/login"
             className="block w-full text-center text-sm text-white/60 hover:text-white/80 underline underline-offset-2 transition-colors"
           >
-            Restaurer un achat
-          </button>
+            J&apos;ai déjà un abonnement
+          </Link>
         </section>
       </div>
     </main>
+  );
+}
+
+export default function CheckoutPage() {
+  return (
+    <Suspense fallback={null}>
+      <CheckoutContent />
+    </Suspense>
   );
 }

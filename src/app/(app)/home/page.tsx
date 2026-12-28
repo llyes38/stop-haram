@@ -3,7 +3,7 @@
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { getUser, saveUser, getDayNumber, getDailyActionLabels, getDailyActionsWithSins, getSinLabel } from "@/lib/storage";
-import { getProfile, isLoggedIn, isOnboardingComplete, FIRST_PARCOURS_STEP } from "@/lib/authState";
+import { getProfile } from "@/lib/authState";
 import { generatePlan } from "@/lib/programEngine";
 import type { SelectedSin } from "@/lib/storage";
 import { getTemptationStats, incrementTempted } from "@/lib/temptationStats";
@@ -33,7 +33,6 @@ import LockedFeatureCard from "@/components/LockedFeatureCard";
 import { APP_URL, shareWithNative, copyToClipboard } from "@/lib/share";
 import { useAuthStatus } from "@/components/auth/AuthProvider";
 import { compressImageToBase64 } from "@/lib/profilePhoto";
-import { saveProgress } from "@/lib/progressStorage";
 import {
   getDhikrMatinCountsForToday,
   incrementDhikrMatin,
@@ -205,16 +204,15 @@ function formatElapsed(ms: number): { days: number; hours: number; minutes: numb
   return { days, hours, minutes: min, seconds: sec };
 }
 
+type ActionItem = { title: string; desc?: string; sin?: SelectedSin };
+
+function shownItems(items: ActionItem[], labels: string[]): ActionItem[] {
+  return items.length > 0 ? items : labels.map((title) => ({ title }));
+}
+
 export default function HomePage() {
   const router = useRouter();
   const { isGuest } = useAuthStatus();
-  // MVP : sur (app)/home on a forcément payé (AppGuard), donc isGuest = false et on affiche tout.
-  useEffect(() => {
-    const t = setTimeout(() => {
-      if (isLoggedIn() && !isOnboardingComplete()) router.replace(FIRST_PARCOURS_STEP);
-    }, 800);
-    return () => clearTimeout(t);
-  }, [router]);
   const pathname = usePathname();
   const [name, setName] = useState("");
   const [streakDays, setStreakDays] = useState<number | null>(null);
@@ -235,11 +233,7 @@ export default function HomePage() {
   ]);
   const [actionItems, setActionItems] = useState<Array<{ title: string; desc?: string; sin?: SelectedSin }>>([]);
   const [selectedActionIndex, setSelectedActionIndex] = useState<number | null>(null);
-  const [actionsState, setActionsState] = useState<DailyActionsState>({
-    "1": false,
-    "2": false,
-    "3": false,
-  });
+  const [actionsState, setActionsState] = useState<Partial<DailyActionsState>>({});
   const [completedTitles, setCompletedTitles] = useState<string[]>([]);
   const [focusSin, setFocusSin] = useState<SelectedSin | null>(null);
   const [baseSin, setBaseSin] = useState<SelectedSin | null>(null);
@@ -303,7 +297,7 @@ export default function HomePage() {
       setDhikrFoisCount(null);
       return;
     }
-    const itemsToShow = actionItems.length > 0 ? actionItems : actionLabels.map((title) => ({ title }));
+    const itemsToShow = shownItems(actionItems, actionLabels);
     const item = itemsToShow[selectedActionIndex];
     if (item?.title === "Invocations du matin") {
       setDhikrMatinCounts(getDhikrMatinCountsForToday());
@@ -325,7 +319,7 @@ export default function HomePage() {
   }, [selectedActionIndex, actionItems, actionLabels]);
 
   useEffect(() => {
-    const items = actionItems.length > 0 ? actionItems : actionLabels.map((l) => ({ title: l }));
+    const items = shownItems(actionItems, actionLabels);
     const itemsToValidate = items.filter((item) => item.title !== "Invocations du matin");
     const allDone = itemsToValidate.every((item) => {
       const label = item.title;
@@ -363,8 +357,8 @@ export default function HomePage() {
   }, []);
 
   // Re-lit le compteur et le timer depuis le storage (au montage et à chaque fois qu'on revient sur la page).
-  // Le compteur d'heures ne doit pas se remettre à zéro au refresh : on n'écrit jamais une approximation en localStorage
-  // (sinon on perd les heures). Il se remet à zéro uniquement quand l'user rechute (comme le compteur de jours).
+  // Le compteur horaire = même logique que le compteur de jours : il ne doit pas se remettre à zéro à l'actualisation.
+  // On persiste la date de début (ou une approximation si legacy) pour que les heures restent cohérentes après refresh.
   useEffect(() => {
     const user = getUser();
     const legacyName = typeof window === "undefined" ? null : window.localStorage.getItem("user_name");
@@ -375,9 +369,8 @@ export default function HomePage() {
     if (typeof window === "undefined") return;
     let start = window.localStorage.getItem(LAST_STREAK_START_KEY);
     if (!start && days != null && days > 0) {
-      // Utiliser une approximation uniquement en mémoire pour l'affichage (legacy), sans l'écrire :
-      // ainsi le timer ne "remet pas les heures à zéro" au prochain refresh pour les users qui ont un vrai start.
       const approx = new Date(Date.now() - days * 86400000).toISOString();
+      window.localStorage.setItem(LAST_STREAK_START_KEY, approx);
       start = approx;
     }
     setStreakStartIso(start || null);
@@ -470,7 +463,6 @@ export default function HomePage() {
       const updated = { ...u, profileInfo: { ...u.profileInfo, profilePhoto: dataUrl } };
       saveUser(updated);
       setProfilePhoto(dataUrl);
-      await saveProgress({ storage_user: updated as unknown as Record<string, unknown> }, null);
       setPhotoModalOpen(false);
     } catch {
       // ignore
@@ -509,7 +501,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="w-full flex flex-col px-6 pt-12 pb-12 text-white">
+    <div className="w-full flex flex-col px-6 pt-12 pb-28 text-white">
       <style dangerouslySetInnerHTML={{ __html: `
         @keyframes stress-shake {
           0%, 100% { transform: translateX(0) rotate(0deg); }
@@ -930,7 +922,7 @@ export default function HomePage() {
                   <div className="space-y-3">
                     {(() => {
                       const u = getUser();
-                      const itemsToShow = actionItems.length > 0 ? actionItems : actionLabels.map((title) => ({ title }));
+                      const itemsToShow = shownItems(actionItems, actionLabels);
                       return itemsToShow.map((item, i) => {
                         const id = String(i + 1) as ActionId;
                         const isInvocationsMatin = item.title === "Invocations du matin";
@@ -1168,7 +1160,7 @@ export default function HomePage() {
         <button
           type="button"
           onClick={handleJeVaisCraquer}
-          className="w-full rounded-2xl bg-red-900/50 border-2 border-red-500/60 py-3.5 text-white font-semibold text-base hover:bg-red-900/60 hover:border-red-500/70 focus:outline-none focus:ring-2 focus:ring-red-500/50 transition-all shadow-lg flex flex-col items-center gap-0.5"
+          className="w-full rounded-2xl bg-red-950 border-2 border-red-500/60 py-3 text-white font-semibold text-base hover:bg-red-900 hover:border-red-500/70 focus:outline-none focus:ring-2 focus:ring-red-500/50 transition-all shadow-lg flex flex-col items-center gap-0.5"
         >
           <span className="text-base flex items-center gap-2">
             <span className="stress-emoji">😰</span>
@@ -1181,7 +1173,7 @@ export default function HomePage() {
       {/* Modal détail action — explication + bouton Validée */}
       {selectedActionIndex !== null && (() => {
         const u = getUser();
-        const itemsToShow = actionItems.length > 0 ? actionItems : actionLabels.map((title) => ({ title }));
+        const itemsToShow = shownItems(actionItems, actionLabels);
         const item = itemsToShow[selectedActionIndex];
         if (!item) return null;
         const isDhikr = /dhikr|invocation/i.test(item.title);

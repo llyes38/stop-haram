@@ -12,14 +12,15 @@ import { getProgressStats, getInvocationsBreakdownToday, type ProgressStats } fr
 import {
   getTotalPoints,
   canOfferFreeMonth,
-  usePointsForFreeMonth,
+  createFreeMonthLink,
   POINTS_FOR_FREE_MONTH,
 } from "@/lib/pointsGratitude";
 import { copyToClipboard } from "@/lib/share";
 import { getDons } from "@/lib/sadaqaStorage";
 import { getCompletedActionTitlesForToday, getActionHistoryLastDays } from "@/lib/dailyActions";
 import { getFoisTarget, getDhikrFoisCount } from "@/lib/dhikrFoisCount";
-import { todayKey } from "@/lib/date";
+import { dayKey, todayKey } from "@/lib/date";
+import { restartStreak } from "@/lib/rechuteCheck";
 import { getRadarScores, getRadarOverallPercent, RADAR_ORDER, RADAR_LABELS } from "@/lib/radarScores";
 import type { SelectedSin } from "@/lib/storage";
 
@@ -29,7 +30,7 @@ function formatDateIso(iso: string): string {
   if (iso === today) return "Aujourd'hui";
   const yesterday = new Date();
   yesterday.setDate(yesterday.getDate() - 1);
-  if (iso === yesterday.toISOString().slice(0, 10)) return "Hier";
+  if (iso === dayKey(yesterday)) return "Hier";
   return d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
 }
 
@@ -58,6 +59,7 @@ export default function ParcoursPage() {
   const [points, setPoints] = useState(0);
   const [showOfferModal, setShowOfferModal] = useState(false);
   const [offerUrl, setOfferUrl] = useState<string | null>(null);
+  const [offerError, setOfferError] = useState<string | null>(null);
   const [toast, setToast] = useState(false);
 
   useEffect(() => {
@@ -90,12 +92,14 @@ export default function ParcoursPage() {
     }
   }, [tab]);
 
-  const handleOfferFreeMonth = () => {
-    const url = usePointsForFreeMonth();
-    if (url) {
-      setOfferUrl(url);
+  const handleOfferFreeMonth = async () => {
+    setOfferError(null);
+    try {
+      setOfferUrl(await createFreeMonthLink());
       setShowOfferModal(true);
       setPoints(getTotalPoints());
+    } catch (e) {
+      setOfferError(e instanceof Error ? e.message : "Erreur. Réessaie.");
     }
   };
 
@@ -459,6 +463,7 @@ export default function ParcoursPage() {
                 <p className="text-amber-200/70 text-xs">Encore {POINTS_FOR_FREE_MONTH - points} pts</p>
               )}
             </div>
+            {offerError && <p role="alert" className="mt-2 text-amber-200 text-xs">{offerError}</p>}
           </div>
           {/* Dons enregistrés */}
           {(() => {
@@ -577,8 +582,7 @@ export default function ParcoursPage() {
               type="button"
               onClick={() => {
                 if (!user) return;
-                const today = new Date().toISOString().slice(0, 10);
-                const nowIso = new Date().toISOString();
+                const today = todayKey();
                 const updated = {
                   ...user,
                   startDateISO: today,
@@ -587,11 +591,8 @@ export default function ParcoursPage() {
                 };
                 saveUser(updated);
                 setUser(updated);
-                if (typeof window !== "undefined") {
-                  window.localStorage.setItem("last_streak_start_iso", nowIso);
-                  window.localStorage.setItem("days_clean", "0");
-                  clearDefiDaysStatus();
-                }
+                restartStreak();
+                clearDefiDaysStatus();
                 const dayNum = getDayNumber(today);
                 const start = Math.min(Math.max(dayNum - 1, 0), user.plan.days.length - 1);
                 const focusSinVal: SelectedSin = user.plan.focusSin ?? "autre";

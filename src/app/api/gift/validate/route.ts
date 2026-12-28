@@ -1,38 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
+import { allow, visitorKey } from "@/lib/server/rateLimit";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-/**
- * GET /api/gift/validate?code=XXX
- * Retourne { valid, plan } si le code existe et n'a pas été utilisé.
- */
-export async function GET(request: NextRequest) {
-  let supabase;
-  try {
-    supabase = createAdminClient();
-  } catch {
-    return NextResponse.json({ valid: false }, { status: 503 });
+/** Indique si un lien cadeau est encore utilisable, sans l'utiliser. */
+export async function POST(request: NextRequest) {
+  const body = await request.json().catch(() => ({}));
+  const code = typeof body?.code === "string" ? body.code.trim() : "";
+  if (!code || code.length > 64) return NextResponse.json({ valid: false });
+  if (!(await allow(`gift-check:${visitorKey(request)}`, 30, 3600))) {
+    return NextResponse.json({ error: "Trop d'essais. Réessaie plus tard." }, { status: 429 });
   }
-
-  try {
-    const { searchParams } = new URL(request.url);
-    const code = searchParams.get("code")?.trim() ?? "";
-    if (!code) {
-      return NextResponse.json({ valid: false });
-    }
-
-    const { data, error } = await supabase
-      .from("gift_codes")
-      .select("code, plan")
-      .eq("code", code)
-      .is("used_at", null)
-      .maybeSingle();
-
-    if (error || !data) {
-      return NextResponse.json({ valid: false });
-    }
-    return NextResponse.json({ valid: true, plan: data.plan });
-  } catch (e) {
-    console.error("[gift/validate]", e);
-    return NextResponse.json({ valid: false }, { status: 500 });
+  const { data, error } = await createAdminClient()
+    .from("gift_codes")
+    .select("plan")
+    .eq("code", code)
+    .is("used_at", null)
+    .maybeSingle();
+  if (error) {
+    console.error("[gift/validate]", error.message);
+    return NextResponse.json({ error: "Vérification impossible." }, { status: 500 });
   }
+  return NextResponse.json(data ? { valid: true, plan: data.plan } : { valid: false });
 }

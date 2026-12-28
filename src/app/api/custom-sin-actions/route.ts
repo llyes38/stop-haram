@@ -1,35 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readFileSync, existsSync } from "fs";
-import { join } from "path";
 import OpenAI from "openai";
+import { allow, visitorKey } from "@/lib/server/rateLimit";
 
 const MODEL = "gpt-4o-mini";
-
-function loadOpenAIKey(): string {
-  let key = (process.env.OPENAI_API_KEY ?? "").trim();
-  if (key) return key;
-  try {
-    const envPath = join(process.cwd(), ".env.local");
-    if (!existsSync(envPath)) return "";
-    const raw = readFileSync(envPath, "utf8");
-    for (const line of raw.split("\n")) {
-      const idx = line.indexOf("=");
-      if (idx === -1) continue;
-      const k = line.slice(0, idx).trim();
-      if (k !== "OPENAI_API_KEY") continue;
-      let v = line.slice(idx + 1).trim();
-      const c = v.startsWith('"') ? '"' : v.startsWith("'") ? "'" : null;
-      if (c) v = v.slice(1, v.endsWith(c) ? v.length - 1 : v.length).trim();
-      const hash = v.indexOf("#");
-      if (hash !== -1) v = v.slice(0, hash).trim();
-      if (v) return v;
-      break;
-    }
-  } catch {
-    /* ignore */
-  }
-  return "";
-}
 
 const SYSTEM_PROMPT = `Tu es un assistant pour l'app StopHaram qui aide les musulmans à corriger leurs péchés par des actions quotidiennes personnalisées.
 
@@ -72,7 +45,7 @@ RÈGLES:
 
 export async function POST(request: NextRequest) {
   try {
-    const apiKey = loadOpenAIKey();
+    const apiKey = process.env.OPENAI_API_KEY?.trim();
     if (!apiKey) {
       return NextResponse.json(
         { error: "Service non configuré. Réessaie plus tard." },
@@ -81,12 +54,17 @@ export async function POST(request: NextRequest) {
     }
 
     const body = (await request.json().catch(() => ({}))) as { customSin?: string };
-    const customSin = typeof body.customSin === "string" ? body.customSin.trim() : "";
+    const customSin = typeof body.customSin === "string" ? body.customSin.trim().slice(0, 200) : "";
     if (!customSin || customSin.length < 2) {
       return NextResponse.json(
         { error: "Péché personnalisé requis." },
         { status: 400 }
       );
+    }
+
+    // Accessible avant l'abonnement (quiz) : limité par visiteur.
+    if (!(await allow(`custom-sin:${visitorKey(request)}`, 10, 86400))) {
+      return NextResponse.json({ error: "Trop d'essais aujourd'hui. Réessaie demain." }, { status: 429 });
     }
 
     const openai = new OpenAI({ apiKey });

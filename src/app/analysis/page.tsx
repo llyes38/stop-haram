@@ -2,17 +2,16 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { hasLocalAccess } from "@/lib/access";
 import { updateLastRoute } from "@/lib/authState";
-
-const PAID_KEY = "stopharam_paid";
 
 export default function AnalysisPage() {
   const router = useRouter();
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    if (typeof window !== "undefined" && window.localStorage.getItem(PAID_KEY) === "true") {
-      router.replace("/app");
+    if (hasLocalAccess()) {
+      router.replace("/home");
       return;
     }
     updateLastRoute("/analysis");

@@ -2,6 +2,8 @@
  * Stockage des dons (sadaqa) — enregistrement pour le suivi personnel. Les vrais dons se font sur le site du partenaire.
  */
 
+import { todayKey } from "@/lib/date";
+
 const KEY = "stopharam_sadaqa_dons";
 
 export interface SadaqaDon {
@@ -29,16 +31,12 @@ function save(dons: SadaqaDon[]): void {
 
 export function addDon(don: Omit<SadaqaDon, "dateIso">): void {
   const list = load();
-  list.push({ ...don, dateIso: new Date().toISOString().slice(0, 10) });
+  list.push({ ...don, dateIso: todayKey() });
   save(list);
 }
 
 export function getDons(): SadaqaDon[] {
   return load();
-}
-
-function todayKey(): string {
-  return new Date().toISOString().slice(0, 10);
 }
 
 export function hasDonToday(): boolean {

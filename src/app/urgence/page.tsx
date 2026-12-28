@@ -2,19 +2,14 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { getUser, saveUser, getSinLabel, getDailyActionLabels } from "@/lib/storage";
+import { getUser, saveUser, getDayNumber, getSinLabel, getDailyActionLabels } from "@/lib/storage";
 import { getAideForSin, getRappelEnfant, getRappelMarie, getRappelConverti, getRappelMarieSousTexte, getRappelConvertiSousTexte } from "@/lib/urgenceAide";
 import { incrementResisted } from "@/lib/temptationStats";
 import { setDefiDayStatus } from "@/lib/defiDaysStatus";
 import { clearTodayActions } from "@/lib/dailyActions";
+import { todayKey } from "@/lib/date";
+import { restartStreak } from "@/lib/rechuteCheck";
 import type { SelectedSin, StopHaramUser } from "@/lib/storage";
-
-const LAST_STREAK_START_KEY = "last_streak_start_iso";
-const LAST_RECHUTE_KEY = "last_rechute_check";
-
-function getTodayISO(): string {
-  return new Date().toISOString().slice(0, 10);
-}
 
 type ViewState = "selectSinCraquer" | "aide" | "selectSin" | "confirm";
 
@@ -106,40 +101,22 @@ export default function UrgencePage() {
   const handleConfirmRechute = () => {
     setRechuteAlertFlash(false);
     setVibrationActive(false);
-    try {
-      const currentUser = user ?? getUser();
-      if (currentUser?.startDateISO) {
-        const day = getDayNumber(currentUser.startDateISO);
-        if (day >= 1 && day <= 30) setDefiDayStatus(day, "failed");
-      }
-      if (currentUser && selectedSinRechute) {
-        const updatedUser: StopHaramUser = {
-          ...currentUser,
-          streakDays: 0,
-          lastCheckinISO: getTodayISO(),
-          perSinStreak: {
-            ...currentUser.perSinStreak,
-            [selectedSinRechute]: 0,
-          },
-        };
-        saveUser(updatedUser);
-        const savedUser = getUser();
-        const labels = getDailyActionLabels(savedUser);
-        clearTodayActions(Array.isArray(labels) ? labels.length : 3);
-      }
-      if (typeof window !== "undefined") {
-        window.localStorage.setItem(LAST_STREAK_START_KEY, new Date().toISOString());
-        window.localStorage.setItem(LAST_RECHUTE_KEY, getTodayISO());
-        window.localStorage.setItem("days_clean", "0");
-      }
-    } catch (_) {
-      if (user) {
-        saveUser({ ...user, streakDays: 0, lastCheckinISO: getTodayISO() });
-      }
-      if (typeof window !== "undefined") {
-        window.localStorage.setItem("days_clean", "0");
-      }
+    const currentUser = getUser();
+    if (currentUser?.startDateISO) {
+      const day = getDayNumber(currentUser.startDateISO);
+      if (day >= 1 && day <= 30) setDefiDayStatus(day, "failed");
     }
+    if (currentUser) {
+      saveUser({
+        ...currentUser,
+        lastCheckinISO: todayKey(),
+        perSinStreak: selectedSinRechute
+          ? { ...currentUser.perSinStreak, [selectedSinRechute]: 0 }
+          : currentUser.perSinStreak,
+      });
+      clearTodayActions(getDailyActionLabels(currentUser).length);
+    }
+    restartStreak();
     // Toujours rediriger vers l'accueil
     router.replace("/home");
   };

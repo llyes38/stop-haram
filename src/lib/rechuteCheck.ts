@@ -1,59 +1,43 @@
 /**
- * Logique de vérification quotidienne (ex-page rechute).
- * Marque le check du jour et met à jour la série.
+ * Série de jours sans rechute, calculée depuis la date de début de la série.
+ * Elle reste donc juste même si l'app n'est pas ouverte tous les jours.
  */
 
-import { completeOnboarding, updateLastRoute } from "@/lib/authState";
-import { clearTodayActions } from "@/lib/dailyActions";
-import { getUser, getDailyActionLabels } from "@/lib/storage";
+import { completeOnboarding } from "@/lib/authState";
+import { getUser, saveUser } from "@/lib/storage";
 
-const LAST_RECHUTE_KEY = "last_rechute_check";
 const DAYS_CLEAN_KEY = "days_clean";
-const LAST_STREAK_START_KEY = "last_streak_start_iso";
+const STREAK_START_KEY = "last_streak_start_iso";
+const DAY_MS = 86_400_000;
 
-function getTodayISO(): string {
-  return new Date().toISOString().slice(0, 10);
+function readStart(): number | null {
+  const time = Date.parse(window.localStorage.getItem(STREAK_START_KEY) ?? "");
+  return Number.isFinite(time) ? time : null;
 }
 
-export function hasRechuteCheckedToday(): boolean {
-  if (typeof window === "undefined") return false;
-  const raw = window.localStorage.getItem(LAST_RECHUTE_KEY);
-  if (!raw) return false;
-  return raw === getTodayISO();
-}
-
-/**
- * Marque le check du jour et met à jour streak / actions.
- * stillStrong: true = pas rechuté, false = rechute déclarée.
- */
-export function markRechuteDoneForToday(stillStrong: boolean): void {
+/** Met à jour la série affichée. Démarre une série si aucune n'existe. */
+export function refreshStreak(): void {
   if (typeof window === "undefined") return;
-  window.localStorage.setItem(LAST_RECHUTE_KEY, getTodayISO());
-  const raw = window.localStorage.getItem(DAYS_CLEAN_KEY);
-  const current = raw !== null && raw !== "" ? parseInt(raw, 10) : 0;
-  const num = Number.isFinite(current) ? current : 0;
-  const nowIso = new Date().toISOString();
-  if (stillStrong) {
-    window.localStorage.setItem(DAYS_CLEAN_KEY, String(num + 1));
-    const existingStart = window.localStorage.getItem(LAST_STREAK_START_KEY);
-    if (!existingStart || num === 0) window.localStorage.setItem(LAST_STREAK_START_KEY, nowIso);
-  } else {
-    window.localStorage.setItem(DAYS_CLEAN_KEY, "0");
-    window.localStorage.setItem(LAST_STREAK_START_KEY, nowIso);
-    const user = getUser();
-    const labels = getDailyActionLabels(user);
-    clearTodayActions(labels.length);
+  const user = getUser();
+  let start = readStart();
+  if (start === null) {
+    const known = user?.streakDays ?? parseInt(window.localStorage.getItem(DAYS_CLEAN_KEY) ?? "0", 10);
+    start = Date.now() - (Number.isFinite(known) ? Math.max(0, known) : 0) * DAY_MS;
+    window.localStorage.setItem(STREAK_START_KEY, new Date(start).toISOString());
   }
-  try {
-    const rawUser = window.localStorage.getItem("stopharam_user");
-    if (rawUser) {
-      const u = JSON.parse(rawUser) as { streakDays?: number };
-      const next = stillStrong ? (u.streakDays ?? 0) + 1 : 0;
-      window.localStorage.setItem("stopharam_user", JSON.stringify({ ...u, streakDays: next, lastCheckinISO: getTodayISO() }));
-    }
-  } catch {
-    /* ignore */
+  const days = Math.max(0, Math.floor((Date.now() - start) / DAY_MS));
+  if (window.localStorage.getItem(DAYS_CLEAN_KEY) !== String(days)) {
+    window.localStorage.setItem(DAYS_CLEAN_KEY, String(days));
   }
+  if (user && user.streakDays !== days) saveUser({ ...user, streakDays: days });
   completeOnboarding();
-  updateLastRoute("/home");
+}
+
+/** Remet la série à zéro, à partir de maintenant. */
+export function restartStreak(): void {
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(STREAK_START_KEY, new Date().toISOString());
+  window.localStorage.setItem(DAYS_CLEAN_KEY, "0");
+  const user = getUser();
+  if (user) saveUser({ ...user, streakDays: 0 });
 }

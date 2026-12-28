@@ -23,15 +23,14 @@ import type {
 } from "@/lib/storage";
 import { generatePlan, ACTION_1, needsAIActionsForCustomSin } from "@/lib/programEngine";
 import { compressImageToBase64 } from "@/lib/profilePhoto";
-import { setAuth, setProfile, resetOnboarding } from "@/lib/authState";
-import { updateLastRoute } from "@/lib/authState";
+import { setProfile } from "@/lib/authState";
 import type { SelectedSin } from "@/lib/storage";
 import { usePushNotifications } from "@/lib/usePushNotifications";
-import { getDeviceId } from "@/lib/deviceId";
-import { getNotifGeneral, setNotifGeneral } from "@/lib/notificationPrefs";
+import { defaultReminder, loadReminder, saveReminder, type ReminderPrefs } from "@/lib/reminders";
+import PushPermission from "@/components/PushPermission";
 import { APP_URL, canShare, shareWithNative, copyToClipboard } from "@/lib/share";
 import { useAuthStatus } from "@/components/auth/AuthProvider";
-import { saveProgress, deleteAllUserDataFromSupabase } from "@/lib/progressStorage";
+import SubscriptionCard from "@/components/SubscriptionCard";
 
 type Tab = "profil" | "objectifs" | "plan" | "notifications";
 type View = "list" | Tab;
@@ -160,7 +159,7 @@ function NotifToggle({
 export default function AccountPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { loading: authLoading, signOut: signOutApp, isAuthenticated } = useAuthStatus();
+  const { user: account, signOut } = useAuthStatus();
   const [user, setUser] = useState<StopHaramUser | null>(null);
   const [tab, setTab] = useState<Tab>("profil");
   const [view, setView] = useState<View>("list");
@@ -188,8 +187,11 @@ export default function AccountPage() {
   const [saved, setSaved] = useState(false);
   const [photoUploading, setPhotoUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [notifGeneral, setNotifGeneralState] = useState(true);
-  const { status: pushStatus, requestPermissionAndSubscribe, subscribe } = usePushNotifications();
+  const [reminder, setReminder] = useState<ReminderPrefs | null>(null);
+  const [reminderMessage, setReminderMessage] = useState<string | null>(null);
+  const [testing, setTesting] = useState(false);
+  const { status: pushStatus, error: pushError, enable: enablePush } = usePushNotifications();
+  const reminderOn = !!reminder?.enabled;
 
   useEffect(() => {
     let u = getUser();
@@ -205,7 +207,7 @@ export default function AccountPage() {
     }
     
     // S'assurer que actionsPerDay est défini (par défaut 3)
-    if (u && !u.profileInfo?.actionsPerDay) {
+    if (!u.profileInfo?.actionsPerDay) {
       u = {
         ...u,
         profileInfo: {
@@ -231,20 +233,40 @@ export default function AccountPage() {
       setEditEnfantsFilles(u.profileInfo?.enfantsFilles != null ? String(u.profileInfo.enfantsFilles) : "");
       setEditEnfantsGarcons(u.profileInfo?.enfantsGarcons != null ? String(u.profileInfo.enfantsGarcons) : "");
     }
-    setNotifGeneralState(getNotifGeneral());
   }, []);
 
-  // Ré-enregistrer l'appareil avec le compte quand on ouvre l'onglet Notifications (pour les abonnements créés avant la liaison user_id)
   useEffect(() => {
-    if (tab === "notifications" && pushStatus === "subscribed" && undefined) {
-      subscribe(null.id);
-    }
-  }, [tab, pushStatus, undefined, subscribe]);
+    if (view !== "notifications") return;
+    loadReminder()
+      .then((prefs) => setReminder(prefs ?? { ...defaultReminder(), enabled: false }))
+      .catch((e: Error) => setReminderMessage(e.message));
+  }, [view]);
 
-  const handleNotifGeneralChange = (v: boolean) => {
-    setNotifGeneral(v);
-    setNotifGeneralState(v);
-    if (v && pushStatus !== "subscribed" && pushStatus !== "denied") requestPermissionAndSubscribe(undefined);
+  const handleReminderChange = async (enabled: boolean) => {
+    setReminderMessage(null);
+    if (enabled && pushStatus !== "subscribed" && !(await enablePush())) return;
+    const next = { ...(reminder ?? defaultReminder()), enabled };
+    try {
+      await saveReminder(next);
+      setReminder(next);
+    } catch (e) {
+      setReminderMessage((e as Error).message);
+    }
+  };
+
+  const handleTestPush = async () => {
+    setReminderMessage(null);
+    if (pushStatus !== "subscribed" && !(await enablePush())) return;
+    setTesting(true);
+    try {
+      const res = await fetch("/api/push/test", { method: "POST" });
+      const data = await res.json().catch(() => ({}));
+      setReminderMessage(res.ok ? "Envoyée. Elle arrive dans quelques secondes." : data.error ?? "Erreur. Réessaie.");
+    } catch {
+      setReminderMessage("Pas de connexion internet. Réessaie.");
+    } finally {
+      setTesting(false);
+    }
   };
 
   const handleSaveProfil = () => {
@@ -271,13 +293,6 @@ export default function AccountPage() {
     saveUser(updated);
     setUser(updated);
     setProfile({ name: updated.name });
-    const userId = undefined ?? null;
-    if (userId) {
-      saveProgress(
-        { profile: { name: updated.name }, storage_user: updated as unknown as Record<string, unknown> },
-        userId
-      );
-    }
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   };
@@ -295,8 +310,6 @@ export default function AccountPage() {
       };
       saveUser(updated);
       setUser(updated);
-      const userId = undefined ?? null;
-      if (userId) saveProgress({ storage_user: updated as unknown as Record<string, unknown> }, userId);
     } catch {
       // Silently ignore compression errors
     } finally {
@@ -312,11 +325,9 @@ export default function AccountPage() {
     };
     saveUser(updated);
     setUser(updated);
-    const userId = undefined ?? null;
-    if (userId) saveProgress({ storage_user: updated as unknown as Record<string, unknown> }, userId);
   };
 
-  if (!user || authLoading) {
+  if (!user) {
     return (
       <div className="w-full flex flex-col px-6 pt-8 pb-8 text-white">
         <p className="text-white/70 text-sm">Chargement du profil…</p>
@@ -345,14 +356,30 @@ export default function AccountPage() {
     }
   };
 
-  const handleDeleteData = async () => {
-    if (typeof window === "undefined" || !confirm("Supprimer toutes tes données ? Tu seras redirigé et devras repasser par l’onboarding et le paywall.")) return;
-    setAuth({ isLoggedIn: false });
-    if (typeof window !== "undefined") {
-      window.localStorage.removeItem("stopharam_paid");
-      window.localStorage.clear();
+  const handleSignOut = async () => {
+    if (await signOut()) return router.replace("/start");
+    if (
+      confirm("Tes derniers progrès ne sont pas encore sauvegardés (pas de connexion). Te déconnecter quand même ? Ils seront perdus.")
+    ) {
+      await signOut(true);
+      router.replace("/start");
     }
-    window.location.href = "/paywall";
+  };
+
+  const handleDeleteData = async () => {
+    if (!confirm("Supprimer ton compte et toutes tes données ? C'est définitif, on ne pourra pas les récupérer.")) return;
+    try {
+      const res = await fetch("/api/account", { method: "DELETE" });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        alert(data.error ?? "Suppression impossible pour le moment. Réessaie.");
+        return;
+      }
+      await signOut(true);
+      router.replace("/start");
+    } catch {
+      alert("Pas de connexion internet. Réessaie.");
+    }
   };
 
   const showBackButton = view !== "list";
@@ -394,6 +421,7 @@ export default function AccountPage() {
       {view === "list" ? (
         /* === VUE LISTE (cards) === */
         <section className="space-y-8">
+          <SubscriptionCard />
           <div>
             <h2 className="text-white/70 text-xs font-semibold uppercase tracking-wider mb-3">Paramètres</h2>
             <div className="space-y-2">
@@ -461,12 +489,6 @@ export default function AccountPage() {
             </div>
             <div className="space-y-2">
               <CardRow
-                icon={<svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" /></svg>}
-                label="Évaluer StopHaram"
-                onClick={() => window.open("https://play.google.com/store", "_blank")}
-                iconColor="text-amber-400"
-              />
-              <CardRow
                 icon={<svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" /></svg>}
                 label="Partager StopHaram"
                 onClick={handleShareApp}
@@ -479,42 +501,26 @@ export default function AccountPage() {
                 iconColor="text-blue-400"
               />
               <CardRow
-                icon={<svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" /></svg>}
-                label="Se désabonner"
-                onClick={() => {
-                  const subject = encodeURIComponent("Résiliation abonnement StopHaram");
-                  const body = encodeURIComponent(
-                    "Bonjour,\n\nJe souhaite me désabonner de mon abonnement StopHaram.\n\nMerci."
-                  );
-                  window.location.href = `mailto:contact.stopharam@gmail.com?subject=${subject}&body=${body}`;
-                }}
-                iconColor="text-slate-400"
-              />
-              <CardRow
                 icon={<svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>}
                 label="Conditions d'utilisation"
-                onClick={() => window.open(APP_URL + "/cgu", "_blank")}
+                onClick={() => router.push("/cgu")}
                 iconColor="text-slate-400"
               />
               <CardRow
                 icon={<svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>}
                 label="Politique de confidentialité"
-                onClick={() => window.open(APP_URL + "/confidentialite", "_blank")}
+                onClick={() => router.push("/confidentialite")}
                 iconColor="text-slate-400"
               />
               <CardRow
                 icon={<svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>}
-                label="Supprimer mes données"
+                label="Supprimer mon compte et mes données"
                 onClick={handleDeleteData}
                 iconColor="text-red-400"
               />
-              {isAuthenticated && (
-                <button
+              <button
                   type="button"
-                  onClick={async () => {
-                  await signOutApp();
-                  router.replace("/offer");
-                  }}
+                  onClick={() => void handleSignOut()}
                   className="w-full flex items-center gap-3 rounded-xl bg-white/5 border border-white/10 px-4 py-3.5 text-left hover:bg-white/10 transition-colors text-white/70 text-sm font-medium"
                 >
                   <svg className="h-5 w-5 text-white/50 shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
@@ -522,98 +528,42 @@ export default function AccountPage() {
                   </svg>
                   Se déconnecter
                 </button>
-              )}
             </div>
           </div>
 
-          <p className="text-white/40 text-xs text-center mt-2">Version 1.0</p>
+          <p className="text-white/40 text-xs text-center mt-2">{account?.email}</p>
         </section>
       ) : (
         /* === CONTENU ONDLET (profil, objectifs, plan, notifications) === */
         <>
       {tab === "notifications" && (
         <section className="space-y-5">
-          {pushStatus !== "subscribed" && pushStatus !== "denied" && (
-            <div className="rounded-xl bg-amber-500/15 border border-amber-400/30 px-4 py-4">
-              <p className="text-amber-200 text-sm font-medium mb-1">Autoriser les notifications sur cet appareil</p>
-              <p className="text-white/70 text-xs mb-3">Pour recevoir les rappels (check-in, actions du jour), ton téléphone doit autoriser l’app à envoyer des notifications. Clique ci-dessous : le navigateur affichera « Autoriser ».</p>
-              <button
-                type="button"
-                onClick={() => requestPermissionAndSubscribe(undefined)}
-                className="w-full rounded-xl bg-amber-500/40 border border-amber-400/50 py-3 text-amber-100 font-semibold text-sm hover:bg-amber-500/50 transition-colors"
-              >
-                Activer les notifications
-              </button>
-            </div>
-          )}
-          {pushStatus === "denied" && (
-            <div className="rounded-xl bg-red-500/15 border border-red-400/25 px-4 py-3 space-y-2">
-              <p className="text-red-200 text-sm">
-                Les notifications sont bloquées. Pour les activer : paramètres du navigateur → Autorisations → Notifications → StopHaram → Autoriser.
-              </p>
-              <p className="text-red-200/80 text-xs">Après avoir autorisé, clique ici pour réessayer :</p>
-              <button
-                type="button"
-                onClick={() => requestPermissionAndSubscribe(undefined)}
-                className="rounded-lg bg-red-500/30 border border-red-400/40 px-3 py-2 text-red-100 text-sm font-medium hover:bg-red-500/40"
-              >
-                Réessayer
-              </button>
-            </div>
-          )}
-          {pushStatus === "subscribed" && (
-            <p className={`rounded-xl px-4 py-3 text-sm ${
-              notifGeneral
-                ? "bg-emerald-500/15 border border-emerald-400/25 text-emerald-200"
-                : "bg-amber-500/15 border border-amber-400/25 text-amber-200"
-            }`}>
-              {notifGeneral
-                ? "✓ Notifications push activées. Tu recevras un rappel par jour sur cet appareil."
-                : "✓ Notifications push activées. Active le rappel ci-dessous pour recevoir une notif par jour."}
-            </p>
-          )}
-          <div className="space-y-3">
-            <NotifToggle
-              label="Rappel quotidien"
-              description="Recevoir une notification de rappel chaque jour (le matin) pour penser à tes actions et à ton objectif."
-              checked={notifGeneral}
-              onChange={handleNotifGeneralChange}
-            />
-          </div>
-          <div className="mt-6 pt-4 border-t border-white/10">
-            <p className="text-white/60 text-xs mb-2">Tu ne reçois pas les notifs ? Active le toggle ci-dessus : le navigateur pourra te demander « Autoriser » et tu recevras le rappel.</p>
-            <p className="text-white/60 text-xs mb-2">Tester les notifications push</p>
-            <p className="text-amber-200/90 text-xs mb-2">Astuce : si l'app est ouverte, la notif ne s'affiche souvent pas. Minimise l'app ou verrouille l'écran, puis clique — tu verras la notif sur l'écran d'accueil.</p>
+          <PushPermission status={pushStatus} error={pushError} onEnable={() => void enablePush()} />
+          <NotifToggle
+            label="Rappel quotidien"
+            description={
+              reminderOn
+                ? `Une notification par jour à ${reminder?.time} pour penser à tes actions.`
+                : "Une notification par jour, à l'heure que tu choisis, pour penser à tes actions."
+            }
+            checked={reminderOn}
+            onChange={(v) => void handleReminderChange(v)}
+          />
+          <CardRow
+            icon={<span aria-hidden>⏰</span>}
+            label="Choisir l'heure du rappel"
+            onClick={() => router.push("/settings/notifications")}
+          />
+          <div className="pt-4 border-t border-white/10">
             <button
               type="button"
-              onClick={async () => {
-                try {
-                  if (pushStatus !== "subscribed" && pushStatus !== "denied") {
-                    await requestPermissionAndSubscribe();
-                  }
-                  const res = await fetch("/api/push/send-test", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                      title: "StopHaram — Test",
-                      body: "Si tu vois ce message, les notifs push fonctionnent.",
-                      device_key: getDeviceId(),
-                    }),
-                  });
-                  const data = await res.json().catch(() => ({}));
-                  if (res.ok && (data.sent ?? 0) > 0) {
-                    alert(`Notif envoyée à ${data.sent} appareil(s).\n\nSi tu ne vois pas la notif : quand l'app est ouverte, le téléphone l'affiche souvent pas. Minimise l'app (ou verrouille l'écran), puis réessaie — la notif apparaîtra sur l'écran d'accueil ou dans le tiroir des notifs.`);
-                  } else {
-                    alert(data.error || "Aucun abonnement. Active un toggle ci-dessus puis réessaie.");
-                  }
-                } catch (e) {
-                  alert("Erreur : " + (e instanceof Error ? e.message : "inconnue"));
-                }
-              }}
-              className="w-full rounded-xl bg-white/10 border border-white/20 py-3 px-4 text-white/90 text-sm font-medium hover:bg-white/15 transition-colors"
+              disabled={testing}
+              onClick={() => void handleTestPush()}
+              className="w-full rounded-xl bg-white/10 border border-white/20 py-3 px-4 text-white/90 text-sm font-medium hover:bg-white/15 transition-colors disabled:opacity-60"
             >
-              Envoyer une notif de test
+              {testing ? "Envoi…" : "Envoyer une notif de test"}
             </button>
+            {reminderMessage && <p role="status" className="mt-3 text-center text-sm text-white/80">{reminderMessage}</p>}
           </div>
         </section>
       )}
@@ -669,7 +619,7 @@ export default function AccountPage() {
                 </button>
               )}
             </div>
-            <p className="text-white/50 text-xs text-center">Stockée localement sur ton appareil</p>
+            <p className="text-white/50 text-xs text-center">Enregistrée sur ton compte, visible par toi seulement</p>
           </div>
 
           {/* Prénom */}
@@ -928,8 +878,8 @@ export default function AccountPage() {
           {/* Sélecteur du nombre d'actions par jour */}
           <div className="rounded-xl bg-white/5 border border-white/10 px-4 py-4 space-y-4">
             <div>
-              <p className="text-white/90 text-sm font-medium mb-2">Nombre d'actions par jour</p>
-              <p className="text-white/60 text-xs mb-3">Avec le temps et les efforts, on s'améliore. Tu peux augmenter progressivement le nombre d'actions pour renforcer ta discipline.</p>
+              <p className="text-white/90 text-sm font-medium mb-2">Nombre d&apos;actions par jour</p>
+              <p className="text-white/60 text-xs mb-3">Avec le temps et les efforts, on s&apos;améliore. Tu peux augmenter progressivement le nombre d&apos;actions pour renforcer ta discipline.</p>
               <div className="flex gap-2">
                 {([3, 5, 10] as const).map((count) => {
                   const isSelected = (user.profileInfo?.actionsPerDay ?? 3) === count;
