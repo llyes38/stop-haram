@@ -2,6 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useNav } from "@/lib/nav";
 import GiftLink from "@/components/GiftLink";
 import StopHaramLogo from "@/components/brand/StopHaramLogo";
 import { useAuthStatus } from "@/components/auth/AuthProvider";
@@ -15,6 +16,7 @@ type State =
 
 function SuccessContent() {
   const router = useRouter();
+  const nav = useNav();
   const sessionId = useSearchParams().get("session_id") ?? "";
   const { user, loading, refreshAccess } = useAuthStatus();
   const [state, setState] = useState<State>({ step: "checking" });
@@ -38,14 +40,14 @@ function SuccessContent() {
       setPendingSession(sessionId);
       if (isSignedIn) {
         await refreshAccess();
-        router.replace(appEntry());
+        nav.enter(appEntry());
       } else {
         router.replace(`/login?paiement=ok${data.email ? `&email=${encodeURIComponent(data.email)}` : ""}`);
       }
     } catch {
       setState({ step: "problem", message: "Pas de connexion internet. Réessaie." });
     }
-  }, [sessionId, isSignedIn, refreshAccess, router]);
+  }, [sessionId, isSignedIn, refreshAccess, router, nav]);
 
   useEffect(() => {
     if (!loading) void check();

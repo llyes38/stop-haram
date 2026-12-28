@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useNav } from "@/lib/nav";
 import { hasLocalAccess } from "@/lib/access";
 import { updateLastRoute } from "@/lib/authState";
 import ShareCard from "@/components/ShareCard";
@@ -95,6 +96,7 @@ const averageScore = 45;
 
 export default function AnalysisResultPage() {
   const router = useRouter();
+  const nav = useNav();
   const [userScore, setUserScore] = useState<number | null>(null);
   const [teaser, setTeaser] = useState<{ pointSensible: string; pointFort: string } | null>(null);
 
@@ -132,7 +134,7 @@ export default function AnalysisResultPage() {
         {/* Bouton Back */}
         <div className="mb-6">
           <button
-            onClick={() => router.push("/quiz?from=analysis")}
+            onClick={() => nav.back("/quiz?etape=11")}
             className="text-white/80 hover:text-white focus:outline-none transition-colors flex items-center gap-2"
             aria-label="Retour"
           >

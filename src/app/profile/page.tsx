@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import BackButton from "@/components/BackButton";
 import { useRouter } from "next/navigation";
 import { ensureUserDefaults, saveUser, domainsToSins } from "@/lib/storage";
 import { generatePlan } from "@/lib/programEngine";
@@ -78,6 +79,9 @@ export default function ProfilePage() {
       </div>
 
       <div className="w-full max-w-[420px] mx-auto flex flex-col flex-1 relative z-10">
+        <div className="mb-6">
+          <BackButton fallback="/start" />
+        </div>
         <h1 className="text-white text-2xl sm:text-3xl font-bold text-left mb-8">
           Un peu plus sur toi
         </h1>

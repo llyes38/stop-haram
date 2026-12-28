@@ -13,6 +13,8 @@ function redirectFor(pathname: string, hasAccess: boolean, isSignedIn: boolean):
     if (hasAccess) return appEntry();
     return pathname === "/" ? "/start" : null;
   }
+  // Refaire le premier questionnaire effacerait le suivi d'une personne abonnée.
+  if (pathname === "/profile" && hasAccess && hasQuizData()) return "/home";
   if (isParcoursRoute(pathname)) return null;
   if (!hasAccess) return isSignedIn ? "/offer" : "/start";
   if (!hasQuizData()) return "/profile";

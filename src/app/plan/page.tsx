@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import BackButton from "@/components/BackButton";
 import { useRouter } from "next/navigation";
 import { hasLocalAccess } from "@/lib/access";
 import { getPendingGift } from "@/lib/pending";
@@ -90,6 +91,9 @@ export default function PlanPage() {
       </div>
 
       <div className="relative z-10 w-full max-w-[420px] flex flex-col gap-8 pb-8">
+        <div className="absolute left-0 top-0 z-10">
+          <BackButton fallback="/objectives" />
+        </div>
         {/* SECTION 1 – HEADER */}
         <section className="flex flex-col items-center text-center gap-3 mt-4">
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/20 border border-emerald-400/60 text-emerald-300">

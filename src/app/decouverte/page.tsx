@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { useRouter } from "next/navigation";
+import { useNav, useUrlStep } from "@/lib/nav";
 import { setDecouverteSeen } from "@/lib/decouverteStorage";
 
 const SWIPE_THRESHOLD = 50;
@@ -97,8 +97,9 @@ const SLIDES = [
 ];
 
 export default function DecouvertePage() {
-  const router = useRouter();
-  const [index, setIndex] = useState(0);
+  const nav = useNav();
+  const { value, open, close } = useUrlStep("page");
+  const index = Math.min(SLIDES.length, Math.max(1, Number(value) || 1)) - 1;
   const [touchStart, setTouchStart] = useState<number | null>(null);
   const [touchEnd, setTouchEnd] = useState<number | null>(null);
   const slide = SLIDES[index];
@@ -107,19 +108,19 @@ export default function DecouvertePage() {
   const handleNext = useCallback(() => {
     if (isLast) {
       setDecouverteSeen();
-      router.replace("/home");
+      nav.enter("/home");
     } else {
-      setIndex((i) => i + 1);
+      open(String(index + 2));
     }
-  }, [isLast, router]);
+  }, [isLast, index, nav, open]);
 
   const handlePrev = useCallback(() => {
-    setIndex((i) => Math.max(0, i - 1));
-  }, []);
+    if (index > 0) close(index > 1 ? String(index) : null);
+  }, [index, close]);
 
   const handleSkip = () => {
     setDecouverteSeen();
-    router.replace("/home");
+    nav.enter("/home");
   };
 
   const onTouchStart = (e: React.TouchEvent) => {
@@ -174,7 +175,7 @@ export default function DecouvertePage() {
             <button
               type="button"
               onClick={handleSkip}
-              className="text-white/50 text-sm hover:text-white/70 transition-colors"
+              className="py-2 text-white/60 text-sm hover:text-white/70 transition-colors"
             >
               Passer
             </button>

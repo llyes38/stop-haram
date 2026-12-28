@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useNav } from "@/lib/nav";
 import { hasLocalAccess } from "@/lib/access";
 
 type Objective = {
@@ -72,6 +73,7 @@ const bgStyle = {
 
 export default function ObjectivesPage() {
   const router = useRouter();
+  const nav = useNav();
   const [selected, setSelected] = useState<string[]>([]);
 
   useEffect(() => {
@@ -130,7 +132,7 @@ export default function ObjectivesPage() {
       <header className="relative z-10 flex min-h-[56px] w-full max-w-[420px] items-center gap-3 px-4 py-3 mx-auto">
         <button
           type="button"
-          onClick={() => router.back()}
+          onClick={() => nav.back("/testimonials")}
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/10 text-white transition-colors hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white/50"
           aria-label="Retour"
         >

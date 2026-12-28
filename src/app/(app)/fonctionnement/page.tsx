@@ -1,26 +1,15 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import BackButton from "@/components/BackButton";
 import Link from "next/link";
 
 export default function FonctionnementPage() {
-  const router = useRouter();
-
   return (
     <div className="w-full flex flex-col px-6 pt-8 pb-8 text-white min-h-screen">
       <header className="mb-6">
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center gap-3 mb-4">
+          <BackButton />
           <h1 className="text-xl font-bold tracking-tight text-white">Comment ça marche ?</h1>
-          <button
-            type="button"
-            onClick={() => router.back()}
-            className="text-white/80 hover:text-white transition-colors"
-            aria-label="Retour"
-          >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M19 12H5M12 19l-7-7 7-7" />
-            </svg>
-          </button>
         </div>
         <p className="text-white/70 text-sm">Tout ce que tu dois savoir sur StopHaram</p>
       </header>

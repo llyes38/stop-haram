@@ -3,6 +3,7 @@
 import { Suspense, useRef, useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { clearQuizDraft } from "@/lib/quizDraft";
 import StopHaramLogo from "@/components/brand/StopHaramLogo";
 import { setState } from "@/lib/authState";
 import { clearDecouverteSeen } from "@/lib/decouverteStorage";
@@ -78,6 +79,7 @@ function StartCarousel() {
       window.location.href = "/login";
       return;
     }
+    clearQuizDraft();
     clearDecouverteSeen();
     resetTemptationStats();
     clearDefiDaysStatus();

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { useRouter, usePathname } from "next/navigation";
+import { useUrlStep } from "@/lib/nav";
 import { getUser, saveUser, getDayNumber, getDailyActionLabels, getDailyActionsWithSins, getSinLabel } from "@/lib/storage";
 import { getProfile } from "@/lib/authState";
 import { generatePlan } from "@/lib/programEngine";
@@ -224,15 +225,15 @@ export default function HomePage() {
   const [whyStopDraft, setWhyStopDraft] = useState("");
   const [challengeDay, setChallengeDay] = useState<number>(0);
   const [startDateISO, setStartDateISO] = useState<string | null>(null);
-  const [statutModalOpen, setStatutModalOpen] = useState(false);
-  const [shareNudgeModalOpen, setShareNudgeModalOpen] = useState(false);
+  const { value: modal, open: openModal, close } = useUrlStep("voir");
+  const closeModal = () => close();
   const [actionLabels, setActionLabels] = useState<string[]>([
     "Faire mon intention du jour",
     "Lire un rappel ou une invocation",
     "Une action concrète vers mon objectif",
   ]);
   const [actionItems, setActionItems] = useState<Array<{ title: string; desc?: string; sin?: SelectedSin }>>([]);
-  const [selectedActionIndex, setSelectedActionIndex] = useState<number | null>(null);
+  const selectedActionIndex = modal?.startsWith("action-") ? Number(modal.slice(7)) : null;
   const [actionsState, setActionsState] = useState<Partial<DailyActionsState>>({});
   const [completedTitles, setCompletedTitles] = useState<string[]>([]);
   const [focusSin, setFocusSin] = useState<SelectedSin | null>(null);
@@ -241,7 +242,6 @@ export default function HomePage() {
   const [sadaqaDoneToday, setSadaqaDoneToday] = useState(false);
   const [defiStatus, setDefiStatus] = useState<Record<number, "validated" | "failed">>({});
   const [profilePhoto, setProfilePhoto] = useState<string | null>(null);
-  const [photoModalOpen, setPhotoModalOpen] = useState(false);
   const [photoUploading, setPhotoUploading] = useState(false);
   const photoFileInputRef = useRef<HTMLInputElement>(null);
   const [dhikrMatinCounts, setDhikrMatinCounts] = useState<DhikrMatinCounts | null>(null);
@@ -445,7 +445,7 @@ export default function HomePage() {
 
   const handlePhotoClick = () => {
     if (profilePhoto) {
-      setPhotoModalOpen(true);
+      openModal("photo");
     } else {
       router.push("/account");
     }
@@ -463,7 +463,7 @@ export default function HomePage() {
       const updated = { ...u, profileInfo: { ...u.profileInfo, profilePhoto: dataUrl } };
       saveUser(updated);
       setProfilePhoto(dataUrl);
-      setPhotoModalOpen(false);
+      closeModal();
     } catch {
       // ignore
     } finally {
@@ -497,11 +497,11 @@ export default function HomePage() {
       : `Je reprends le contrôle avec StopHaram. Rejoins-moi ! ${APP_URL}`;
     const ok = await shareWithNative({ title: "StopHaram", text, url: APP_URL });
     if (!ok) await copyToClipboard(text);
-    setShareNudgeModalOpen(false);
+    closeModal();
   };
 
   return (
-    <div className="w-full flex flex-col px-6 pt-12 pb-28 text-white">
+    <div className="w-full flex flex-col px-6 pt-2 pb-28 text-white">
       <style dangerouslySetInnerHTML={{ __html: `
         @keyframes stress-shake {
           0%, 100% { transform: translateX(0) rotate(0deg); }
@@ -562,14 +562,14 @@ export default function HomePage() {
             className="hidden"
             aria-hidden
           />
-          <div className="min-w-0 -mt-1">
+          <div className="min-w-0 -mt-1 -mb-8">
             <StopHaramLogo size={200} variant="dark" className="block" />
           </div>
         </div>
         {!isGuest && (
         <button
           type="button"
-          onClick={() => setStatutModalOpen(true)}
+          onClick={() => openModal("statut")}
           className="statut-icon-animated flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 border border-white/20 text-xl hover:bg-white/15 hover:animate-none transition-colors"
           aria-label="Voir mon statut"
           title={currentStatut.label}
@@ -580,10 +580,10 @@ export default function HomePage() {
       </header>
 
       {/* Modal photo de profil : voir en grand + modifier */}
-      {photoModalOpen && profilePhoto && (
+      {modal === "photo" && profilePhoto && (
         <div
           className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/80 px-4"
-          onClick={() => setPhotoModalOpen(false)}
+          onClick={() => closeModal()}
           role="dialog"
           aria-modal="true"
           aria-label="Photo de profil"
@@ -608,7 +608,7 @@ export default function HomePage() {
               </button>
               <button
                 type="button"
-                onClick={() => setPhotoModalOpen(false)}
+                onClick={() => closeModal()}
                 className="rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold px-5 py-2.5"
               >
                 Fermer
@@ -619,10 +619,10 @@ export default function HomePage() {
       )}
 
       {/* Modal Réalisations / Statuts (masqué en mode essai) */}
-      {!isGuest && statutModalOpen && (
+      {!isGuest && modal === "statut" && (
         <div
           className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 px-4 pb-8 pt-8"
-          onClick={() => setStatutModalOpen(false)}
+          onClick={() => closeModal()}
           role="dialog"
           aria-modal="true"
           aria-labelledby="statut-modal-title"
@@ -637,7 +637,7 @@ export default function HomePage() {
               </h2>
               <button
                 type="button"
-                onClick={() => setStatutModalOpen(false)}
+                onClick={() => closeModal()}
                 className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white/80 hover:bg-white/15"
                 aria-label="Fermer"
               >
@@ -695,7 +695,7 @@ export default function HomePage() {
         <>
             <button
               type="button"
-              onClick={() => setShareNudgeModalOpen(true)}
+              onClick={() => openModal("partage")}
               className="absolute top-3 right-3 z-10 p-2 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition-colors"
               aria-label="Partager mon résultat"
               title="Partager mon résultat"
@@ -758,10 +758,10 @@ export default function HomePage() {
       </div>
 
       {/* Modale partage : message motivant avant de partager */}
-      {shareNudgeModalOpen && (
+      {modal === "partage" && (
         <div
           className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 px-4 pb-8 pt-8"
-          onClick={() => setShareNudgeModalOpen(false)}
+          onClick={() => closeModal()}
           role="dialog"
           aria-modal="true"
           aria-labelledby="share-nudge-title"
@@ -786,7 +786,7 @@ export default function HomePage() {
               </button>
               <button
                 type="button"
-                onClick={() => setShareNudgeModalOpen(false)}
+                onClick={() => closeModal()}
                 className="w-full rounded-xl bg-white/10 border border-white/20 py-2.5 text-white/70 text-sm font-medium hover:bg-white/15 transition-colors"
               >
                 Plus tard
@@ -799,7 +799,7 @@ export default function HomePage() {
       <button
         type="button"
         onClick={() => router.push("/fonctionnement")}
-        className="block w-full text-center text-emerald-300/90 hover:text-emerald-200 text-xs font-medium underline mb-6 transition-colors"
+        className="block w-full py-3 text-center text-emerald-300/90 hover:text-emerald-200 text-xs font-medium underline mb-3 transition-colors"
       >
         Comment ça marche ?
       </button>
@@ -884,7 +884,7 @@ export default function HomePage() {
           {isGuest && (
             <p className="text-emerald-200/90 text-sm font-semibold mb-3">Actions du jour</p>
           )}
-          <div className={!isGuest ? "mt-5 pt-5 border-t border-white/10" : ""}>
+          <div>
             {!isGuest && challengeDay === 0 ? (
               <div className="text-center py-4">
                 <p className="text-amber-200/95 text-sm mb-3 font-medium">Commence ton défi dans Parcours pour débloquer tes actions du jour.</p>
@@ -945,7 +945,7 @@ export default function HomePage() {
                         <button
                           key={id}
                           type="button"
-                          onClick={() => setSelectedActionIndex(i)}
+                          onClick={() => openModal(`action-${i}`)}
                           className={`w-full rounded-xl border px-4 py-3.5 text-left flex items-start gap-3 transition-all ${
                             done
                               ? "bg-white/5 border-white/10 opacity-70 hover:opacity-90"
@@ -1191,7 +1191,7 @@ export default function HomePage() {
         return (
           <div
             className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm px-4 pb-8 sm:pb-0"
-            onClick={() => setSelectedActionIndex(null)}
+            onClick={() => closeModal()}
             role="presentation"
           >
             <div
@@ -1223,7 +1223,7 @@ export default function HomePage() {
                   </span>
                   <button
                     type="button"
-                    onClick={() => setSelectedActionIndex(null)}
+                    onClick={() => closeModal()}
                     className="text-white/50 hover:text-white/80 transition-colors p-1"
                     aria-label="Fermer"
                   >
@@ -1261,7 +1261,7 @@ export default function HomePage() {
                   <>
                     <button
                       type="button"
-                      onClick={() => setSelectedActionIndex(null)}
+                      onClick={() => closeModal()}
                       className="w-full rounded-xl bg-emerald-500/30 border border-emerald-400/40 py-3.5 text-emerald-200 font-semibold"
                     >
                       ✓ Validée
@@ -1290,7 +1290,7 @@ export default function HomePage() {
                         } else {
                           handleToggleActionByTitle(item.title);
                         }
-                        setSelectedActionIndex(null);
+                        closeModal();
                       }}
                       className="w-full rounded-xl bg-white/10 border border-white/20 py-2.5 text-white/70 text-sm font-medium hover:bg-white/15 hover:text-white/90 transition-colors"
                     >
@@ -1305,8 +1305,7 @@ export default function HomePage() {
                     <button
                       type="button"
                       onClick={() => {
-                        setSelectedActionIndex(null);
-                        router.push("/dhikr/matin");
+                        router.replace("/dhikr/matin");
                       }}
                       className="w-full rounded-xl bg-emerald-500/25 border border-emerald-400/50 py-3.5 text-emerald-200 font-semibold hover:bg-emerald-500/35 transition-colors"
                     >
@@ -1314,7 +1313,7 @@ export default function HomePage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => setSelectedActionIndex(null)}
+                      onClick={() => closeModal()}
                       className="w-full rounded-xl bg-white/10 border border-white/20 py-2.5 text-white/80 text-sm"
                     >
                       Fermer
@@ -1328,8 +1327,7 @@ export default function HomePage() {
                     <button
                       type="button"
                       onClick={() => {
-                        setSelectedActionIndex(null);
-                        router.push("/dhikr/soir");
+                        router.replace("/dhikr/soir");
                       }}
                       className="w-full rounded-xl bg-emerald-500/25 border border-emerald-400/50 py-3.5 text-emerald-200 font-semibold hover:bg-emerald-500/35 transition-colors"
                     >
@@ -1337,7 +1335,7 @@ export default function HomePage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => setSelectedActionIndex(null)}
+                      onClick={() => closeModal()}
                       className="w-full rounded-xl bg-white/10 border border-white/20 py-2.5 text-white/80 text-sm"
                     >
                       Fermer
@@ -1373,7 +1371,7 @@ export default function HomePage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => setSelectedActionIndex(null)}
+                      onClick={() => closeModal()}
                       className="w-full rounded-xl bg-white/10 border border-white/20 py-2.5 text-white/80 text-sm"
                     >
                       Fermer
@@ -1383,8 +1381,7 @@ export default function HomePage() {
                   <button
                     type="button"
                     onClick={() => {
-                      setSelectedActionIndex(null);
-                      router.push("/dhikr/matin");
+                      router.replace("/dhikr/matin");
                     }}
                     className="w-full rounded-xl bg-amber-500/30 border border-amber-400/50 py-3.5 text-amber-200 font-semibold hover:bg-amber-500/40 transition-colors"
                   >
@@ -1395,7 +1392,7 @@ export default function HomePage() {
                     type="button"
                     onClick={(e) => {
                       handleToggleActionByTitle(item.title, e);
-                      setSelectedActionIndex(null);
+                      closeModal();
                     }}
                     className="w-full rounded-xl bg-emerald-500/30 border border-emerald-400/50 py-3.5 text-emerald-200 font-semibold hover:bg-emerald-500/40 transition-colors"
                   >

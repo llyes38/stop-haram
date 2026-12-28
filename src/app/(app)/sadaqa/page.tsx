@@ -1,13 +1,14 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useEffect } from "react";
+import { useNav, useUrlStep } from "@/lib/nav";
 import {
   SADAQA_HADITH,
   SADAQA_VERSE,
   SADAQA_CAUSES,
   type SadaqaCause,
 } from "@/lib/sadaqaData";
+import BackButton from "@/components/BackButton";
 import { addDon } from "@/lib/sadaqaStorage";
 
 const AMOUNT_PRESETS = [5, 10, 20, 50] as const;
@@ -26,8 +27,9 @@ function getPartnerLogoUrl(cause: SadaqaCause | null): string | null {
 }
 
 export default function SadaqaPage() {
-  const router = useRouter();
-  const [selected, setSelected] = useState<SadaqaCause | null>(null);
+  const nav = useNav();
+  const { value: causeId, open, close } = useUrlStep("cause");
+  const selected = SADAQA_CAUSES.find((c) => c.id === causeId) ?? null;
   const [amount, setAmount] = useState<number>(10);
   const [customAmount, setCustomAmount] = useState("");
   const [loading, setLoading] = useState(false);
@@ -53,41 +55,22 @@ export default function SadaqaPage() {
     }, 1200);
   };
 
-  const handleBack = () => {
-    setSelected(null);
+  // Chaque cause ouverte repart d'un formulaire vide.
+  useEffect(() => {
     setAmount(10);
     setCustomAmount("");
     setDone(false);
-  };
-
-  // Quand une cause est sélectionnée, ajouter une entrée dans l'historique pour que le bouton "retour" du téléphone revienne à la liste
-  useEffect(() => {
-    if (selected) {
-      window.history.pushState({ sadaqaDetail: true }, "", window.location.pathname);
-    }
   }, [selected]);
-
-  // Intercepter le bouton retour du navigateur/téléphone : revenir à la liste des dons au lieu de quitter la page
-  const selectedRef = useRef(selected);
-  const handleBackRef = useRef(handleBack);
-  selectedRef.current = selected;
-  handleBackRef.current = handleBack;
-  useEffect(() => {
-    const onPopState = () => {
-      if (selectedRef.current) {
-        handleBackRef.current();
-      }
-    };
-    window.addEventListener("popstate", onPopState);
-    return () => window.removeEventListener("popstate", onPopState);
-  }, []);
 
   const partnerLogoUrl = selected ? getPartnerLogoUrl(selected) : null;
 
   return (
     <div className="w-full flex flex-col px-6 pt-8 pb-8 text-white max-w-[420px] mx-auto">
       <header className="mb-6">
-        <h1 className="text-xl font-bold tracking-tight text-white">Sadaqa</h1>
+        <div className="flex items-center gap-3">
+          <BackButton onClick={() => (selected ? close() : nav.back("/home"))} />
+          <h1 className="text-xl font-bold tracking-tight text-white">Sadaqa</h1>
+        </div>
         <p className="text-white/70 text-sm mt-1">
           La sadaqa efface le péché comme l&apos;eau éteint le feu.
         </p>
@@ -124,7 +107,7 @@ export default function SadaqaPage() {
               <button
                 key={c.id}
                 type="button"
-                onClick={() => setSelected(c)}
+                onClick={() => open(c.id)}
                 className="w-full rounded-xl bg-white/5 border border-white/10 px-4 py-4 text-left flex items-center gap-4 hover:bg-white/10 transition-colors"
               >
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-500/20 text-lg">
@@ -132,6 +115,7 @@ export default function SadaqaPage() {
                 </span>
                 {getPartnerLogoUrl(c) && (
                   <img
+                onError={(e) => (e.currentTarget.style.display = "none")}
                     src={getPartnerLogoUrl(c)!}
                     alt=""
                     className="h-8 w-8 shrink-0 rounded-full object-contain bg-white/10"
@@ -163,14 +147,14 @@ export default function SadaqaPage() {
           <div className="flex gap-3 mt-6">
             <button
               type="button"
-              onClick={handleBack}
+              onClick={() => close()}
               className="flex-1 rounded-xl bg-white/10 border border-white/20 py-3 text-white/90 text-sm font-medium hover:bg-white/15"
             >
               Autre don
             </button>
             <button
               type="button"
-              onClick={() => router.push("/home")}
+              onClick={() => nav.returnTo("/home")}
               className="flex-1 rounded-xl bg-emerald-500/25 border border-emerald-400/40 py-3 text-emerald-200 text-sm font-semibold hover:bg-emerald-500/35"
             >
               Retour à l&apos;accueil
@@ -185,6 +169,7 @@ export default function SadaqaPage() {
             </span>
             {partnerLogoUrl && (
               <img
+                onError={(e) => (e.currentTarget.style.display = "none")}
                 src={partnerLogoUrl}
                 alt=""
                 className="h-8 w-8 shrink-0 rounded-full object-contain bg-white/10"
@@ -207,6 +192,7 @@ export default function SadaqaPage() {
             >
               {partnerLogoUrl && (
                 <img
+                onError={(e) => (e.currentTarget.style.display = "none")}
                   src={partnerLogoUrl}
                   alt=""
                   className="h-5 w-5 shrink-0 rounded object-contain"
@@ -266,7 +252,7 @@ export default function SadaqaPage() {
           <div className="flex gap-3 pt-2">
             <button
               type="button"
-              onClick={handleBack}
+              onClick={() => close()}
               className="rounded-xl bg-white/10 border border-white/20 py-3 px-4 text-white/80 text-sm font-medium hover:bg-white/15"
             >
               Retour
@@ -293,7 +279,7 @@ export default function SadaqaPage() {
       {selected && !done && (
         <button
           type="button"
-          onClick={() => router.push("/home")}
+          onClick={() => nav.returnTo("/home")}
           className="mt-8 rounded-xl border border-white/20 py-3 text-white/70 text-sm font-medium hover:bg-white/10 w-full"
         >
           Retour à l&apos;accueil

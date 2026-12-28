@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useNav } from "@/lib/nav";
 import GiftLink from "@/components/GiftLink";
 import StopHaramLogo from "@/components/brand/StopHaramLogo";
 
 export default function RecupererLienCadeauPage() {
-  const router = useRouter();
+  const nav = useNav();
   const [input, setInput] = useState("");
   const [giftUrl, setGiftUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -71,7 +71,7 @@ export default function RecupererLienCadeauPage() {
           </>
         )}
         {error && <p role="alert" className="text-amber-200 text-sm text-center mt-3">{error}</p>}
-        <button type="button" onClick={() => router.back()} className="mt-6 text-white/60 text-sm hover:text-white/80 underline">
+        <button type="button" onClick={() => nav.back("/start")} className="mt-4 px-4 py-2 text-white/60 text-sm hover:text-white/80 underline">
           Retour
         </button>
       </div>

@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useNav, useUrlStep } from "@/lib/nav";
 
 const SCREENS = [
   {
@@ -43,7 +43,9 @@ const SCREENS = [
 
 export default function AwarenessPage() {
   const router = useRouter();
-  const [index, setIndex] = useState(0);
+  const nav = useNav();
+  const { value, open, close } = useUrlStep("ecran");
+  const index = Math.min(SCREENS.length, Math.max(1, Number(value) || 1)) - 1;
   const screen = SCREENS[index];
   const isLast = index === SCREENS.length - 1;
 
@@ -51,12 +53,13 @@ export default function AwarenessPage() {
     if (isLast) {
       router.push("/onboarding");
     } else {
-      setIndex((i) => i + 1);
+      open(String(index + 2));
     }
   };
 
   const handleBack = () => {
-    if (index > 0) setIndex((i) => i - 1);
+    if (index > 0) close(index > 1 ? String(index) : null);
+    else nav.back("/symptoms");
   };
 
   const lines = screen.text.split("\n");
@@ -68,18 +71,16 @@ export default function AwarenessPage() {
       className="min-h-screen w-full flex flex-col items-center px-6 py-12 relative"
       style={{ background: screen.bg }}
     >
-      {index > 0 && (
-        <button
-          type="button"
-          onClick={handleBack}
-          className="absolute top-6 left-6 flex items-center justify-center w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/30 transition-colors focus:outline-none focus:ring-2 focus:ring-white/50 z-10"
-          aria-label="Slide précédente"
-        >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M19 12H5M12 19l-7-7 7-7" />
-          </svg>
-        </button>
-      )}
+      <button
+        type="button"
+        onClick={handleBack}
+        className="absolute top-6 left-6 flex items-center justify-center w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/30 transition-colors focus:outline-none focus:ring-2 focus:ring-white/50 z-10"
+        aria-label="Retour"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+      </button>
       <style dangerouslySetInnerHTML={{ __html: `
         @keyframes awareness-float {
           0%, 100% { transform: translateY(0) scale(1); }

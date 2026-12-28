@@ -261,7 +261,7 @@ export default function ParcoursPage() {
               <div className="rounded-2xl bg-white/5 border border-white/10 px-4 py-4">
                 <p className="text-white font-semibold text-base mb-3 text-center">Ton profil StopHaram</p>
                 <div className="relative w-full flex justify-center" style={{ height: 220 }}>
-                  <svg viewBox="0 0 200 200" className="w-52 h-52 mx-auto" aria-hidden>
+                  <svg viewBox="-30 0 260 200" className="h-52 w-full mx-auto" aria-hidden>
                     <defs>
                       <linearGradient id="radar-fill-stop" x1="0%" y1="0%" x2="100%" y2="100%">
                         <stop offset="0%" stopColor="rgb(52, 211, 153)" stopOpacity="0.5" />
@@ -509,7 +509,7 @@ export default function ParcoursPage() {
             <button type="button" onClick={() => router.push("/checkout?mode=offrir")} className="w-full rounded-xl bg-violet-500/30 border border-violet-400/50 py-3.5 text-violet-200 font-semibold text-sm hover:bg-violet-500/40 transition-colors">
               Offrir à un proche
             </button>
-            <a href="/recuperer-lien-cadeau" className="block mt-2 text-center text-violet-300/80 text-xs hover:text-violet-200 underline">
+            <a href="/recuperer-lien-cadeau" className="block mt-1 py-2 text-center text-violet-300/80 text-xs hover:text-violet-200 underline">
               Tu viens de payer ? Récupère le lien à partager
             </a>
           </div>
@@ -532,7 +532,7 @@ export default function ParcoursPage() {
             <button
               type="button"
               onClick={() => router.push("/quiz?from=parcours")}
-              className="text-xs text-amber-200/90 hover:text-amber-200 underline font-medium transition-colors"
+              className="-my-2 py-2 text-xs text-amber-200/90 hover:text-amber-200 underline font-medium transition-colors"
             >
               Modifier
             </button>
@@ -563,9 +563,9 @@ export default function ParcoursPage() {
             <h2 className="text-emerald-200 font-semibold text-base">Défi 30 jours</h2>
           </div>
           {hasDefiStarted(user) && currentDay >= 1 && (
-            <div className="flex items-center gap-2 rounded-xl bg-amber-500/20 border border-amber-400/40 px-3 py-1.5">
+            <div className="flex items-center shrink-0 gap-1.5 rounded-xl bg-amber-500/20 border border-amber-400/40 px-2.5 py-1.5">
               <span className="text-xl" aria-hidden>{LEVEL_EMOJIS[getLevelFromDay(currentDay)] ?? "⭐"}</span>
-              <span className="text-amber-200 font-bold text-sm">Niv. {getLevelFromDay(currentDay)}</span>
+              <span className="whitespace-nowrap text-amber-200 font-bold text-sm">Niv. {getLevelFromDay(currentDay)}</span>
               <span className="text-amber-200/80 text-xs">{LEVEL_NAMES[getLevelFromDay(currentDay)] ?? ""}</span>
             </div>
           )}

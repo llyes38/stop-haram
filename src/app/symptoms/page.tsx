@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useNav } from "@/lib/nav";
 
 const bgStyle = {
   background:
@@ -79,6 +80,7 @@ const SYMPTOMS = [
 
 export default function SymptomsPage() {
   const router = useRouter();
+  const nav = useNav();
   const [selectedSymptoms, setSelectedSymptoms] = useState<string[]>([]);
 
   useEffect(() => {
@@ -119,7 +121,7 @@ export default function SymptomsPage() {
         {/* Header */}
         <div className="flex items-center gap-3 mb-6">
           <button
-            onClick={() => router.back()}
+            onClick={() => nav.back("/analysis/result")}
             className="text-white/80 hover:text-white focus:outline-none transition-colors"
             aria-label="Retour"
           >
@@ -211,7 +213,7 @@ export default function SymptomsPage() {
       </div>
 
         {/* CTA Sticky en bas */}
-      <div className="fixed bottom-0 left-0 right-0 bg-gradient-to-t from-[#0a1f12] via-[#0a1f12]/95 to-transparent pt-8 pb-6 px-6 z-20">
+      <div className="fixed bottom-0 left-0 right-0 bg-gradient-to-t from-[#0a1f12] from-80% to-transparent pt-10 pb-6 px-6 z-20">
         <div className="w-full max-w-[420px] mx-auto">
           {selectedSymptoms.length === 0 ? (
             <p className="text-amber-300/90 text-sm text-center mb-3">

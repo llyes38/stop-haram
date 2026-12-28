@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useNav, useUrlStep } from "@/lib/nav";
+import { clearQuizDraft, readQuizDraft, saveQuizDraft } from "@/lib/quizDraft";
 import Link from "next/link";
 import { ensureUserDefaults, getUser, saveUser, domainsToSins } from "@/lib/storage";
 import { generatePlan, needsAIActionsForCustomSin } from "@/lib/programEngine";
@@ -79,10 +81,21 @@ const stars = (
 export default function QuizClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [currentStep, setCurrentStep] = useState(0);
+  const nav = useNav();
+  const from = searchParams.get("from");
+  const fromAccount = from === "account";
+  const fromParcours = from === "parcours";
+  const fromCompanion = from === "companion";
+  const isModify = fromAccount || fromParcours || fromCompanion;
+  const exit = fromAccount ? "/account?tab=objectifs" : fromParcours ? "/parcours" : fromCompanion ? "/home" : "/profile";
+  /** La question du genre (étape 0) n'est posée qu'au premier passage. */
+  const firstStep = isModify ? 1 : 0;
+  const { value: stepParam, open: openStep, close: closeStep } = useUrlStep("etape");
+  const currentStep = Math.min(11, Math.max(firstStep, Number(stepParam) || 0));
   const [selectedDomains, setSelectedDomains] = useState<string[]>([]);
   const [answers, setAnswers] = useState<Record<string, string | string[]>>({});
   const [tempMultiSelect, setTempMultiSelect] = useState<string[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [firstName, setFirstName] = useState("");
   const [age, setAge] = useState("");
   const [customSinDescription, setCustomSinDescription] = useState("");
@@ -94,37 +107,30 @@ export default function QuizClient() {
     window.localStorage.setItem("stopharam_domains", JSON.stringify(selectedDomains));
   };
 
+  // Reprend les réponses en cours (page rechargée, retour depuis l'analyse), sinon celles du compte à modifier.
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    const from = searchParams.get("from");
-    if (from === "analysis") {
-      setCurrentStep(11);
-      router.replace("/quiz");
+    const draft = stepParam || !isModify ? readQuizDraft(from) : null;
+    const saved = isModify ? getUser() : null;
+    if (draft) {
+      setSelectedDomains(draft.domains);
+      setAnswers(draft.answers);
+      setCustomSinDescription(draft.customSin);
+    } else if (saved) {
+      setSelectedDomains(sinsToDomains(saved.selectedSins));
+      setAnswers((saved.answers as Record<string, string | string[]> | undefined) ?? {});
+      setCustomSinDescription(saved.profileInfo?.customSinDescription || "");
+      setFirstName(saved.name || "");
+      if (saved.profileInfo?.age) setAge(String(saved.profileInfo.age));
     }
-    
-    // Si on vient de parcours, companion ou account, charger les données utilisateur existantes
-    // Seulement pré-remplir quand l'utilisateur modifie (parcours, companion, account)
-    // Nouveau client : aucune réponse pré-sélectionnée pour ne pas induire en erreur
-    if (from === "parcours" || from === "companion" || from === "account") {
-      const existingUser = getUser();
-      if (existingUser) {
-        const domains = sinsToDomains(existingUser.selectedSins);
-        setSelectedDomains(domains);
-        if (existingUser.answers) {
-          setAnswers(existingUser.answers as Record<string, string | string[]>);
-        }
-        setFirstName(existingUser.name || "");
-        if (existingUser.profileInfo?.age) {
-          setAge(String(existingUser.profileInfo.age));
-        }
-        setCustomSinDescription(existingUser.profileInfo?.customSinDescription || "");
-        setCurrentStep(1);
-      }
-      return;
-    }
+    // Étape ouverte sans aucune réponse connue : on repart du début.
+    if (!draft && !saved && stepParam) router.replace("/quiz");
+    setLoaded(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [from]);
 
-    // Nouveau client : ne pas charger les données du localStorage (réponses vides)
-  }, [searchParams, router]);
+  useEffect(() => {
+    if (loaded) saveQuizDraft(from, { domains: selectedDomains, answers, customSin: customSinDescription });
+  }, [loaded, from, selectedDomains, answers, customSinDescription]);
 
   useEffect(() => {
     if (currentStep >= 2 && currentStep <= 11) {
@@ -147,7 +153,7 @@ export default function QuizClient() {
   const handleContinueGender = () => {
     if (!answers.gender) return;
     saveToLocalStorage();
-    setCurrentStep(1);
+    openStep("1");
   };
 
   const handleDomainToggle = (domain: string) => {
@@ -169,7 +175,7 @@ export default function QuizClient() {
       window.localStorage.setItem("stopharam_custom_sin", customSinDescription.trim());
     }
     saveToLocalStorage();
-    setCurrentStep(2);
+    openStep("2");
   };
 
   const handleMultiSelectToggle = (option: string) => {
@@ -192,7 +198,7 @@ export default function QuizClient() {
       window.localStorage.setItem("stopharam_domains", JSON.stringify(selectedDomains));
     }
     if (currentStep < 11) {
-      setCurrentStep(currentStep + 1);
+      openStep(String(currentStep + 1));
     } else {
       handleFinishQuiz();
     }
@@ -214,40 +220,16 @@ export default function QuizClient() {
     if (!question || !answers[question.id]) return;
     saveToLocalStorage();
     if (currentStep < 11) {
-      setCurrentStep(currentStep + 1);
+      openStep(String(currentStep + 1));
     } else {
       handleFinishQuiz();
     }
   };
 
-  const goPrevious = () => {
-    // Si on vient de parcours, ne pas permettre de revenir à step 0
-    if (currentStep > (fromParcours ? 1 : 0)) {
-      setCurrentStep(currentStep - 1);
-    }
-  };
-
-  const fromAccount = searchParams.get("from") === "account";
-  const fromParcours = searchParams.get("from") === "parcours";
-  const fromCompanion = searchParams.get("from") === "companion";
-
   const handleBack = () => {
-    if (currentStep > 0) {
-      if (fromParcours && currentStep === 1) {
-        router.push("/parcours");
-        return;
-      }
-      if (fromCompanion && currentStep === 1) {
-        router.push("/home");
-        return;
-      }
-      goPrevious();
-    } else {
-      if (fromAccount) router.push("/account");
-      else if (fromParcours) router.push("/parcours");
-      else if (fromCompanion) router.push("/home");
-      else router.push("/");
-    }
+    if (currentStep > firstStep) closeStep(currentStep - 1 > firstStep ? String(currentStep - 1) : null);
+    else if (isModify) nav.returnTo(exit);
+    else nav.back(exit);
   };
 
   const handleFinishQuiz = async () => {
@@ -273,16 +255,12 @@ export default function QuizClient() {
       const hasAutre = selectedSins.includes("autre");
       const customSin = hasAutre && customSinDescription.trim() ? customSinDescription.trim() : undefined;
       const existingUser = getUser();
-      const isModifyFromAccount = searchParams.get("from") === "account";
-      const isModifyFromParcours = searchParams.get("from") === "parcours";
-      const isModifyFromCompanion = searchParams.get("from") === "companion";
-      const isModify = isModifyFromAccount || isModifyFromParcours || isModifyFromCompanion;
       
       let user;
       if (isModify && existingUser) {
         user = ensureUserDefaults({
           ...existingUser,
-          name: (isModifyFromParcours || isModifyFromCompanion) ? existingUser.name : (profile.firstName || existingUser.name),
+          name: (fromParcours || fromCompanion) ? existingUser.name : (profile.firstName || existingUser.name),
           selectedSins,
           scores: { ...existingUser.scores, ...scores },
           answers: answers as Record<string, unknown>,
@@ -299,7 +277,11 @@ export default function QuizClient() {
           answers: answers as Record<string, unknown>,
           startDateISO: "",
           streakDays: 0,
-          profileInfo: { customSinDescription: customSin },
+          profileInfo: {
+            customSinDescription: customSin,
+            age: Number.isNaN(profile.age) ? undefined : profile.age,
+            genre: answers.gender === "Un homme" ? "homme" : answers.gender === "Une femme" ? "femme" : undefined,
+          },
         });
       }
       if (customSin && needsAIActionsForCustomSin(customSin)) {
@@ -327,17 +309,10 @@ export default function QuizClient() {
       user.plan = generatePlan(user);
       saveUser(user);
       
-      if (isModifyFromAccount) {
-        setProfile({ name: user.name });
-        router.replace("/account");
-        return;
-      }
-      if (isModifyFromParcours) {
-        router.replace("/parcours");
-        return;
-      }
-      if (isModifyFromCompanion) {
-        router.replace("/home");
+      if (isModify) {
+        if (fromAccount) setProfile({ name: user.name });
+        clearQuizDraft();
+        nav.returnTo(exit);
         return;
       }
       }
@@ -395,7 +370,7 @@ export default function QuizClient() {
         </div>
 
         {/* Step 0: Gender - sautée si on vient de parcours */}
-        {currentStep === 0 && !fromParcours && (
+        {currentStep === 0 && (
           <div className="flex-1 flex flex-col">
             <h2 className="text-white text-xl sm:text-2xl font-bold mb-2">{GENDER_QUESTION.text}</h2>
             <div className="space-y-3 mb-6">
@@ -543,20 +518,15 @@ export default function QuizClient() {
           );
         })()}
 
-        {/* Skip test : uniquement pour un user déjà dans l'app (parcours, compte, companion). Pas pour le parcours onboarding (nouveau user). */}
-        {currentStep < 12 && (fromAccount || fromParcours || fromCompanion) && (
+        {/* Annuler : uniquement pour un user déjà dans l'app (parcours, compte, companion). Pas pour le parcours onboarding (nouveau user). */}
+        {isModify && (
           <div className="mt-auto pt-6">
             <button
               type="button"
-              onClick={() => {
-                if (fromAccount) router.push("/account");
-                else if (fromParcours) router.push("/parcours");
-                else if (fromCompanion) router.push("/home");
-                else router.push("/home");
-              }}
-              className="block w-full text-center text-white/60 text-sm hover:text-white/90 focus:outline-none focus:underline"
+              onClick={() => nav.returnTo(exit)}
+              className="block w-full py-3 text-center text-white/60 text-sm hover:text-white/90 focus:outline-none focus:underline"
             >
-              Skip test
+              Annuler
             </button>
           </div>
         )}

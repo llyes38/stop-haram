@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useNav, useUrlStep } from "@/lib/nav";
 import { useCompanionChat } from "@/hooks/useCompanionChat";
 import CompanionChatDrawer from "@/components/companion/CompanionChatDrawer";
 import { useAuthStatus } from "@/components/auth/AuthProvider";
@@ -72,7 +72,18 @@ function CompanionIcon() {
 export default function BottomNav() {
   const pathname = usePathname();
   const { isGuest } = useAuthStatus();
-  const [companionOpen, setCompanionOpen] = useState(false);
+  const router = useRouter();
+  const nav = useNav();
+  const companion = useUrlStep("confier");
+
+  /** Comme une app Android : depuis un onglet, le bouton retour ramène à l'accueil, puis quitte l'app. */
+  const goTo = (e: React.MouseEvent, href: string) => {
+    e.preventDefault();
+    if (pathname === href && !window.location.search) return window.scrollTo({ top: 0, behavior: "smooth" });
+    if (href === "/home" || pathname === href) return nav.returnTo(href);
+    if (pathname === "/home") router.push(href);
+    else router.replace(href);
+  };
   const { messages, loading, error, sendMessage, clearError } = useCompanionChat();
   // MVP : si tu as accès à l'app (payé), menu complet. Sinon on ne devrait pas être sur (app).
   const tabs = TABS;
@@ -90,8 +101,8 @@ export default function BottomNav() {
                 <button
                   key="companion"
                   type="button"
-                  onClick={() => setCompanionOpen(true)}
-                  className="companion-glow flex flex-col items-center justify-center gap-0.5 min-w-[64px] py-2 rounded-xl bg-violet-500/40 border-2 border-violet-400/60 text-violet-200 shadow-[0_0_16px_rgba(139,92,246,0.4),0_0_32px_rgba(139,92,246,0.2)] hover:bg-violet-500/50 hover:scale-105 transition-all focus:outline-none focus:ring-2 focus:ring-violet-400/50"
+                  onClick={() => companion.open("1")}
+                  className="companion-glow flex flex-col items-center justify-center gap-0.5 flex-1 min-w-0 py-2 rounded-xl bg-violet-500/40 border-2 border-violet-400/60 text-violet-200 shadow-[0_0_16px_rgba(139,92,246,0.4),0_0_32px_rgba(139,92,246,0.2)] hover:bg-violet-500/50 hover:scale-105 transition-all focus:outline-none focus:ring-2 focus:ring-violet-400/50"
                   aria-label="Se confier"
                   title="Confie-toi sur ta journée, tes péchés ou tentations. On pourra améliorer ton plan personnalisé."
                 >
@@ -107,7 +118,8 @@ export default function BottomNav() {
             <Link
               key={href}
               href={href}
-              className={`flex flex-col items-center justify-center gap-0.5 min-w-[64px] py-2 rounded-lg transition-colors ${
+              onClick={(e) => goTo(e, href)}
+              className={`flex flex-col items-center justify-center gap-0.5 flex-1 min-w-0 py-2 rounded-lg transition-colors ${
                 active ? "text-white" : "text-white/50 hover:text-white/80"
               }`}
               aria-current={active ? "page" : undefined}
@@ -127,8 +139,8 @@ export default function BottomNav() {
       </div>
     </nav>
     <CompanionChatDrawer
-      open={companionOpen}
-      onClose={() => setCompanionOpen(false)}
+      open={companion.value === "1"}
+      onClose={() => companion.close()}
       messages={messages}
       loading={loading}
       error={error}

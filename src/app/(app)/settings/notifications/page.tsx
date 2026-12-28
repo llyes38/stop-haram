@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import BackButton from "@/components/BackButton";
+import { useNav } from "@/lib/nav";
 import PushPermission from "@/components/PushPermission";
 import { defaultReminder, loadReminder, saveReminder, type ReminderPrefs } from "@/lib/reminders";
 import { usePushNotifications } from "@/lib/usePushNotifications";
@@ -25,7 +25,7 @@ const TIMEZONES = [
 ];
 
 export default function SettingsNotificationsPage() {
-  const router = useRouter();
+  const nav = useNav();
   const { status: pushStatus, error: pushError, enable } = usePushNotifications();
   const [prefs, setPrefs] = useState<ReminderPrefs>(defaultReminder);
   const [loaded, setLoaded] = useState(false);
@@ -65,7 +65,7 @@ export default function SettingsNotificationsPage() {
         return;
       }
       await saveReminder(prefs);
-      router.replace("/account");
+      nav.returnTo("/account");
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -85,15 +85,7 @@ export default function SettingsNotificationsPage() {
     <div className="w-full flex flex-col px-6 pt-6 pb-8 text-white">
       <header className="mb-6">
         <div className="flex items-center gap-3 mb-2">
-          <Link
-            href="/account"
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white/90 hover:bg-white/15"
-            aria-label="Retour"
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M19 12H5M12 19l-7-7 7-7" />
-            </svg>
-          </Link>
+          <BackButton fallback="/account" />
           <h1 className="text-xl font-bold tracking-tight text-white">Rappels planifiés</h1>
         </div>
         <p className="text-white/70 text-sm">Un rappel par jour à l&apos;heure de ton choix. Les heures sont dans ton fuseau.</p>
@@ -115,6 +107,7 @@ export default function SettingsNotificationsPage() {
             <button
               type="button"
               role="switch"
+              aria-label="Rappel quotidien"
               aria-checked={prefs.enabled}
               onClick={() => setPrefs((p) => ({ ...p, enabled: !p.enabled }))}
               className={`relative inline-flex h-6 w-11 shrink-0 rounded-full border border-transparent transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-400/50 ${prefs.enabled ? "bg-emerald-500" : "bg-white/20"}`}

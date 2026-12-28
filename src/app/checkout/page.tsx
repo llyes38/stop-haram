@@ -3,6 +3,7 @@
 import { Suspense, useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useNav } from "@/lib/nav";
 import { updateLastRoute } from "@/lib/authState";
 import { ANNUAL_PRICE, MONTHLY_PRICE, formatPrice } from "@/lib/pricing";
 import { getUser, saveUser } from "@/lib/storage";
@@ -111,6 +112,7 @@ const SLIDES = [
 
 function CheckoutContent() {
   const router = useRouter();
+  const nav = useNav();
   const searchParams = useSearchParams();
   const isOffrir = searchParams.get("mode") === "offrir";
   const [slideIndex, setSlideIndex] = useState(0);
@@ -188,7 +190,7 @@ function CheckoutContent() {
             )}
             <button
               type="button"
-              onClick={() => router.back()}
+              onClick={() => nav.back(isOffrir ? "/parcours" : "/plan")}
               className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white/90 hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white/40 transition-colors"
               aria-label="Fermer"
             >
@@ -322,7 +324,7 @@ function CheckoutContent() {
           </p>
           <Link
             href="/login"
-            className="block w-full text-center text-sm text-white/60 hover:text-white/80 underline underline-offset-2 transition-colors"
+            className="block w-full text-center py-3 text-sm text-white/60 hover:text-white/80 underline underline-offset-2 transition-colors"
           >
             J&apos;ai déjà un abonnement
           </Link>

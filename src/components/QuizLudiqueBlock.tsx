@@ -70,7 +70,7 @@ export default function QuizLudiqueBlock() {
     return (
       <div className="rounded-2xl bg-amber-500/15 border border-amber-400/30 px-5 py-5">
         <div className="flex items-center gap-3 mb-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/25 text-amber-200 text-xl" aria-hidden>
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/25 text-amber-200 text-xl" aria-hidden>
             📖
           </span>
           <div>

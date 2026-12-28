@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import BackButton from "@/components/BackButton";
+import { useNav } from "@/lib/nav";
 import { dhikrMatin, type DhikrItem } from "@/lib/dhikr";
 import {
   getDhikrMatinCountsForToday,
@@ -15,7 +16,7 @@ import { addInvocations } from "@/lib/progressStats";
 const DONE_KEY = "dhikr_matin_done";
 
 export default function DhikrMatinPage() {
-  const router = useRouter();
+  const nav = useNav();
   const [toast, setToast] = useState(false);
   const [doneToday, setDoneToday] = useState(false);
   const [dhikrMatinCounts, setDhikrMatinCounts] = useState<DhikrMatinCounts | null>(null);
@@ -44,13 +45,16 @@ export default function DhikrMatinPage() {
     if (!doneToday) addInvocations(1);
     window.localStorage.setItem(DONE_KEY, todayKey());
     setDoneToday(true);
-    router.back();
+    nav.back("/home");
   };
 
   return (
     <div className="w-full min-h-full flex flex-col px-6 pt-8 pb-8 text-white max-w-[420px] mx-auto">
       <header className="mb-6">
-        <h1 className="text-xl font-bold tracking-tight text-white">Invocations du matin</h1>
+        <div className="flex items-center gap-3">
+          <BackButton />
+          <h1 className="text-xl font-bold tracking-tight text-white">Invocations du matin</h1>
+        </div>
         <p className="text-white/70 text-sm mt-1">
           Commence ta journée par le rappel d&apos;Allah. Chaque invocation est une protection et une bénédiction.
         </p>
@@ -184,7 +188,7 @@ export default function DhikrMatinPage() {
         </button>
         <button
           type="button"
-          onClick={() => router.back()}
+          onClick={() => nav.back("/home")}
           className="w-full rounded-xl border border-white/20 py-3 text-white/80 font-medium hover:bg-white/10 transition-colors"
         >
           Revenir

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useNav } from "@/lib/nav";
 import Link from "next/link";
 import { updateLastRoute } from "@/lib/authState";
 import { hasLocalAccess } from "@/lib/access";
@@ -14,6 +15,7 @@ const DISCOUNT_PERCENT = Math.round((1 - ANNUAL_PRICE / YEARLY_FULL) * 100);
 
 export default function OfferPage() {
   const router = useRouter();
+  const nav = useNav();
   const [alreadyPaid, setAlreadyPaid] = useState(false);
 
   useEffect(() => {
@@ -42,7 +44,7 @@ export default function OfferPage() {
   };
 
   const handleClose = () => {
-    router.back();
+    nav.back("/plan");
   };
 
   return (
@@ -161,7 +163,7 @@ export default function OfferPage() {
               </p>
               <Link
                 href="/login"
-                className="block w-full text-center text-sm text-white/60 hover:text-white/80 underline underline-offset-2 transition-colors"
+                className="block w-full text-center py-3 text-sm text-white/60 hover:text-white/80 underline underline-offset-2 transition-colors"
               >
                 J&apos;ai déjà un abonnement
               </Link>

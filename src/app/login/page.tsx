@@ -2,7 +2,8 @@
 
 import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useNav, useUrlStep } from "@/lib/nav";
 import StopHaramLogo from "@/components/brand/StopHaramLogo";
 import { useAuthStatus } from "@/components/auth/AuthProvider";
 import { appEntry } from "@/lib/authState";
@@ -22,13 +23,17 @@ function readableError(error: { status?: number; code?: string; message: string 
   return "Ça n'a pas marché. Réessaie dans un instant.";
 }
 
+const SENT_TO = "stopharam_code_envoye_a";
+const readSentTo = () => (typeof window === "undefined" ? "" : window.sessionStorage.getItem(SENT_TO) ?? "");
+
 function LoginContent() {
-  const router = useRouter();
+  const nav = useNav();
   const params = useSearchParams();
   const { user, loading, access, accessError, notice, refreshAccess, signOut } = useAuthStatus();
-  const [email, setEmail] = useState(params.get("email") ?? "");
+  const [email, setEmail] = useState(() => params.get("email") ?? readSentTo());
   const [consent, setConsent] = useState(false);
-  const [step, setStep] = useState<"email" | "code">("email");
+  const { value: stepParam, open: openStep, close: closeStep } = useUrlStep("etape");
+  const step = stepParam === "code" && email.trim() ? "code" : "email";
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -38,8 +43,8 @@ function LoginContent() {
   const gift = typeof window !== "undefined" && !!getPendingGift();
 
   useEffect(() => {
-    if (user && !loading && access.active) router.replace(appEntry());
-  }, [user, loading, access.active, router]);
+    if (user && !loading && access.active) nav.enter(appEntry());
+  }, [user, loading, access.active, nav]);
 
   // Déjà connecté(e) avec un cadeau en attente : on l'active.
   useEffect(() => {
@@ -69,7 +74,9 @@ function LoginContent() {
     setBusy(false);
     if (e) return setError(readableError(e));
     setCode("");
-    setStep("code");
+    // Android peut fermer l'onglet pendant qu'on lit l'email : on garde l'adresse pour pouvoir taper le code au retour.
+    window.sessionStorage.setItem(SENT_TO, email.trim());
+    openStep("code");
     setWait(RESEND_AFTER);
   };
 
@@ -131,7 +138,7 @@ function LoginContent() {
           className={secondary}
           onClick={async () => {
             if (!(await signOut())) setError("Tes derniers changements ne sont pas encore sauvegardés. Réessaie avec internet.");
-            else setStep("email");
+            else closeStep();
           }}
         >
           Utiliser une autre adresse email
@@ -171,7 +178,7 @@ function LoginContent() {
         <button type="button" disabled={busy || wait > 0} onClick={() => void sendCode()} className={`${secondary} disabled:opacity-50`}>
           {wait > 0 ? `Renvoyer un code dans ${wait} s` : "Renvoyer un code"}
         </button>
-        <button type="button" onClick={() => { setStep("email"); setError(null); }} className={secondary}>
+        <button type="button" onClick={() => { closeStep(); setError(null); }} className={secondary}>
           Changer d&apos;adresse email
         </button>
       </form>
@@ -230,7 +237,7 @@ function LoginContent() {
           </button>
         )}
         {!paid && (
-          <button type="button" onClick={() => router.push("/start")} className={secondary}>
+          <button type="button" onClick={() => nav.back("/start")} className={secondary}>
             Retour
           </button>
         )}

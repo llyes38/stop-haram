@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useNav } from "@/lib/nav";
 import Link from "next/link";
+import BackButton from "@/components/BackButton";
 
 const STORAGE_KEYS = {
   city: "stopharam_city",
@@ -29,7 +30,7 @@ const SCHOOL_OPTIONS = [
 ] as const;
 
 export default function PrayerSettingsPage() {
-  const router = useRouter();
+  const nav = useNav();
   const [city, setCity] = useState("");
   const [country, setCountry] = useState("");
   const [method, setMethod] = useState("3");
@@ -75,22 +76,14 @@ export default function PrayerSettingsPage() {
     window.localStorage.setItem(STORAGE_KEYS.country, co);
     window.localStorage.setItem(STORAGE_KEYS.method, method);
     window.localStorage.setItem(STORAGE_KEYS.school, school);
-    router.replace("/home");
+    nav.back("/home");
   };
 
   return (
     <div className="w-full flex flex-col px-6 pt-6 pb-8 text-white">
       <header className="mb-6">
         <div className="flex items-center gap-3 mb-2">
-          <Link
-            href="/account"
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white/90 hover:bg-white/15"
-            aria-label="Retour"
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M19 12H5M12 19l-7-7 7-7" />
-            </svg>
-          </Link>
+          <BackButton fallback="/account" />
           <h1 className="text-xl font-bold tracking-tight text-white">Horaires de prière</h1>
         </div>
         <p className="text-white/70 text-sm">Choisis ta ville pour afficher les horaires.</p>

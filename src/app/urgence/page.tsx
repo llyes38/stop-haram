@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { useRouter } from "next/navigation";
+import { useNav, useUrlStep } from "@/lib/nav";
 import { getUser, saveUser, getDayNumber, getSinLabel, getDailyActionLabels } from "@/lib/storage";
 import { getAideForSin, getRappelEnfant, getRappelMarie, getRappelConverti, getRappelMarieSousTexte, getRappelConvertiSousTexte } from "@/lib/urgenceAide";
 import { incrementResisted } from "@/lib/temptationStats";
@@ -14,29 +14,29 @@ import type { SelectedSin, StopHaramUser } from "@/lib/storage";
 type ViewState = "selectSinCraquer" | "aide" | "selectSin" | "confirm";
 
 export default function UrgencePage() {
-  const router = useRouter();
-  const [view, setView] = useState<ViewState>("selectSinCraquer");
+  const nav = useNav();
+  // Étape gardée dans l'adresse : "aide:<péché>", "rechute" ou "confirmer:<péché>".
+  const { value: etape, open, close } = useUrlStep("etape");
+  const [step, stepSin] = (etape ?? "").split(":") as [string, SelectedSin | undefined];
   const [user, setUser] = useState<StopHaramUser | null>(null);
-  /** Péché dans lequel il va craquer → contenu d'aide personnalisé */
-  const [selectedSinCraquer, setSelectedSinCraquer] = useState<SelectedSin | null>(null);
-  /** Péché dans lequel il a rechuté → confirmation + reset */
-  const [selectedSinRechute, setSelectedSinRechute] = useState<SelectedSin | null>(null);
+  useEffect(() => setUser(getUser()), []);
+
+  const sins = user?.selectedSins?.length ? user.selectedSins : (["autre"] as SelectedSin[]);
+  const view: ViewState =
+    step === "rechute" ? "selectSin" : step === "confirmer" ? "confirm" : step === "aide" || sins.length === 1 ? "aide" : "selectSinCraquer";
+  /** Péché dans lequel la personne va craquer : contenu d'aide personnalisé */
+  const selectedSinCraquer = view === "aide" ? stepSin ?? sins[0] : null;
+  /** Péché de la rechute : confirmation, puis remise à zéro */
+  const selectedSinRechute = view === "confirm" ? stepSin ?? sins[0] : null;
+  const vibrationActive = view === "selectSin" || view === "confirm";
+  const rechuteAlertFlash = vibrationActive;
+  const [showConfetti, setShowConfetti] = useState(false);
 
   useEffect(() => {
-    const u = getUser();
-    setUser(u);
-    if (u?.selectedSins?.length === 1) {
-      setSelectedSinCraquer(u.selectedSins[0]);
-      setView("aide");
-    } else if (!u?.selectedSins?.length) {
-      setSelectedSinCraquer("autre");
-      setView("aide");
-    }
-  }, []);
-
-  const [vibrationActive, setVibrationActive] = useState(false);
-  const [rechuteAlertFlash, setRechuteAlertFlash] = useState(false);
-  const [showConfetti, setShowConfetti] = useState(false);
+    if (!showConfetti) return;
+    const t = setTimeout(() => nav.returnTo("/home"), 2600);
+    return () => clearTimeout(t);
+  }, [showConfetti, nav]);
 
   /** Confettis : positions et couleurs variées pour l'animation "Je tiens bon" */
   const confettiPieces = useMemo(() => {
@@ -73,34 +73,12 @@ export default function UrgencePage() {
     };
   }, [vibrationActive]);
 
-  const handleSelectSinCraquer = (sin: SelectedSin) => {
-    setSelectedSinCraquer(sin);
-    setView("aide");
-  };
-
-  const handleRechute = () => {
-    setVibrationActive(true);
-    setRechuteAlertFlash(true);
-    setView("selectSin");
-  };
-
-  const handleSelectSinRechute = (sin: SelectedSin) => {
-    setSelectedSinRechute(sin);
-    setView("confirm");
-  };
-
   const handleTiensBon = () => {
     incrementResisted();
     setShowConfetti(true);
-    setTimeout(() => {
-      setShowConfetti(false);
-      router.push("/home");
-    }, 2600);
   };
 
   const handleConfirmRechute = () => {
-    setRechuteAlertFlash(false);
-    setVibrationActive(false);
     const currentUser = getUser();
     if (currentUser?.startDateISO) {
       const day = getDayNumber(currentUser.startDateISO);
@@ -118,30 +96,14 @@ export default function UrgencePage() {
     }
     restartStreak();
     // Toujours rediriger vers l'accueil
-    router.replace("/home");
+    nav.returnTo("/home");
   };
 
   const handleCancel = () => {
-    if (view === "confirm") {
-      setView("selectSin");
-      setSelectedSinRechute(null);
-    } else if (view === "selectSin") {
-      setRechuteAlertFlash(false);
-      setVibrationActive(false);
-      setView("aide");
-    } else if (view === "aide") {
-      if (user?.selectedSins?.length && user.selectedSins.length > 1) {
-        setView("selectSinCraquer");
-        setSelectedSinCraquer(null);
-      } else {
-        router.back();
-      }
-    } else {
-      router.back();
-    }
+    if (etape) close(step === "confirmer" ? "rechute" : null);
+    else nav.back("/home");
   };
 
-  const sins = user?.selectedSins?.length ? user.selectedSins : (["autre"] as SelectedSin[]);
   const aide = selectedSinCraquer ? getAideForSin(selectedSinCraquer) : null;
   const rappelEnfant = selectedSinCraquer && user ? getRappelEnfant(selectedSinCraquer, user) : null;
   const rappelMarie = selectedSinCraquer && user ? getRappelMarie(selectedSinCraquer, user) : null;
@@ -194,9 +156,9 @@ export default function UrgencePage() {
             </svg>
           </button>
           <h1 className="text-xl font-bold tracking-tight text-white">
-            {view === "selectSinCraquer" && "Dans quel péché vas-tu craquer ?"}
+            {view === "selectSinCraquer" && "Dans quel péché vas-tu craquer\u00a0?"}
             {view === "aide" && "O Allah aide-moi 🤲"}
-            {view === "selectSin" && "Dans quel péché as-tu rechuté ?"}
+            {view === "selectSin" && "Dans quel péché as-tu rechuté\u00a0?"}
             {view === "confirm" && "Confirmer la rechute"}
           </h1>
         </header>
@@ -212,7 +174,7 @@ export default function UrgencePage() {
                 <button
                   key={sin}
                   type="button"
-                  onClick={() => handleSelectSinCraquer(sin)}
+                  onClick={() => open(`aide:${sin}`)}
                   className="w-full rounded-xl bg-white/10 border border-white/20 py-4 px-4 text-white/90 font-medium text-left hover:bg-white/15 transition-colors flex items-center justify-between"
                 >
                   <span>{getSinLabel(sin, user)}</span>
@@ -224,7 +186,7 @@ export default function UrgencePage() {
             </div>
             <button
               type="button"
-              onClick={() => router.back()}
+              onClick={handleCancel}
               className="mt-auto w-full rounded-xl bg-white/5 border border-white/10 py-3.5 text-white/70 font-medium hover:bg-white/10 transition-colors"
             >
               Annuler
@@ -308,7 +270,7 @@ export default function UrgencePage() {
               </button>
               <button
                 type="button"
-                onClick={handleRechute}
+                onClick={() => open("rechute")}
                 className="w-full rounded-xl bg-red-500/15 border border-red-400/30 py-3.5 text-red-200/90 font-medium hover:bg-red-500/25 transition-colors"
               >
                 Malheureusement je suis faible, je rechute
@@ -320,15 +282,12 @@ export default function UrgencePage() {
         {/* Vue: Sélection du péché (rechute) */}
         {view === "selectSin" && user && (
           <section className="flex-1 flex flex-col gap-6">
-            <p className="text-white/80 text-base leading-relaxed">
-              Dans quel domaine as-tu rechuté ?
-            </p>
             <div className="space-y-3">
-              {user.selectedSins.map((sin) => (
+              {sins.map((sin) => (
                 <button
                   key={sin}
                   type="button"
-                  onClick={() => handleSelectSinRechute(sin)}
+                  onClick={() => open(`confirmer:${sin}`)}
                   className="w-full rounded-xl bg-white/10 border border-white/20 py-4 px-4 text-white/90 font-medium text-left hover:bg-white/15 transition-colors flex items-center justify-between"
                 >
                   <span>{getSinLabel(sin, user)}</span>
@@ -374,7 +333,7 @@ export default function UrgencePage() {
               </button>
               <button
                 type="button"
-                onClick={() => { setView("selectSin"); setSelectedSinRechute(null); }}
+                onClick={() => close("rechute")}
                 className="w-full rounded-xl bg-white/5 border border-white/10 py-3.5 text-white/70 font-medium hover:bg-white/10 transition-colors"
               >
                 Annuler

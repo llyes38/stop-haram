@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useNav, useUrlStep } from "@/lib/nav";
 
 type Screen = {
   icon: string;
@@ -71,7 +72,9 @@ const bgStyle = {
 
 export default function OnboardingPage() {
   const router = useRouter();
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const nav = useNav();
+  const { value, open, close } = useUrlStep("ecran");
+  const currentIndex = Math.min(SCREENS.length, Math.max(1, Number(value) || 1)) - 1;
   const screen = SCREENS[currentIndex];
   const isLast = currentIndex === SCREENS.length - 1;
 
@@ -79,15 +82,15 @@ export default function OnboardingPage() {
     if (isLast) {
       router.push("/testimonials");
     } else {
-      setCurrentIndex((i) => i + 1);
+      open(String(currentIndex + 2));
     }
   };
 
   const handleBack = () => {
     if (currentIndex > 0) {
-      setCurrentIndex((i) => i - 1);
+      close(currentIndex > 1 ? String(currentIndex) : null);
     } else {
-      router.back();
+      nav.back("/awareness");
     }
   };
 

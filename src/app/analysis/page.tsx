@@ -2,20 +2,22 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useNav } from "@/lib/nav";
 import { hasLocalAccess } from "@/lib/access";
 import { updateLastRoute } from "@/lib/authState";
 
 export default function AnalysisPage() {
   const router = useRouter();
+  const nav = useNav();
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
     if (hasLocalAccess()) {
-      router.replace("/home");
+      nav.enter("/home");
       return;
     }
     updateLastRoute("/analysis");
-  }, [router]);
+  }, [nav]);
 
   useEffect(() => {
     const duration = 2500; // 2.5 secondes
@@ -23,6 +25,7 @@ export default function AnalysisPage() {
     const interval = duration / steps;
 
     let currentStep = 0;
+    let done: ReturnType<typeof setTimeout> | undefined;
     const timer = setInterval(() => {
       currentStep++;
       const newProgress = Math.min(currentStep, 100);
@@ -31,13 +34,16 @@ export default function AnalysisPage() {
       if (newProgress >= 100) {
         clearInterval(timer);
         // Rediriger vers /analysis/result après un court délai
-        setTimeout(() => {
-          router.push("/analysis/result");
+        done = setTimeout(() => {
+          router.replace("/analysis/result");
         }, 300);
       }
     }, interval);
 
-    return () => clearInterval(timer);
+    return () => {
+      clearInterval(timer);
+      clearTimeout(done);
+    };
   }, [router]);
 
   // Calculer l'angle pour le cercle SVG (0-360 degrés)
@@ -67,9 +73,9 @@ export default function AnalysisPage() {
 
       <div className="w-full max-w-[420px] mx-auto flex flex-col items-center justify-center flex-1 relative z-10">
         {/* Bouton Back */}
-        <div className="absolute top-0 left-0 w-full">
+        <div className="absolute top-8 left-0 w-full">
           <button
-            onClick={() => router.push("/quiz?from=analysis")}
+            onClick={() => nav.back("/quiz?etape=11")}
             className="text-white/80 hover:text-white focus:outline-none transition-colors flex items-center gap-2"
             aria-label="Retour"
           >
