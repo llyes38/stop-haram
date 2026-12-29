@@ -4,6 +4,7 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useNav } from "@/lib/nav";
 import GiftLink from "@/components/GiftLink";
+import { BTN } from "@/components/ui";
 import StopHaramLogo from "@/components/brand/StopHaramLogo";
 import { useAuthStatus } from "@/components/auth/AuthProvider";
 import { appEntry } from "@/lib/authState";
@@ -56,7 +57,7 @@ function SuccessContent() {
   return (
     <main className="min-h-screen sky text-white">
       <div className="mx-auto flex min-h-screen w-full max-w-[420px] flex-col items-center justify-center px-6 py-12">
-        <StopHaramLogo size={120} variant="dark" className="block mb-6" />
+        <StopHaramLogo size={200} variant="dark" className="block mb-6" />
         {state.step === "checking" && <p className="text-white/70 text-sm">Vérification du paiement…</p>}
         {state.step === "gift" && (
           <>
@@ -70,7 +71,7 @@ function SuccessContent() {
         {state.step === "problem" && (
           <>
             <p className="text-amber-200 text-sm text-center mb-4">{state.message}</p>
-            <button type="button" onClick={() => void check()} className="w-full rounded-xl bg-moon py-3 text-ink font-semibold text-sm">
+            <button type="button" onClick={() => void check()} className={BTN}>
               Réessayer
             </button>
             <a href="mailto:contact.stopharam@gmail.com" className="mt-4 text-white/70 text-sm underline">

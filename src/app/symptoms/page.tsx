@@ -2,12 +2,9 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useNav } from "@/lib/nav";
-
-const bgStyle = {
-  background:
-    "var(--sky)",
-};
+import { useNav, useUrlStep } from "@/lib/nav";
+import Etape, { Choix, Question } from "@/components/Etape";
+import { BTN } from "@/components/ui";
 
 const SYMPTOMS = [
   {
@@ -67,6 +64,8 @@ const SYMPTOMS = [
 export default function SymptomsPage() {
   const router = useRouter();
   const nav = useNav();
+  const { value, open, close } = useUrlStep("partie");
+  const index = Math.min(SYMPTOMS.length, Math.max(1, Number(value) || 1)) - 1;
   const [selectedSymptoms, setSelectedSymptoms] = useState<string[]>([]);
 
   useEffect(() => {
@@ -89,135 +88,51 @@ export default function SymptomsPage() {
     });
   };
 
+  const group = SYMPTOMS[index];
+  const isLast = index === SYMPTOMS.length - 1;
+  const chosenHere = group.items.some((item) => selectedSymptoms.includes(item.id));
+
   const handleContinue = () => {
-    if (typeof window !== "undefined") {
-      window.localStorage.setItem("stopharam_symptoms", JSON.stringify(selectedSymptoms));
-    }
+    if (!isLast) return open(String(index + 2));
+    window.localStorage.setItem("stopharam_symptoms", JSON.stringify(selectedSymptoms));
     router.push("/awareness");
   };
 
+  const handleBack = () => {
+    if (index > 0) close(index > 1 ? String(index) : null);
+    else nav.back("/analysis/result");
+  };
+
   return (
-    <main
-      className="min-h-screen w-full flex flex-col px-6 pt-10 pb-24 relative overflow-hidden"
-      style={bgStyle}
+    <Etape
+      id={String(index)}
+      part={0.58 + index * 0.03}
+      onBack={handleBack}
+      footer={
+        <button type="button" onClick={handleContinue} className={BTN}>
+          {isLast ? "Rebooster ma foi" : chosenHere ? "Continuer" : "Rien de tout ça"}
+        </button>
+      }
     >
-
-      <div className="w-full max-w-[420px] mx-auto flex flex-col flex-1 relative z-10">
-        {/* Header */}
-        <div className="flex items-center gap-3 mb-6">
-          <button
-            onClick={() => nav.back("/analysis/result")}
-            className="text-white/80 hover:text-white focus:outline-none transition-colors"
-            aria-label="Retour"
-          >
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M19 12H5M12 19l-7-7 7-7" />
-            </svg>
-          </button>
-          <h1 className="text-white text-2xl font-bold">Symptômes</h1>
-        </div>
-
-        {/* Bandeau intro */}
-        <div className="bg-card rounded-2xl p-4 mb-6">
-          <p className="text-white text-base font-medium leading-relaxed">
-            Face à un péché ou une mauvaise habitude, des signes apparaissent souvent
-            : fatigue, culpabilité, isolement… Parmi la liste ci-dessous, coche ceux
-            qui correspondent à ce que tu vis.
-          </p>
-        </div>
-
-        {/* Sous-titre */}
-        <p className="text-white text-base font-medium mb-4">
-          Coche toutes les propositions qui te parlent :
-        </p>
-
-        {/* Liste des symptômes par catégorie */}
-        <div className="space-y-6 mb-32">
-          {SYMPTOMS.map((category) => (
-            <div key={category.category} className="space-y-3">
-              <h2 className="text-white text-lg font-semibold">
-                {category.category}
-              </h2>
-              {category.items.map((item) => {
-                const isSelected = selectedSymptoms.includes(item.id);
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => toggleSymptom(item.id)}
-                    className={`w-full text-left px-4 py-3.5 rounded-xl border-2 transition-all duration-200 flex items-center gap-3 ${
-                      isSelected
-                        ? "bg-raised border-moon/60 text-white"
-                        : "bg-white/5 border-white/20 text-white/90 hover:border-white/40 hover:bg-white/10"
-                    }`}
-                  >
-                    {/* Check circle */}
-                    <div
-                      className={`flex-shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center ${
-                        isSelected
-                          ? "bg-moon border-moon text-ink"
-                          : "border-white/40 bg-transparent"
-                      }`}
-                    >
-                      {isSelected && (
-                        <svg
-                          width="14"
-                          height="14"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="3"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        >
-                          <path d="M20 6L9 17l-5-5" />
-                        </svg>
-                      )}
-                    </div>
-                    <span className="flex-1 text-base">{item.text}</span>
-                  </button>
-                );
-              })}
-            </div>
-          ))}
-        </div>
-
-        {/* Disclaimer */}
-        <p className="text-white/60 text-xs text-center leading-relaxed mb-4">
-          *Ces indications sont à titre informatif et ne remplacent pas un avis
-          médical.
-        </p>
+      <p className="mb-2 text-sm font-medium text-moon">Symptômes {index + 1} / {SYMPTOMS.length}</p>
+      <Question
+        title={group.category}
+        note={
+          index === 0
+            ? "Face à un péché ou une mauvaise habitude, des signes apparaissent souvent : fatigue, culpabilité, isolement… Coche ce que tu vis."
+            : "Coche toutes les propositions qui te parlent."
+        }
+      />
+      <div className="space-y-2.5">
+        {group.items.map((item) => (
+          <Choix key={item.id} checked={selectedSymptoms.includes(item.id)} onChange={() => toggleSymptom(item.id)}>{item.text}</Choix>
+        ))}
       </div>
-
-        {/* CTA Sticky en bas */}
-      <div className="fixed bottom-0 left-0 right-0 bg-gradient-to-t from-night from-80% to-transparent pt-10 pb-6 px-6 z-20">
-        <div className="w-full max-w-[420px] mx-auto">
-          {selectedSymptoms.length === 0 ? (
-            <p className="text-amber-300/90 text-sm text-center mb-3">
-              Sélectionne au moins un symptôme pour continuer.
-            </p>
-          ) : (
-            <p className="text-white/70 text-sm text-center mb-3">
-              Tu pourras modifier plus tard.
-            </p>
-          )}
-          <button
-            onClick={handleContinue}
-            disabled={selectedSymptoms.length === 0}
-            className="w-full py-3.5 rounded-2xl bg-moon text-ink font-semibold text-base hover:bg-amber-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-red-500"
-          >
-            Rebooster ma foi
-          </button>
-        </div>
-      </div>
-    </main>
+      {isLast && (
+        <p className="mt-5 text-xs leading-relaxed text-white/60">
+          Ces indications sont à titre informatif et ne remplacent pas un avis médical.
+        </p>
+      )}
+    </Etape>
   );
 }

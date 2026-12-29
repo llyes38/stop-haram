@@ -3,16 +3,14 @@
 import Icon from "@/components/Icon";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useNav } from "@/lib/nav";
+import Etape, { Choix, Question } from "@/components/Etape";
+import { BTN } from "@/components/ui";
 import { hasLocalAccess } from "@/lib/access";
 
 type Objective = {
   id: string;
   label: string;
   icon: string;
-  color: string;
-  ring: string;
-  fill: string;
 };
 
 // Les "objectifs" = bénéfices de ton plan (sélectionnables)
@@ -21,60 +19,36 @@ const OBJECTIVES: Objective[] = [
     id: "serenite",
     label: "Plus de sérénité au quotidien",
     icon: "☀️",
-    color: "bg-card border-transparent",
-    ring: "ring-moon",
-    fill: "bg-moon",
   },
   {
     id: "discipline",
     label: "Plus de discipline personnelle",
     icon: "📋",
-    color: "bg-card border-transparent",
-    ring: "ring-moon",
-    fill: "bg-moon",
   },
   {
     id: "rechutes",
     label: "Moins de rechutes",
     icon: "🛡️",
-    color: "bg-card border-transparent",
-    ring: "ring-moon",
-    fill: "bg-moon",
   },
   {
     id: "culpabilite",
     label: "Moins de culpabilité",
     icon: "💚",
-    color: "bg-card border-transparent",
-    ring: "ring-moon",
-    fill: "bg-moon",
   },
   {
     id: "estime",
     label: "Meilleure estime de soi",
     icon: "✨",
-    color: "bg-card border-transparent",
-    ring: "ring-moon",
-    fill: "bg-moon",
   },
   {
     id: "baraka",
     label: "Plus de baraka dans ton temps",
     icon: "🕋",
-    color: "bg-card border-transparent",
-    ring: "ring-moon",
-    fill: "bg-moon",
   },
 ];
 
-const bgStyle = {
-  background:
-    "var(--sky)",
-};
-
 export default function ObjectivesPage() {
   const router = useRouter();
-  const nav = useNav();
   const [selected, setSelected] = useState<string[]>([]);
 
   useEffect(() => {
@@ -112,100 +86,20 @@ export default function ObjectivesPage() {
   };
 
   return (
-    <main
-      className="relative flex min-h-screen w-full flex-col overflow-hidden"
-      style={bgStyle}
+    <Etape
+      id="objectifs"
+      part={0.96}
+      back="/testimonials"
+      footer={<button type="button" onClick={handleFollow} className={BTN}>Suivre ces bénéfices</button>}
     >
-
-      {/* Header */}
-      <header className="relative z-10 flex min-h-[56px] w-full max-w-[420px] items-center gap-3 px-4 py-3 mx-auto">
-        <button
-          type="button"
-          onClick={() => nav.back("/testimonials")}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-raised text-white transition-colors hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white/50"
-          aria-label="Retour"
-        >
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M19 12H5M12 19l-7-7 7-7" />
-          </svg>
-        </button>
-        <h1 className="flex-1 text-center text-lg font-semibold text-white">
-          Choisis tes objectifs
-        </h1>
-        <div className="w-10 shrink-0" aria-hidden />
-      </header>
-
-      {/* Intro */}
-      <div className="relative z-0 mx-auto w-full max-w-[420px] px-4 pb-4">
-        <p className="text-center text-sm leading-relaxed text-white/80">
-          Sélectionne les bénéfices que tu souhaites suivre pendant ton redémarrage.
-        </p>
+      <Question title="Choisis tes objectifs" note="Sélectionne les bénéfices que tu souhaites suivre pendant ton redémarrage." />
+      <div className="space-y-2.5">
+        {OBJECTIVES.map((obj) => (
+          <Choix key={obj.id} checked={selected.includes(obj.id)} onChange={() => toggle(obj.id)} icon={<Icon e={obj.icon} className="h-7 w-7 text-moon" />}>
+            {obj.label}
+          </Choix>
+        ))}
       </div>
-
-      {/* Liste des bénéfices (objectifs) sélectionnables */}
-      <div className="relative z-0 min-h-0 flex-1 overflow-y-auto px-4 pb-4">
-        <div className="mx-auto max-w-[420px] space-y-3">
-          {OBJECTIVES.map((obj) => {
-            const isSelected = selected.includes(obj.id);
-            return (
-              <button
-                key={obj.id}
-                type="button"
-                onClick={() => toggle(obj.id)}
-                className={`flex w-full items-center gap-4 rounded-2xl border px-4 py-3.5 text-left transition-all ${obj.color} ${isSelected ? `ring-2 ${obj.ring}` : "hover:border-white/30"}`}
-              >
-                <span className="text-2xl" aria-hidden>
-                  <Icon e={obj.icon} className="h-7 w-7 text-moon" />
-                </span>
-                <span className="flex-1 font-medium text-white">
-                  {obj.label}
-                </span>
-                <span
-                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${
-                    isSelected ? `${obj.fill} border-transparent` : "border-white/50 bg-transparent"
-                  }`}
-                  aria-hidden
-                >
-                  {isSelected && (
-                    <svg
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="#1a2134"
-                      strokeWidth="3"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M20 6L9 17l-5-5" />
-                    </svg>
-                  )}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* CTA fixe */}
-      <div className="relative z-10 flex w-full justify-center border-t border-white/10 bg-gradient-to-t from-night to-transparent px-4 py-4">
-        <button
-          type="button"
-          onClick={handleFollow}
-          className="flex w-full max-w-[320px] items-center justify-center rounded-2xl bg-moon py-3.5 text-base font-semibold text-ink shadow-lg transition-colors hover:bg-amber-100 focus:outline-none focus:ring-2 focus:ring-white/50 active:bg-amber-300"
-        >
-          Suivre ces bénéfices
-        </button>
-      </div>
-    </main>
+    </Etape>
   );
 }

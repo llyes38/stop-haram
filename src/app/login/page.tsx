@@ -4,6 +4,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useNav, useUrlStep } from "@/lib/nav";
+import { BTN, BTN_SOFT, FIELD } from "@/components/ui";
 import StopHaramLogo from "@/components/brand/StopHaramLogo";
 import { useAuthStatus } from "@/components/auth/AuthProvider";
 import { appEntry } from "@/lib/authState";
@@ -101,9 +102,8 @@ function LoginContent() {
     if (e) setError(readableError(e));
   };
 
-  const button =
-    "w-full rounded-xl bg-moon py-3.5 text-ink font-semibold text-base shadow-lg hover:bg-amber-100 transition-colors disabled:bg-white/20 disabled:text-white/50 disabled:shadow-none";
-  const secondary = "w-full text-center text-sm text-white/70 underline underline-offset-2 hover:text-white py-2";
+  const button = BTN;
+  const secondary = "w-full text-center text-sm text-white/70 min-h-11";
 
   let content: React.ReactNode;
 
@@ -112,7 +112,7 @@ function LoginContent() {
   } else if (user) {
     content = (
       <div className="space-y-4">
-        <h1 className="text-2xl font-bold">{accessError ? "Petit souci de connexion" : "Tu es connecté(e)"}</h1>
+        <h1 className="text-[26px] font-bold leading-[1.2]">{accessError ? "Petit souci de connexion" : "Tu es connecté(e)"}</h1>
         <p className="text-white/80 text-sm leading-relaxed">
           {accessError ? (
             "Ton compte est ouvert, mais on n'a pas pu vérifier ton abonnement. Réessaie dans un instant."
@@ -129,7 +129,7 @@ function LoginContent() {
             Vérifier à nouveau
           </button>
         ) : (
-          <Link href="/checkout" className={`${button} block text-center`}>
+          <Link href="/checkout" className={`${button} flex items-center justify-center`}>
             Voir les abonnements
           </Link>
         )}
@@ -154,7 +154,7 @@ function LoginContent() {
           if (code.length === CODE_LENGTH) void verify(code);
         }}
       >
-        <h1 className="text-2xl font-bold">Entre ton code</h1>
+        <h1 className="text-[26px] font-bold leading-[1.2]">Entre ton code</h1>
         <p className="text-white/80 text-sm leading-relaxed">
           On vient d&apos;envoyer un code à <strong>{email.trim()}</strong>. Regarde aussi dans les spams.
         </p>
@@ -170,7 +170,7 @@ function LoginContent() {
           autoComplete="one-time-code"
           aria-label="Code reçu par email"
           placeholder={"0".repeat(CODE_LENGTH)}
-          className="w-full rounded-xl bg-raised px-4 py-3 text-center text-2xl tracking-[0.25em] text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-emerald-400/50"
+          className="w-full min-h-16 rounded-2xl bg-card px-4 text-center text-2xl tracking-[0.25em] text-white placeholder-white/30 ring-1 ring-white/10 focus:outline-none focus:ring-2 focus:ring-moon"
         />
         <button type="submit" disabled={busy || code.length < CODE_LENGTH} className={button}>
           {busy ? "Vérification…" : "Continuer"}
@@ -192,7 +192,7 @@ function LoginContent() {
           void sendCode();
         }}
       >
-        <h1 className="text-2xl font-bold">
+        <h1 className="text-[26px] font-bold leading-[1.2]">
           {paid ? "Paiement confirmé" : gift ? "Active ton cadeau" : "Ton compte"}
         </h1>
         <p className="text-white/80 text-sm leading-relaxed">
@@ -208,14 +208,14 @@ function LoginContent() {
           autoComplete="email"
           aria-label="Adresse email"
           placeholder="ton@email.com"
-          className="w-full rounded-xl bg-raised px-4 py-3 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/50"
+          className={FIELD}
         />
         <label className="flex items-start gap-3 text-white/70 text-xs leading-relaxed">
           <input
             type="checkbox"
             checked={consent}
             onChange={(e) => setConsent(e.target.checked)}
-            className="mt-0.5 h-5 w-5 shrink-0 accent-emerald-500"
+            className="mt-0.5 h-5 w-5 shrink-0 accent-moon"
           />
           <span>
             J&apos;accepte les <Link href="/cgu" className="underline">conditions</Link> et j&apos;autorise StopHaram à
@@ -231,7 +231,7 @@ function LoginContent() {
             type="button"
             disabled={!consent}
             onClick={() => void withGoogle()}
-            className="w-full rounded-xl bg-raised py-3.5 font-semibold disabled:opacity-50"
+            className={BTN_SOFT}
           >
             Continuer avec Google
           </button>
@@ -248,7 +248,7 @@ function LoginContent() {
   return (
     <main className="min-h-screen w-full sky text-white">
       <div className="mx-auto flex w-full max-w-[420px] flex-col px-6 pt-10 pb-12">
-        <StopHaramLogo size={110} variant="dark" className="block mb-8" />
+        <StopHaramLogo size={150} variant="dark" className="block mb-9" />
         {content}
         {error && <p role="alert" className="mt-4 text-amber-200 text-sm text-center">{error}</p>}
       </div>

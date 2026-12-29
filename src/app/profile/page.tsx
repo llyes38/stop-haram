@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import BackButton from "@/components/BackButton";
+import Etape, { Question } from "@/components/Etape";
+import { BTN, FIELD } from "@/components/ui";
 import { useRouter } from "next/navigation";
 import { ensureUserDefaults, saveUser, domainsToSins } from "@/lib/storage";
 import { generatePlan } from "@/lib/programEngine";
@@ -62,77 +63,46 @@ export default function ProfilePage() {
   };
 
   return (
-    <main
-      className="min-h-screen w-full flex flex-col px-6 pt-10 pb-8 relative overflow-hidden"
-      style={{
-        background:
-          "var(--sky)",
-      }}
-    >
-
-      <div className="w-full max-w-[420px] mx-auto flex flex-col flex-1 relative z-10">
-        <div className="mb-6">
-          <BackButton fallback="/start" />
-        </div>
-        <h1 className="text-white text-2xl sm:text-3xl font-bold text-left mb-8">
-          Un peu plus sur toi
-        </h1>
-
-        <form onSubmit={handleSubmit} className="flex-1 flex flex-col">
-          <div className="space-y-6 mb-8">
-            <div>
-              <label
-                htmlFor="firstName"
-                className="block text-white/90 text-sm font-medium mb-2"
-              >
-                Prénom
-              </label>
-              <input
-                type="text"
-                id="firstName"
-                value={firstName}
-                onChange={(e) => setFirstName(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl bg-raised text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-violet-400/50 focus:border-white/10 transition-all"
-                placeholder="Ton prénom"
-                required
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="age"
-                className="block text-white/90 text-sm font-medium mb-2"
-              >
-                Âge
-              </label>
-              <input
-                type="number"
-                id="age"
-                value={age}
-                onChange={(e) => setAge(e.target.value)}
-                min="1"
-                max="120"
-                className="w-full px-4 py-3 rounded-xl bg-raised text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-violet-400/50 focus:border-white/10 transition-all"
-                placeholder="Ton âge"
-                required
-              />
-            </div>
-
+    <form onSubmit={handleSubmit}>
+      <Etape
+        id="profil"
+        part={0.04}
+        back="/start"
+        footer={<button type="submit" disabled={!firstName.trim() || !age.trim()} className={BTN}>Continuer</button>}
+      >
+        <Question title="Un peu plus sur toi" />
+        <div className="space-y-5">
+          <div>
+            <label htmlFor="firstName" className="mb-2 block text-sm font-medium text-white/90">Prénom</label>
+            <input
+              type="text"
+              id="firstName"
+              value={firstName}
+              onChange={(e) => setFirstName(e.target.value)}
+              autoComplete="given-name"
+              enterKeyHint="next"
+              className={FIELD}
+              placeholder="Ton prénom"
+              required
+            />
           </div>
-
-          <button
-            type="submit"
-            disabled={!firstName.trim() || !age.trim()}
-            className={`w-full py-3.5 rounded-xl font-semibold text-base transition-colors ${
-              firstName.trim() && age.trim()
-                ? "bg-moon text-ink hover:bg-amber-100 shadow-lg"
-                : "bg-white/20 text-white/50 cursor-not-allowed"
-            }`}
-          >
-            Continuer
-          </button>
-        </form>
-      </div>
-    </main>
+          <div>
+            <label htmlFor="age" className="mb-2 block text-sm font-medium text-white/90">Âge</label>
+            <input
+              type="number"
+              id="age"
+              inputMode="numeric"
+              value={age}
+              onChange={(e) => setAge(e.target.value)}
+              min="1"
+              max="120"
+              className={FIELD}
+              placeholder="Ton âge"
+              required
+            />
+          </div>
+        </div>
+      </Etape>
+    </form>
   );
 }

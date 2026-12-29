@@ -73,6 +73,10 @@ body {
 @keyframes moon-rise { from { transform: translateY(24px); opacity: 0; } }
 .moon-rise { animation: moon-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1); }
 
+/* Parcours d'arrivée : chaque écran glisse doucement à sa place */
+@keyframes etape-in { from { transform: translateX(18px); opacity: 0; } }
+.etape-in { animation: etape-in 0.32s cubic-bezier(0.16, 1, 0.3, 1); }
+
 @keyframes stress-shake {
   0%, 100% { transform: translateX(0) rotate(0deg); }
   20% { transform: translateX(-2px) rotate(-3deg); }

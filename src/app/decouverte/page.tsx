@@ -1,5 +1,7 @@
 "use client";
 
+import Etape from "@/components/Etape";
+import { BTN } from "@/components/ui";
 import Icon from "@/components/Icon";
 import { useState, useCallback } from "react";
 import { useNav, useUrlStep } from "@/lib/nav";
@@ -9,7 +11,6 @@ import { STATUTS } from "@/lib/statuts";
 import { getDailyActionsWithSins, getSinLabel, getUser } from "@/lib/storage";
 import { setDecouverteSeen } from "@/lib/decouverteStorage";
 
-const SWIPE_THRESHOLD = 50;
 
 /** Les vraies valeurs du compte, jamais des exemples. */
 function readMine() {
@@ -32,7 +33,7 @@ const buildSlides = (me: ReturnType<typeof readMine>) => [
     subtitle: "Tu es sur la bonne voie",
     text: "Chaque jour, tu vois ton avancée et tes actions personnalisées.",
     mockup: (
-      <div className="w-full max-w-[280px] mx-auto rounded-xl bg-emerald-500/15 px-4 py-4 scale-90">
+      <div className="w-full max-w-[280px] mx-auto rounded-xl bg-emerald-500/15 px-4 py-4">
         <p className="text-emerald-200 text-xs font-semibold text-center mb-2">Tu es sur la bonne voie depuis</p>
         <p className="text-2xl font-bold text-white text-center tabular-nums">{formatStreak(me.streakDays)}</p>
         <p className="text-emerald-200/80 text-xs text-center mt-1">sans rechute</p>
@@ -51,7 +52,7 @@ const buildSlides = (me: ReturnType<typeof readMine>) => [
     subtitle: "Valide ta journée",
     text: "3 à 10 actions personnalisées selon tes péchés. Dhikr, sadaqa, Coran…",
     mockup: (
-      <div className="w-full max-w-[280px] mx-auto rounded-xl bg-card px-4 py-4 scale-90">
+      <div className="w-full max-w-[280px] mx-auto rounded-xl bg-card px-4 py-4">
         <p className="text-emerald-200/90 text-xs font-semibold mb-3">{me.actions.length} actions par jour</p>
         <div className="space-y-2">
           {me.actions.slice(0, 3).map((a, i) => (
@@ -70,7 +71,7 @@ const buildSlides = (me: ReturnType<typeof readMine>) => [
     subtitle: "Ton plan 30 jours",
     text: "Parcours détaillé, versets lus, invocations, statuts à débloquer.",
     mockup: (
-      <div className="w-full max-w-[280px] mx-auto rounded-xl bg-card px-4 py-4 scale-90">
+      <div className="w-full max-w-[280px] mx-auto rounded-xl bg-card px-4 py-4">
         <p className="text-white/80 text-xs font-semibold mb-2">Parcours quotidien</p>
         <div className="flex flex-wrap gap-2 mb-2">
           {me.sins.map((s, i) => (
@@ -96,7 +97,7 @@ const buildSlides = (me: ReturnType<typeof readMine>) => [
     subtitle: "Tu n'es pas seul",
     text: "Bouton « Je vais craquer » + Se confier (IA) dans le menu. Urgence, invocations, conseils.",
     mockup: (
-      <div className="w-full max-w-[280px] mx-auto space-y-2 scale-90">
+      <div className="w-full max-w-[280px] mx-auto space-y-2">
         <div className="rounded-xl bg-red-500/15 px-4 py-3 flex items-center gap-3">
           <Icon e="🆘" className="h-6 w-6 text-red-300" />
           <div>
@@ -121,8 +122,6 @@ export default function DecouvertePage() {
   const [slides] = useState(() => buildSlides(readMine()));
   const { value, open, close } = useUrlStep("page");
   const index = Math.min(slides.length, Math.max(1, Number(value) || 1)) - 1;
-  const [touchStart, setTouchStart] = useState<number | null>(null);
-  const [touchEnd, setTouchEnd] = useState<number | null>(null);
   const slide = slides[index];
   const isLast = index === slides.length - 1;
 
@@ -144,65 +143,21 @@ export default function DecouvertePage() {
     nav.enter("/home");
   };
 
-  const onTouchStart = (e: React.TouchEvent) => {
-    setTouchEnd(null);
-    setTouchStart(e.targetTouches[0].clientX);
-  };
-
-  const onTouchMove = (e: React.TouchEvent) => {
-    setTouchEnd(e.targetTouches[0].clientX);
-  };
-
-  const onTouchEnd = () => {
-    if (touchStart == null || touchEnd == null) return;
-    const diff = touchStart - touchEnd;
-    if (Math.abs(diff) < SWIPE_THRESHOLD) return;
-    if (diff > 0) handleNext();
-    else handlePrev();
-    setTouchStart(null);
-    setTouchEnd(null);
-  };
-
   return (
-    <main
-      className="min-h-screen w-full flex flex-col sky text-white overflow-hidden touch-pan-y"
-      onTouchStart={onTouchStart}
-      onTouchMove={onTouchMove}
-      onTouchEnd={onTouchEnd}
+    <Etape
+      id={String(index)}
+      part={(index + 1) / slides.length}
+      onBack={index > 0 ? handlePrev : undefined}
+      onSkip={isLast ? undefined : handleSkip}
+      onSwipeNext={handleNext}
+      onSwipeBack={handlePrev}
+      footer={<button type="button" onClick={handleNext} className={BTN}>{isLast ? "C'est parti" : "Suivant"}</button>}
+      center
     >
-      <div className="flex-1 flex flex-col items-center justify-center px-6 py-8">
-        <p className="text-emerald-200/80 text-sm font-medium mb-2">{slide.subtitle}</p>
-        <h1 className="text-xl sm:text-2xl font-bold text-white text-center mb-4">{slide.title}</h1>
-        <p className="text-white/85 text-sm text-center max-w-[320px] mb-6 leading-relaxed">{slide.text}</p>
-        <div className="w-full flex justify-center mb-8 min-h-[180px]">{slide.mockup}</div>
-        <div className="flex gap-2 mb-8">
-          {slides.map((_, i) => (
-            <span
-              key={i}
-              className={`inline-block h-2 w-2 rounded-full transition-colors ${i === index ? "bg-emerald-400 w-4" : "bg-white/30"}`}
-              aria-hidden
-            />
-          ))}
-        </div>
-        <div className="flex flex-col gap-3 w-full max-w-[320px]">
-          <button
-            type="button"
-            onClick={handleNext}
-            className="w-full rounded-2xl bg-moon py-4 text-ink font-semibold text-base transition-colors"
-          >
-            {isLast ? "C'est parti" : "Suivant"}
-          </button>
-          {!isLast && (
-            <button
-              type="button"
-              onClick={handleSkip}
-              className="py-2 text-white/60 text-sm hover:text-white/70 transition-colors"
-            >
-              Passer
-            </button>
-          )}
-        </div>
-      </div>
-    </main>
+      <div className="mb-8 flex min-h-[180px] w-full items-center justify-center">{slide.mockup}</div>
+      <p className="mb-2 text-center text-sm font-medium text-moon">{slide.subtitle}</p>
+      <h1 className="mb-3 text-balance text-center text-[26px] font-bold leading-[1.2]">{slide.title}</h1>
+      <p className="mx-auto max-w-[330px] text-balance text-center leading-relaxed text-white/80">{slide.text}</p>
+    </Etape>
   );
 }

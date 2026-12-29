@@ -4,7 +4,8 @@ import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useNav, useUrlStep } from "@/lib/nav";
 import { clearQuizDraft, readQuizDraft, saveQuizDraft } from "@/lib/quizDraft";
-import Link from "next/link";
+import Etape, { Choix, Question } from "@/components/Etape";
+import { BTN, CARD, FIELD } from "@/components/ui";
 import { ensureUserDefaults, getUser, saveUser, domainsToSins } from "@/lib/storage";
 import { generatePlan, needsAIActionsForCustomSin } from "@/lib/programEngine";
 import { updateLastRoute, setProfile } from "@/lib/authState";
@@ -14,7 +15,6 @@ const GENDER_QUESTION = {
   id: "gender",
   text: "Tu es :",
   options: ["Un homme", "Une femme"],
-  multiSelect: false,
 };
 
 const DOMAINS = [
@@ -50,23 +50,17 @@ function sinsToDomains(sins: SelectedSin[]): string[] {
 }
 
 const QUESTIONS = [
-  { id: "q1", text: "À quelle fréquence tu retombes (tous domaines confondus) ?", options: ["Plusieurs fois par jour", "Une fois par jour", "Quelques fois par semaine", "Rarement"], multiSelect: true },
-  { id: "q2", text: "Quand est-ce que ça arrive le plus souvent ?", options: ["Le soir", "Après une journée stressante", "Quand je suis seul", "Par ennui", "Après les réseaux sociaux"], multiSelect: true },
-  { id: "q3", text: "Quel est le déclencheur principal ?", options: ["Stress / anxiété", "Solitude", "Ennui", "Habitude automatique", "Tentation extérieure (réseaux, amis, environnement)"], multiSelect: true },
-  { id: "q4", text: "Depuis combien de temps tu luttes avec ça ?", options: ["Moins de 6 mois", "6 à 12 mois", "1 à 3 ans", "Plus de 3 ans"], multiSelect: true },
-  { id: "q5", text: "Qu'est-ce qui t'empêche le plus d'arrêter ?", options: ["Manque de plan", "Je craque trop vite", "Je culpabilise puis je recommence", "Je suis entouré de tentations", "Je n'arrive pas à tenir quand je suis seul"], multiSelect: true },
-  { id: "q6", text: "Après être retombé, tu te sens plutôt…", options: ["Coupable", "Vide / triste", "En colère contre moi", "Indifférent", "Motivé à changer"], multiSelect: true },
-  { id: "q7", text: "Ton objectif principal avec StopHaram est de :", options: ["Arrêter complètement", "Réduire fortement", "Reprendre le contrôle", "Progresser spirituellement", "Mieux gérer mes émotions"], multiSelect: true },
-  { id: "q8", text: "Qu'est-ce que tu as déjà essayé pour arrêter ?", options: ["Rien de sérieux jusqu'à maintenant", "J'ai essayé seul, sans méthode", "J'ai tenu quelques jours / semaines", "J'ai déjà suivi des conseils ou un programme", "J'ai déjà rechuté plusieurs fois malgré mes efforts"], multiSelect: true },
-  { id: "q9", text: "Si rien ne change, comment vois-tu la situation dans 1 an ?", options: ["Ça ira mieux naturellement", "Ce sera pareil", "Ce sera probablement pire", "J'ai peur que ça prenne plus de place dans ma vie", "Je préfère ne pas y penser"], multiSelect: true },
-  { id: "q10", text: "Qu'est-ce qui t'aiderait vraiment à tenir sur la durée ?", options: ["Des rappels simples", "Un cadre clair et progressif", "Un suivi quotidien", "Un accompagnement discret et bienveillant", "Je ne sais pas encore"], multiSelect: true },
+  { id: "q1", text: "À quelle fréquence tu retombes (tous domaines confondus) ?", options: ["Plusieurs fois par jour", "Une fois par jour", "Quelques fois par semaine", "Rarement"] },
+  { id: "q2", text: "Quand est-ce que ça arrive le plus souvent ?", options: ["Le soir", "Après une journée stressante", "Quand je suis seul", "Par ennui", "Après les réseaux sociaux"] },
+  { id: "q3", text: "Quel est le déclencheur principal ?", options: ["Stress / anxiété", "Solitude", "Ennui", "Habitude automatique", "Tentation extérieure (réseaux, amis, environnement)"] },
+  { id: "q4", text: "Depuis combien de temps tu luttes avec ça ?", options: ["Moins de 6 mois", "6 à 12 mois", "1 à 3 ans", "Plus de 3 ans"] },
+  { id: "q5", text: "Qu'est-ce qui t'empêche le plus d'arrêter ?", options: ["Manque de plan", "Je craque trop vite", "Je culpabilise puis je recommence", "Je suis entouré de tentations", "Je n'arrive pas à tenir quand je suis seul"] },
+  { id: "q6", text: "Après être retombé, tu te sens plutôt…", options: ["Coupable", "Vide / triste", "En colère contre moi", "Indifférent", "Motivé à changer"] },
+  { id: "q7", text: "Ton objectif principal avec StopHaram est de :", options: ["Arrêter complètement", "Réduire fortement", "Reprendre le contrôle", "Progresser spirituellement", "Mieux gérer mes émotions"] },
+  { id: "q8", text: "Qu'est-ce que tu as déjà essayé pour arrêter ?", options: ["Rien de sérieux jusqu'à maintenant", "J'ai essayé seul, sans méthode", "J'ai tenu quelques jours / semaines", "J'ai déjà suivi des conseils ou un programme", "J'ai déjà rechuté plusieurs fois malgré mes efforts"] },
+  { id: "q9", text: "Si rien ne change, comment vois-tu la situation dans 1 an ?", options: ["Ça ira mieux naturellement", "Ce sera pareil", "Ce sera probablement pire", "J'ai peur que ça prenne plus de place dans ma vie", "Je préfère ne pas y penser"] },
+  { id: "q10", text: "Qu'est-ce qui t'aiderait vraiment à tenir sur la durée ?", options: ["Des rappels simples", "Un cadre clair et progressif", "Un suivi quotidien", "Un accompagnement discret et bienveillant", "Je ne sais pas encore"] },
 ];
-
-const totalSteps = 12;
-
-const bgStyle = {
-  background: "var(--sky)",
-};
 
 export default function QuizClient() {
   const router = useRouter();
@@ -124,7 +118,7 @@ export default function QuizClient() {
   useEffect(() => {
     if (currentStep >= 2 && currentStep <= 11) {
       const q = QUESTIONS[currentStep - 2];
-      if (q?.multiSelect && answers[q.id]) {
+      if (q && answers[q.id]) {
         const prev = answers[q.id];
         setTempMultiSelect(Array.isArray(prev) ? [...prev] : []);
       } else {
@@ -136,7 +130,11 @@ export default function QuizClient() {
   }, [currentStep, answers]);
 
   const handleGenderAnswer = (option: string) => {
-    setAnswers((prev) => ({ ...prev, gender: option }));
+    // Un seul choix possible : le toucher suffit pour passer à la suite.
+    const next = { ...answers, gender: option };
+    setAnswers(next);
+    window.localStorage.setItem("stopharam_quiz", JSON.stringify(next));
+    openStep("1");
   };
 
   const handleContinueGender = () => {
@@ -192,28 +190,6 @@ export default function QuizClient() {
       window.localStorage.setItem("stopharam_quiz", JSON.stringify(newAnswers));
       window.localStorage.setItem("stopharam_domains", JSON.stringify(selectedDomains));
     }
-    if (currentStep < 11) {
-      openStep(String(currentStep + 1));
-    } else {
-      handleFinishQuiz();
-    }
-  };
-
-  const handleAnswer = (option: string) => {
-    const question = QUESTIONS[currentStep - 2];
-    if (!question) return;
-    const newAnswers = { ...answers, [question.id]: option };
-    setAnswers(newAnswers);
-    if (typeof window !== "undefined") {
-      window.localStorage.setItem("stopharam_quiz", JSON.stringify(newAnswers));
-      window.localStorage.setItem("stopharam_domains", JSON.stringify(selectedDomains));
-    }
-  };
-
-  const handleContinueSingleChoice = () => {
-    const question = QUESTIONS[currentStep - 2];
-    if (!question || !answers[question.id]) return;
-    saveToLocalStorage();
     if (currentStep < 11) {
       openStep(String(currentStep + 1));
     } else {
@@ -318,214 +294,84 @@ export default function QuizClient() {
     }
   };
 
-  const progress = ((currentStep + 1) / totalSteps) * 100;
+  const hasAutre = selectedDomains.includes("Autre / je ne sais pas encore");
+  const domainsReady = selectedDomains.length > 0 && (!hasAutre || !!customSinDescription.trim());
+  const question = currentStep >= 2 ? QUESTIONS[currentStep - 2] : null;
+  const footer = isModify ? (
+    <>
+      <button type="button" onClick={handleContinueFromDomains} disabled={!domainsReady} className={BTN}>Enregistrer</button>
+      <button type="button" onClick={() => nav.returnTo(exit)} className="mt-1 min-h-11 w-full text-sm text-white/70">Annuler</button>
+    </>
+  ) : currentStep === 0 ? (
+    <button type="button" onClick={handleContinueGender} disabled={!answers.gender} className={BTN}>Continuer</button>
+  ) : currentStep === 1 ? (
+    <button type="button" onClick={handleContinueFromDomains} disabled={!domainsReady} className={BTN}>Continuer</button>
+  ) : (
+    <button type="button" onClick={handleContinueMultiSelect} disabled={tempMultiSelect.length === 0} className={BTN}>Continuer</button>
+  );
 
   return (
-    <main
-      className="min-h-screen w-full flex flex-col px-6 pt-6 pb-8 relative overflow-clip"
-      style={bgStyle}
-    >
+    <Etape id={String(currentStep)} part={isModify ? undefined : 0.08 + currentStep * 0.038} onBack={handleBack} footer={footer}>
       {isUpdatingPlan && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
-          <div className="mx-6 w-full max-w-[320px] rounded-2xl bg-emerald-900/95 px-6 py-8 text-center shadow-xl">
-            <div className="mb-4 h-12 w-12 mx-auto rounded-full border-2 border-emerald-300/60 border-t-emerald-200 animate-spin" />
-            <p className="text-emerald-100 font-semibold mb-2">Ton plan est en cours de mise à jour…</p>
-            <p className="text-white/70 text-sm mb-5">Personnalisation selon tes péchés. Un instant.</p>
-            <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
-              <div
-                className="h-full w-1/3 rounded-full bg-emerald-400/90"
-                style={{ animation: "quiz-loading-bar 1.2s ease-in-out infinite" }}
-              />
-            </div>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#080d18]/75 px-6" role="status">
+          <div className={`${CARD} w-full max-w-[320px] px-6 py-8 text-center`}>
+            <div className="mx-auto mb-4 h-11 w-11 animate-spin rounded-full border-[3px] border-white/15 border-t-moon" />
+            <p className="mb-1 font-semibold">Ton plan est en cours de mise à jour…</p>
+            <p className="text-sm text-white/70">Personnalisation selon tes péchés. Un instant.</p>
           </div>
         </div>
       )}
-      <style dangerouslySetInnerHTML={{ __html: "@keyframes quiz-loading-bar{0%{transform:translateX(-100%)}100%{transform:translateX(400%)}}" }} />
-      <div className="w-full max-w-[420px] mx-auto flex flex-col flex-1 relative z-10">
-        {/* Progress bar */}
-        {!isModify && <div className="h-1 rounded-full bg-white/10 mb-4">
-          <div
-            className="h-full rounded-full bg-moon transition-all duration-300"
-            style={{ width: `${progress}%` }}
+
+      {currentStep === 0 && (
+        <>
+          <Question title={GENDER_QUESTION.text} />
+          <div className="space-y-2.5">
+            {GENDER_QUESTION.options.map((opt) => (
+              <Choix key={opt} single checked={answers.gender === opt} onChange={() => handleGenderAnswer(opt)}>{opt}</Choix>
+            ))}
+          </div>
+        </>
+      )}
+
+      {currentStep === 1 && (
+        <>
+          <Question
+            title={isModify ? "Sur quoi veux-tu travailler ?" : "Sur quoi veux-tu travailler en priorité ?"}
+            note={isModify ? "Coche ou décoche, puis enregistre. Ton défi et tes jours sont gardés." : "Tu peux en choisir un ou plusieurs."}
           />
-        </div>}
-
-        {/* Header: Back */}
-        <div className={`flex items-center justify-between ${isModify ? "mb-3" : "mb-6"}`}>
-          <button
-            onClick={handleBack}
-            className="text-white/80 hover:text-white focus:outline-none flex items-center gap-2"
-            aria-label="Retour"
-          >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M19 12H5M12 19l-7-7 7-7" />
-            </svg>
-            <span className="text-sm">Retour</span>
-          </button>
-        </div>
-
-        {/* Step 0: Gender - sautée si on vient de parcours */}
-        {currentStep === 0 && (
-          <div className="flex-1 flex flex-col">
-            <h2 className="text-white text-xl sm:text-2xl font-bold mb-2">{GENDER_QUESTION.text}</h2>
-            <div className="space-y-3 mb-6">
-              {GENDER_QUESTION.options.map((opt) => (
-                <button
-                  key={opt}
-                  onClick={() => handleGenderAnswer(opt)}
-                  className={`w-full text-left px-4 py-3 rounded-xl border transition-colors ${
-                    answers.gender === opt ? "bg-white/20 border-white/10 text-white" : "bg-white/5 border-white/20 text-white/90 hover:border-white/40"
-                  }`}
-                >
-                  {opt}
-                </button>
-              ))}
-            </div>
-            <button
-              onClick={handleContinueGender}
-              disabled={!answers.gender}
-              className={`w-full py-3.5 rounded-xl font-semibold text-base ${
-                answers.gender ? "bg-moon text-ink hover:bg-amber-100" : "bg-white/20 text-white/50 cursor-not-allowed"
-              }`}
-            >
-              Continuer
-            </button>
+          <div className="space-y-2">
+            {DOMAINS.map((d) => (
+              <Choix key={d} compact checked={selectedDomains.includes(d)} onChange={() => handleDomainToggle(d)}>{d}</Choix>
+            ))}
           </div>
-        )}
-
-        {/* Step 1: Domains */}
-        {currentStep === 1 && (
-          <div className="flex-1 flex flex-col">
-            <h2 className="text-white text-xl sm:text-2xl font-bold mb-2">{isModify ? "Sur quoi veux-tu travailler ?" : "Sur quoi veux-tu travailler en priorité ?"}</h2>
-            <p className="text-white/80 text-sm mb-4">{isModify ? "Coche ou décoche, puis enregistre. Ton défi et tes jours sont gardés." : "Tu peux en choisir un ou plusieurs."}</p>
-            <div className={isModify ? "space-y-2 mb-4" : "space-y-3 mb-6"}>
-              {DOMAINS.map((d) => (
-                <label
-                  key={d}
-                  className={`flex items-center gap-3 px-4 py-3 rounded-xl border cursor-pointer transition-colors ${
-                    selectedDomains.includes(d) ? "bg-white/20 border-white/10" : "bg-white/5 border-white/20 hover:border-white/40"
-                  }`}
-                >
-                  <input
-                    type="checkbox"
-                    checked={selectedDomains.includes(d)}
-                    onChange={() => handleDomainToggle(d)}
-                    className="rounded border-white/40 text-violet-500"
-                  />
-                  <span className="text-white/95">{d}</span>
-                </label>
-              ))}
+          {hasAutre && (
+            <div className="mt-4">
+              <label htmlFor="custom-sin" className="mb-2 block text-sm font-medium text-white/90">Décris ton péché en quelques mots</label>
+              <input
+                id="custom-sin"
+                type="text"
+                value={customSinDescription}
+                onChange={(e) => setCustomSinDescription(e.target.value)}
+                placeholder="Ex. médisance, paresse, tricherie…"
+                className={FIELD}
+              />
+              <p className="mt-1.5 text-xs text-white/60">Ton plan sera adapté selon ce que tu écris.</p>
             </div>
-            {selectedDomains.includes("Autre / je ne sais pas encore") && (
-              <div className="mb-4">
-                <label htmlFor="custom-sin" className="block text-white/90 text-sm font-medium mb-2">
-                  Décris ton péché en quelques mots
-                </label>
-                <input
-                  id="custom-sin"
-                  type="text"
-                  value={customSinDescription}
-                  onChange={(e) => setCustomSinDescription(e.target.value)}
-                  placeholder="Ex. médisance, paresse, tricherie…"
-                  className="w-full rounded-xl bg-raised px-4 py-3 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-violet-400/50"
-                />
-                <p className="text-white/60 text-xs mt-1">Ton plan sera adapté selon ce que tu écris.</p>
-              </div>
-            )}
-            <button
-              onClick={handleContinueFromDomains}
-              disabled={
-                selectedDomains.length === 0 ||
-                (selectedDomains.includes("Autre / je ne sais pas encore") && !customSinDescription.trim())
-              }
-              className={`w-full py-3.5 rounded-xl font-semibold text-base ${isModify && selectedDomains.length > 0 ? "sticky bottom-4 z-10 " : ""}${
-                selectedDomains.length > 0 &&
-                (!selectedDomains.includes("Autre / je ne sais pas encore") || customSinDescription.trim())
-                  ? "bg-moon text-ink hover:bg-amber-100"
-                  : "bg-white/20 text-white/50 cursor-not-allowed"
-              }`}
-            >
-              {isModify ? "Enregistrer" : "Continuer"}
-            </button>
+          )}
+        </>
+      )}
+
+      {question && (
+        <>
+          <p className="mb-2 text-sm font-medium text-moon">Question {currentStep - 1} / {QUESTIONS.length}</p>
+          <Question title={question.text} note="Plusieurs réponses possibles." />
+          <div className="space-y-2.5">
+            {question.options.map((opt) => (
+              <Choix key={opt} checked={tempMultiSelect.includes(opt)} onChange={() => handleMultiSelectToggle(opt)}>{opt}</Choix>
+            ))}
           </div>
-        )}
-
-        {/* Steps 2–11: Questions */}
-        {currentStep >= 2 && currentStep <= 11 && (() => {
-          const question = QUESTIONS[currentStep - 2];
-          if (!question) return null;
-          const questionNum = currentStep - 1;
-          const totalQuestions = QUESTIONS.length;
-          const isMulti = question.multiSelect;
-          const currentVal = answers[question.id] as string | string[] | undefined;
-          const multiSelected: string[] = isMulti ? (Array.isArray(tempMultiSelect) ? tempMultiSelect : []) : [];
-
-          return (
-            <div className="flex-1 flex flex-col">
-              <p className="text-white/70 text-sm font-medium mb-2">
-                Question {questionNum} / {totalQuestions}
-              </p>
-              <h2 className="text-white text-xl sm:text-2xl font-bold mb-2">{question.text}</h2>
-              <div className="space-y-3 mb-6">
-                {question.options.map((opt) => (
-                  isMulti ? (
-                    <label
-                      key={opt}
-                      className={`flex items-center gap-3 px-4 py-3 rounded-xl border cursor-pointer transition-colors ${
-                        multiSelected.includes(opt) ? "bg-white/20 border-white/10" : "bg-white/5 border-white/20 hover:border-white/40"
-                      }`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={multiSelected.includes(opt)}
-                        onChange={() => handleMultiSelectToggle(opt)}
-                        className="rounded border-white/40 text-violet-500"
-                      />
-                      <span className="text-white/95">{opt}</span>
-                    </label>
-                  ) : (
-                    <button
-                      key={opt}
-                      onClick={() => handleAnswer(opt)}
-                      className={`w-full text-left px-4 py-3 rounded-xl border-2 transition-all duration-200 ${
-                        currentVal === opt
-                          ? "bg-raised border-violet-400 text-white ring-2 ring-violet-400/50 ring-offset-2 ring-offset-transparent"
-                          : "bg-white/5 border-white/20 text-white/90 hover:border-white/40 hover:bg-white/10"
-                      }`}
-                    >
-                      {opt}
-                    </button>
-                  )
-                ))}
-              </div>
-              <button
-                onClick={isMulti ? handleContinueMultiSelect : handleContinueSingleChoice}
-                disabled={isMulti ? multiSelected.length === 0 : !currentVal}
-                className={`w-full py-3.5 rounded-xl font-semibold text-base ${
-                  (isMulti ? multiSelected.length > 0 : !!currentVal)
-                    ? "bg-moon text-ink hover:bg-amber-100"
-                    : "bg-white/20 text-white/50 cursor-not-allowed"
-                }`}
-              >
-                Continuer
-              </button>
-            </div>
-          );
-        })()}
-
-        {/* Annuler : uniquement pour un user déjà dans l'app (parcours, compte, companion). Pas pour le parcours onboarding (nouveau user). */}
-        {isModify && (
-          <div className="pt-3">
-            <button
-              type="button"
-              onClick={() => nav.returnTo(exit)}
-              className="block w-full py-3 text-center text-white/60 text-sm hover:text-white/90 focus:outline-none focus:underline"
-            >
-              Annuler
-            </button>
-          </div>
-        )}
-      </div>
-    </main>
+        </>
+      )}
+    </Etape>
   );
 }

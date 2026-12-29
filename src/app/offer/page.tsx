@@ -7,6 +7,9 @@ import Link from "next/link";
 import { updateLastRoute } from "@/lib/authState";
 import { hasLocalAccess } from "@/lib/access";
 import { ANNUAL_PRICE, MONTHLY_PRICE, formatPrice } from "@/lib/pricing";
+import Etape, { Question } from "@/components/Etape";
+import Moon from "@/components/Moon";
+import { BTN } from "@/components/ui";
 import StopHaramLogo from "@/components/brand/StopHaramLogo";
 
 const YEARLY_FULL = MONTHLY_PRICE * 12;
@@ -48,126 +51,52 @@ export default function OfferPage() {
   };
 
   return (
-    <main className="min-h-screen w-full flex flex-col sky text-white">
-
-      <div className="relative z-10 flex flex-col min-h-screen max-w-[420px] mx-auto w-full px-5 pt-6 pb-8">
-        {/* Header: logo + fermer */}
-        <header className="flex items-center justify-between mb-2">
-          <div className="flex items-center gap-2">
-            <StopHaramLogo size={120} variant="dark" className="block" />
-          </div>
-          <button
-            type="button"
-            onClick={handleClose}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white/90 hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white/40 transition-colors"
-            aria-label="Fermer"
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
-          </button>
-        </header>
-
-        {/* Déjà client : uniquement "Tu as déjà accès" + Aller à l'app (pas l'offre en dessous) */}
-        {alreadyPaid ? (
-          <section className="flex-1 flex flex-col justify-center">
-            <div className="rounded-2xl bg-emerald-500/20 px-4 py-6">
-              <p className="text-emerald-200 font-semibold text-center mb-4">Tu as déjà accès</p>
-              <Link
-                href="/home"
-                className="block w-full rounded-xl bg-emerald-500 py-3 text-white font-semibold text-center hover:bg-emerald-600 transition-colors"
-              >
-                Aller à l&apos;app
-              </Link>
-            </div>
-            <footer className="mt-8 pt-4 border-t border-white/10 text-center text-[11px] text-white/40">
-              <span className="font-medium text-white/50">StopHaram</span>
-            </footer>
-          </section>
+    <Etape
+      id="offre"
+      footer={
+        alreadyPaid ? (
+          <Link href="/home" className={`${BTN} flex items-center justify-center`}>Aller à l&apos;app</Link>
         ) : (
           <>
-            {/* Titre offre — visible seulement pour les non-clients */}
-            <section className="text-center mt-4 mb-6">
-              <h1 className="text-2xl sm:text-3xl font-bold uppercase tracking-wide text-white">
-                Offre annuelle
-              </h1>
-              <p className="text-sm text-white/80 mt-1">
-                Donne-toi une année pour changer.
-              </p>
-            </section>
-
-            {/* Carte -50 % */}
-            <section className="flex flex-col items-center mb-6">
-              <div className="w-full max-w-[280px] rounded-2xl bg-gradient-to-br from-violet-500/40 via-violet-500/40 to-violet-600/40 border border-white/20 px-6 py-8 text-center shadow-xl">
-                <span className="text-5xl sm:text-6xl font-bold text-white">
-                  {DISCOUNT_PERCENT}%
-                </span>
-                <p className="text-sm font-semibold uppercase tracking-wider text-white/90 mt-1">
-                  de réduction
-                </p>
-              </div>
-              <p className="text-sm text-white/85 mt-4 text-center">
-                Par rapport à 12 mois payés au mois.
-              </p>
-            </section>
-
-            {/* Badge prix le plus bas */}
-            <div className="flex justify-center mb-3">
-              <span className="inline-flex rounded-full bg-violet-600/80 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-white">
-                Prix le plus bas
-              </span>
-            </div>
-
-            {/* Carte tarif annuel */}
-            <section className="rounded-2xl bg-raised px-4 py-4 mb-6">
-              <div className="flex items-center justify-between gap-4">
-                <div>
-                  <p className="text-lg font-semibold text-white">Annuel</p>
-                  <p className="text-xs text-white/60 mt-0.5">12 mois</p>
-                  <p className="text-sm text-white/50 line-through mt-1">
-                    {formatPrice(YEARLY_FULL)}
-                  </p>
-                </div>
-                <div className="text-right">
-                  <p className="text-2xl font-bold text-white">
-                    {formatPrice(MONTHLY_EQUIVALENT)}
-                    <span className="text-base font-normal text-white/80">/mois</span>
-                  </p>
-                  <p className="text-xs text-white/60 mt-0.5">
-                    {formatPrice(ANNUAL_PRICE)} pour 12 mois
-                  </p>
-                </div>
-              </div>
-            </section>
-
-            {/* CTA principal */}
-            <section className="mt-auto space-y-4 pt-2">
-              <button
-                type="button"
-                onClick={handleClaim}
-                className="w-full rounded-2xl bg-moon py-4 text-base font-bold text-ink hover:bg-amber-100 focus:outline-none focus:ring-2 focus:ring-violet-400/60 active:opacity-90 transition-all"
-              >
-                Profiter de l&apos;offre
-              </button>
-              <p className="text-xs text-center text-white/70">
-                Annulable à tout moment · Reprends le contrôle
-              </p>
-              <Link
-                href="/login"
-                className="block w-full text-center py-3 text-sm text-white/60 hover:text-white/80 underline underline-offset-2 transition-colors"
-              >
-                J&apos;ai déjà un abonnement
-              </Link>
-            </section>
-
-            {/* Footer */}
-            <footer className="mt-8 pt-4 border-t border-white/10 flex items-center justify-between text-[11px] text-white/40">
-              <span className="font-medium text-white/50">StopHaram</span>
-            </footer>
+            <button type="button" onClick={handleClaim} className={BTN}>Profiter de l&apos;offre</button>
+            <p className="mt-2 text-center text-xs text-white/70">Annulable à tout moment · Reprends le contrôle</p>
+            <Link href="/login" className="flex min-h-11 items-center justify-center text-sm text-white/70">J&apos;ai déjà un abonnement</Link>
           </>
-        )}
+        )
+      }
+    >
+      <div className="mb-5 flex items-center justify-between">
+        <StopHaramLogo size={130} variant="dark" />
+        <button type="button" onClick={handleClose} className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white/90" aria-label="Fermer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M18 6L6 18M6 6l12 12" /></svg>
+        </button>
       </div>
-    </main>
+
+      {alreadyPaid ? (
+        <Question title="Tu as déjà accès" />
+      ) : (
+        <div className="flex flex-1 flex-col justify-center text-center">
+          <div className="relative mx-auto mb-7 flex h-52 w-52 items-center justify-center">
+            <Moon part={1} className="moon-rise absolute inset-0 h-full w-full drop-shadow-[0_0_54px_rgba(247,232,192,0.4)]" />
+            <p className="relative text-ink">
+              <span className="block text-5xl font-bold">-{DISCOUNT_PERCENT} %</span>
+              <span className="text-sm font-semibold">de réduction</span>
+            </p>
+          </div>
+          <h1 className="text-[26px] font-bold">Offre annuelle</h1>
+          <p className="mb-6 mt-1 text-white/75">Donne-toi une année pour changer.</p>
+          <div className="flex items-center justify-between gap-4 rounded-2xl bg-raised px-4 py-4 text-left ring-2 ring-moon">
+            <div>
+              <p className="font-semibold">Annuel</p>
+              <p className="text-sm text-white/65">{formatPrice(ANNUAL_PRICE)} au lieu de <s>{formatPrice(YEARLY_FULL)}</s></p>
+            </div>
+            <div className="text-right">
+              <p className="text-2xl font-bold">{formatPrice(MONTHLY_EQUIVALENT)}<span className="text-sm font-normal text-white/75">/mois</span></p>
+            </div>
+          </div>
+          <p className="mt-3 text-xs text-white/65">Par rapport à 12 mois payés au mois.</p>
+        </div>
+      )}
+    </Etape>
   );
 }

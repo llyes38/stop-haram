@@ -5,8 +5,9 @@ import Icon from "@/components/Icon";
 
 /** Petits éléments communs à tous les écrans : mêmes cartes, mêmes onglets, mêmes fenêtres. */
 export const CARD = "rounded-3xl bg-card";
-export const BTN = "w-full min-h-[52px] rounded-2xl bg-moon px-4 text-ink font-semibold active:scale-[0.98] transition disabled:opacity-50";
+export const BTN = "w-full min-h-[52px] rounded-2xl bg-moon px-4 text-ink font-semibold active:scale-[0.98] transition disabled:bg-raised disabled:text-white/45";
 export const BTN_SOFT = "w-full min-h-12 rounded-2xl bg-raised px-4 text-white/90 text-sm font-medium active:brightness-125 transition disabled:opacity-50";
+export const FIELD = "w-full min-h-[54px] rounded-2xl bg-card px-4 text-base text-white placeholder-white/45 ring-1 ring-white/10 focus:outline-none focus:ring-2 focus:ring-moon";
 
 /** Fenêtre qui monte du bas de l'écran. Se ferme avec la croix, en touchant à côté, ou avec le retour du téléphone. */
 export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {

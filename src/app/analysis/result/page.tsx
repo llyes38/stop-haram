@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useNav } from "@/lib/nav";
 import { hasLocalAccess } from "@/lib/access";
 import { updateLastRoute } from "@/lib/authState";
+import Etape, { Question } from "@/components/Etape";
+import { BTN, CARD, Fold } from "@/components/ui";
 import ShareCard from "@/components/ShareCard";
 import { APP_URL } from "@/lib/share";
 import { awardIntroQuizPoints } from "@/lib/pointsGratitude";
@@ -34,15 +36,15 @@ function getTeaser(answers: QuizAnswers, domains: string[]): { pointSensible: st
   };
 
   const POINT_FORT_MAP: Record<string, string> = {
-    "Arrêter complètement": "Tu as une volonté claire d'arrêter — c'est une vraie force.",
-    "Réduire fortement": "Tu vises une réduction réaliste — c'est un bon début.",
-    "Reprendre le contrôle": "Tu veux reprendre la main — ta détermination te portera.",
+    "Arrêter complètement": "Tu as une volonté claire d'arrêter, c'est une vraie force.",
+    "Réduire fortement": "Tu vises une réduction réaliste, c'est un bon début.",
+    "Reprendre le contrôle": "Tu veux reprendre la main, ta détermination te portera.",
     "Progresser spirituellement": "Ta soif de progression spirituelle est un moteur puissant.",
-    "Mieux gérer mes émotions": "Tu as compris que les émotions sont au cœur du problème — excellente prise de conscience.",
+    "Mieux gérer mes émotions": "Tu as compris que les émotions sont au cœur du problème, excellente prise de conscience.",
   };
 
   const pointSensible = (q5 && POINT_SENSIBLE_MAP[q5]) || (q2 ? "Les moments difficiles, tu les connais bien." : `On a bien compris ta situation avec ${domainLabel}.`);
-  const pointFort = (q7 && POINT_FORT_MAP[q7]) || (q6.includes("Motivé à changer") ? "Tu gardes l'envie de changer même après une rechute — c'est précieux." : "Ta démarche montre que tu es prêt à avancer.");
+  const pointFort = (q7 && POINT_FORT_MAP[q7]) || (q6.includes("Motivé à changer") ? "Tu gardes l'envie de changer même après une rechute, c'est précieux." : "Ta démarche montre que tu es prêt à avancer.");
 
   return { pointSensible, pointFort };
 }
@@ -75,11 +77,6 @@ function calculateScore(answers: QuizAnswers, domains: string[]): number {
   return Math.min(100, Math.max(0, score));
 }
 
-const bgStyle = {
-  background:
-    "var(--sky)",
-};
-
 const averageScore = 45;
 
 export default function AnalysisResultPage() {
@@ -111,134 +108,65 @@ export default function AnalysisResultPage() {
 
   const score = userScore ?? 0;
 
+  const partage = (
+    <ShareCard
+      description="Partage ton résultat à un proche pour vous entraider. Fixez-vous un défi à 2 et tenez bon ensemble."
+      shareTitle="Mon résultat StopHaram"
+      shareText={`J'ai fait mon introspection sur StopHaram. Si tu veux, on se lance un défi à 2 pour s'entraider et tenir bon.\n➡️ Installe l'app ici : ${APP_URL}`}
+      primaryLabel="Partager à un proche"
+      secondaryLabel="Copier le message"
+      copyLinkLabel="Copier le lien"
+      shareTextExtra={teaser ? `Mon point à améliorer : ${teaser.pointSensible}` : undefined}
+    />
+  );
+
   return (
-    <main
-      className="min-h-screen w-full flex flex-col px-6 pt-10 pb-8 relative overflow-hidden"
-      style={bgStyle}
+    <Etape
+      id="resultat"
+      part={0.55}
+      onBack={() => nav.back("/quiz?etape=11")}
+      footer={<button type="button" onClick={() => router.push("/symptoms")} className={BTN}>Explorer tes symptômes</button>}
     >
+      <Question
+        title="Analyse terminée"
+        note="Tes réponses révèlent des comportements où le péché et les tentations te touchent. Sans jugement : Allah est Ar-Rahîm, Il aime celui qui se repent. On est là pour t'aider à avancer, pas pour te juger."
+      />
 
-      <div className="w-full max-w-[420px] mx-auto flex flex-col flex-1 relative z-10">
-        {/* Bouton Back */}
-        <div className="mb-6">
-          <button
-            onClick={() => nav.back("/quiz?etape=11")}
-            className="text-white/80 hover:text-white focus:outline-none transition-colors flex items-center gap-2"
-            aria-label="Retour"
-          >
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M19 12H5M12 19l-7-7 7-7" />
-            </svg>
-            <span className="text-sm">Retour</span>
-          </button>
-        </div>
-
-        {/* Contenu principal - centré verticalement */}
-        <div className="flex-1 flex flex-col justify-center items-center text-center">
-          {/* Titre principal avec icône check */}
-          <h1 className="text-white text-3xl sm:text-4xl font-bold mb-6 flex items-center justify-center gap-3">
-            Analyse terminée
-            <span className="text-3xl" aria-hidden>
-            </span>
-          </h1>
-
-          {/* Sous-texte */}
-          <p className="text-white/90 text-base sm:text-lg mb-6 max-w-[360px] leading-relaxed">
-            Tes réponses révèlent des comportements où le péché et les tentations te
-            touchent. Sans jugement — Allah est Ar-Rahîm, Il aime celui qui se repent
-            — on est là pour t&apos;aider à avancer, pas pour te juger.
-          </p>
-
-          {/* Texte principal */}
-          <p className="text-white text-lg sm:text-xl font-semibold mb-6 max-w-[380px] leading-relaxed">
-            La prochaine étape consiste à mieux comprendre comment cela se manifeste
-            concrètement dans ton quotidien.
-          </p>
-
-          {/* Teaser personnalisé — point sensible + point fort */}
-          {teaser && (
-            <div className="w-full max-w-[360px] mb-8 space-y-3">
-              <div className="rounded-xl bg-raised px-4 py-3 text-left">
-                <p className="text-amber-200/90 text-xs font-semibold uppercase tracking-wide mb-1">Ton point sensible</p>
-                <p className="text-white/95 text-sm leading-relaxed">{teaser.pointSensible}</p>
-              </div>
-              <div className="rounded-xl bg-emerald-500/15 px-4 py-3 text-left">
-                <p className="text-emerald-200/90 text-xs font-semibold uppercase tracking-wide mb-1">Ton point fort</p>
-                <p className="text-white/95 text-sm leading-relaxed">{teaser.pointFort}</p>
-              </div>
-            </div>
-          )}
-
-          {/* Graphique - 2 barres */}
-          <div className="flex items-end justify-center gap-8 mb-8" style={{ minHeight: "220px" }}>
-            <div className="flex flex-col items-center h-full justify-end">
-              <div className="text-white text-xl font-bold mb-2">{score}%</div>
-              <div
-                className="w-20 rounded-t-lg transition-all duration-500 ease-out"
-                style={{
-                  height: `${(score / 100) * 180}px`,
-                  minHeight: "20px",
-                  background: "linear-gradient(to top, #f2dca4 0%, #d9b765 100%)",
-                }}
-              />
-              <div className="text-white/90 text-sm mt-2 text-center">Ton score</div>
-            </div>
-            <div className="flex flex-col items-center h-full justify-end">
-              <div className="text-white text-xl font-bold mb-2">{averageScore}%</div>
-              <div
-                className="w-20 rounded-t-lg transition-all duration-500 ease-out"
-                style={{
-                  height: `${(averageScore / 100) * 180}px`,
-                  minHeight: "20px",
-                  background: "linear-gradient(to top, #6bcbaa 0%, #4fb591 100%)",
-                }}
-              />
-              <div className="text-white/90 text-sm mt-2 text-center">Moyenne</div>
-            </div>
+      {teaser && (
+        <div className="mb-3 space-y-3">
+          <div className={`${CARD} px-4 py-3.5`}>
+            <p className="mb-1 text-xs font-semibold text-moon">Ton point sensible</p>
+            <p className="text-[15px] leading-relaxed">{teaser.pointSensible}</p>
+          </div>
+          <div className="rounded-3xl bg-emerald-500/15 px-4 py-3.5">
+            <p className="mb-1 text-xs font-semibold text-emerald-200">Ton point fort</p>
+            <p className="text-[15px] leading-relaxed">{teaser.pointFort}</p>
           </div>
         </div>
+      )}
 
-        {/* Bloc Défi à 2 : partage du résultat */}
-        <div className="w-full max-w-[420px] mx-auto mb-6">
-          <ShareCard
-            title="Défi à 2"
-            description="Partage ton résultat à un proche pour vous entraider. Fixez-vous un défi à 2 et tenez bon ensemble."
-            shareTitle="Mon résultat StopHaram"
-            shareText={`J'ai fait mon introspection sur StopHaram. Si tu veux, on se lance un défi à 2 pour s'entraider et tenir bon.\n➡️ Installe l'app ici : ${APP_URL}`}
-            primaryLabel="Partager à un proche"
-            secondaryLabel="Copier le message"
-            copyLinkLabel="Copier le lien"
-            shareTextExtra={teaser ? `Mon point à améliorer : ${teaser.pointSensible}` : undefined}
-          />
-        </div>
-
-        {/* Bouton principal et sous-texte */}
-        <div className="mt-auto mb-6">
-          <button
-            onClick={() => router.push("/symptoms")}
-            className="w-full py-3.5 rounded-2xl bg-violet-500 text-white font-semibold text-base shadow-lg hover:bg-violet-600 active:bg-violet-700 focus:outline-none focus:ring-2 focus:ring-violet-400/50 transition-colors"
-          >
-            Explorer tes symptômes
-          </button>
-          <p className="text-white/70 text-sm text-center mt-3">
-            Une étape pour mieux comprendre, pas pour juger.
-          </p>
-        </div>
-
-        {/* Disclaimer */}
-        <p className="text-white/60 text-xs text-center leading-relaxed">
-          *Ces indications sont fournies à titre informatif et ne constituent pas un
-          diagnostic médical.
-        </p>
+      <div className={`${CARD} mb-3 space-y-3 px-4 py-4`}>
+        {([["Ton score", score, "bg-moon"], ["Moyenne", averageScore, "bg-white/35"]] as const).map(([label, value, tone]) => (
+          <div key={label}>
+            <div className="mb-1.5 flex justify-between text-sm">
+              <span className="text-white/75">{label}</span>
+              <span className="font-semibold tabular-nums">{value}%</span>
+            </div>
+            <div className="h-2.5 overflow-hidden rounded-full bg-white/10">
+              <div className={`h-full rounded-full transition-[width] duration-700 ease-out ${tone}`} style={{ width: `${value}%` }} />
+            </div>
+          </div>
+        ))}
       </div>
-    </main>
+
+      <Fold title="Défi à 2" icon="🤝" note="Partager mon résultat à un proche">{partage}</Fold>
+
+      <p className="mt-5 text-sm leading-relaxed text-white/75">
+        La prochaine étape consiste à mieux comprendre comment cela se manifeste concrètement dans ton quotidien.
+      </p>
+      <p className="mt-3 text-xs leading-relaxed text-white/60">
+        Ces indications sont fournies à titre informatif et ne constituent pas un diagnostic médical.
+      </p>
+    </Etape>
   );
 }
