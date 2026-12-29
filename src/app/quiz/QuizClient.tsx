@@ -78,10 +78,9 @@ export default function QuizClient() {
   const fromCompanion = from === "companion";
   const isModify = fromAccount || fromParcours || fromCompanion;
   const exit = fromAccount ? "/account?tab=objectifs" : fromParcours ? "/parcours" : fromCompanion ? "/home" : "/profile";
-  /** La question du genre (étape 0) n'est posée qu'au premier passage. */
-  const firstStep = isModify ? 1 : 0;
   const { value: stepParam, open: openStep, close: closeStep } = useUrlStep("etape");
-  const currentStep = Math.min(11, Math.max(firstStep, Number(stepParam) || 0));
+  /** Pour modifier : un seul écran, le choix des péchés. Le questionnaire complet ne sert qu'au premier passage. */
+  const currentStep = isModify ? 1 : Math.min(11, Math.max(0, Number(stepParam) || 0));
   const [selectedDomains, setSelectedDomains] = useState<string[]>([]);
   const [answers, setAnswers] = useState<Record<string, string | string[]>>({});
   const [tempMultiSelect, setTempMultiSelect] = useState<string[]>([]);
@@ -99,7 +98,7 @@ export default function QuizClient() {
 
   // Reprend les réponses en cours (page rechargée, retour depuis l'analyse), sinon celles du compte à modifier.
   useEffect(() => {
-    const draft = stepParam || !isModify ? readQuizDraft(from) : null;
+    const draft = isModify ? null : readQuizDraft(from);
     const saved = isModify ? getUser() : null;
     if (draft) {
       setSelectedDomains(draft.domains);
@@ -112,15 +111,15 @@ export default function QuizClient() {
       setFirstName(saved.name || "");
       if (saved.profileInfo?.age) setAge(String(saved.profileInfo.age));
     }
-    // Étape ouverte sans aucune réponse connue : on repart du début.
-    if (!draft && !saved && stepParam) router.replace("/quiz");
+    // Étape ouverte ou modification sans aucune réponse connue : on repart du début.
+    if (!draft && !saved && (stepParam || isModify)) router.replace("/quiz");
     setLoaded(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [from]);
 
   useEffect(() => {
-    if (loaded) saveQuizDraft(from, { domains: selectedDomains, answers, customSin: customSinDescription });
-  }, [loaded, from, selectedDomains, answers, customSinDescription]);
+    if (loaded && !isModify) saveQuizDraft(from, { domains: selectedDomains, answers, customSin: customSinDescription });
+  }, [loaded, isModify, from, selectedDomains, answers, customSinDescription]);
 
   useEffect(() => {
     if (currentStep >= 2 && currentStep <= 11) {
@@ -151,7 +150,7 @@ export default function QuizClient() {
       const next = prev.includes(domain) ? prev.filter((d) => d !== domain) : [...prev, domain];
       if (!next.includes("Autre / je ne sais pas encore")) {
         setCustomSinDescription("");
-        if (typeof window !== "undefined") window.localStorage.removeItem("stopharam_custom_sin");
+        if (!isModify) window.localStorage.removeItem("stopharam_custom_sin");
       }
       return next;
     });
@@ -163,6 +162,12 @@ export default function QuizClient() {
     if (hasAutre && !customSinDescription.trim()) return;
     if (typeof window !== "undefined" && hasAutre) {
       window.localStorage.setItem("stopharam_custom_sin", customSinDescription.trim());
+    }
+    if (isModify) {
+      if (!hasAutre) window.localStorage.removeItem("stopharam_custom_sin");
+      window.localStorage.setItem("stopharam_domains", JSON.stringify(selectedDomains));
+      void handleFinishQuiz();
+      return;
     }
     saveToLocalStorage();
     openStep("2");
@@ -217,8 +222,8 @@ export default function QuizClient() {
   };
 
   const handleBack = () => {
-    if (currentStep > firstStep) closeStep(currentStep - 1 > firstStep ? String(currentStep - 1) : null);
-    else if (isModify) nav.returnTo(exit);
+    if (isModify) nav.returnTo(exit);
+    else if (currentStep > 0) closeStep(currentStep > 1 ? String(currentStep - 1) : null);
     else nav.back(exit);
   };
 
@@ -252,7 +257,8 @@ export default function QuizClient() {
           ...existingUser,
           name: (fromParcours || fromCompanion) ? existingUser.name : (profile.firstName || existingUser.name),
           selectedSins,
-          scores: { ...existingUser.scores, ...scores },
+          // Un péché gardé garde son niveau, seul un nouveau part de 50.
+          scores: { ...scores, ...existingUser.scores },
           answers: answers as Record<string, unknown>,
           profileInfo: {
             ...existingUser.profileInfo,
@@ -316,7 +322,7 @@ export default function QuizClient() {
 
   return (
     <main
-      className="min-h-screen w-full flex flex-col px-6 pt-6 pb-8 relative overflow-hidden"
+      className="min-h-screen w-full flex flex-col px-6 pt-6 pb-8 relative overflow-clip"
       style={bgStyle}
     >
       {isUpdatingPlan && (
@@ -337,15 +343,15 @@ export default function QuizClient() {
       <style dangerouslySetInnerHTML={{ __html: "@keyframes quiz-loading-bar{0%{transform:translateX(-100%)}100%{transform:translateX(400%)}}" }} />
       <div className="w-full max-w-[420px] mx-auto flex flex-col flex-1 relative z-10">
         {/* Progress bar */}
-        <div className="h-1 rounded-full bg-white/10 mb-4">
+        {!isModify && <div className="h-1 rounded-full bg-white/10 mb-4">
           <div
             className="h-full rounded-full bg-moon transition-all duration-300"
             style={{ width: `${progress}%` }}
           />
-        </div>
+        </div>}
 
         {/* Header: Back */}
-        <div className="flex items-center justify-between mb-6">
+        <div className={`flex items-center justify-between ${isModify ? "mb-3" : "mb-6"}`}>
           <button
             onClick={handleBack}
             className="text-white/80 hover:text-white focus:outline-none flex items-center gap-2"
@@ -390,9 +396,9 @@ export default function QuizClient() {
         {/* Step 1: Domains */}
         {currentStep === 1 && (
           <div className="flex-1 flex flex-col">
-            <h2 className="text-white text-xl sm:text-2xl font-bold mb-2">Sur quoi veux-tu travailler en priorité ?</h2>
-            <p className="text-white/80 text-sm mb-4">Tu peux en choisir un ou plusieurs.</p>
-            <div className="space-y-3 mb-6">
+            <h2 className="text-white text-xl sm:text-2xl font-bold mb-2">{isModify ? "Sur quoi veux-tu travailler ?" : "Sur quoi veux-tu travailler en priorité ?"}</h2>
+            <p className="text-white/80 text-sm mb-4">{isModify ? "Coche ou décoche, puis enregistre. Ton défi et tes jours sont gardés." : "Tu peux en choisir un ou plusieurs."}</p>
+            <div className={isModify ? "space-y-2 mb-4" : "space-y-3 mb-6"}>
               {DOMAINS.map((d) => (
                 <label
                   key={d}
@@ -432,14 +438,14 @@ export default function QuizClient() {
                 selectedDomains.length === 0 ||
                 (selectedDomains.includes("Autre / je ne sais pas encore") && !customSinDescription.trim())
               }
-              className={`w-full py-3.5 rounded-xl font-semibold text-base ${
+              className={`w-full py-3.5 rounded-xl font-semibold text-base ${isModify && selectedDomains.length > 0 ? "sticky bottom-4 z-10 " : ""}${
                 selectedDomains.length > 0 &&
                 (!selectedDomains.includes("Autre / je ne sais pas encore") || customSinDescription.trim())
                   ? "bg-moon text-ink hover:bg-amber-100"
                   : "bg-white/20 text-white/50 cursor-not-allowed"
               }`}
             >
-              Continuer
+              {isModify ? "Enregistrer" : "Continuer"}
             </button>
           </div>
         )}
@@ -509,7 +515,7 @@ export default function QuizClient() {
 
         {/* Annuler : uniquement pour un user déjà dans l'app (parcours, compte, companion). Pas pour le parcours onboarding (nouveau user). */}
         {isModify && (
-          <div className="mt-auto pt-6">
+          <div className="pt-3">
             <button
               type="button"
               onClick={() => nav.returnTo(exit)}

@@ -684,7 +684,7 @@ export default function AccountPage() {
             onClick={() => router.push("/quiz?from=account")}
             className="w-full rounded-xl bg-white/10 py-3.5 text-white/90 font-medium hover:bg-white/15 transition-colors border border-white/10"
           >
-            Modifier mes réponses (péchés)
+            Modifier mes objectifs
           </button>
         </section>
       )}
