@@ -26,13 +26,13 @@ export default function Clarity() {
       </Script>
     );
   }
-  // Jamais par-dessus l'aide d'urgence.
-  if (choice !== null || pathname === "/urgence") return null;
+  // En haut, pour ne jamais cacher le bouton du bas ; seulement sur les deux accueils, jamais pendant l'aide d'urgence.
+  if (choice !== null || (pathname !== "/start" && pathname !== "/home")) return null;
 
   return (
-    <div role="region" aria-label="Mesure d'audience" className="fixed inset-x-0 bottom-0 z-[110] px-4 pb-4">
-      <div className="mx-auto max-w-[420px] rounded-2xl border border-white/20 bg-card p-4 text-white shadow-xl">
-        <p className="text-sm text-white/90">
+    <div role="region" aria-label="Mesure d'audience" className="fixed inset-x-0 top-0 z-[110] px-3 pt-3">
+      <div className="mx-auto max-w-[420px] rounded-3xl bg-raised p-4 text-white shadow-xl">
+        <p className="text-[13px] leading-relaxed text-white/90">
           Tu acceptes qu&apos;on mesure l&apos;utilisation de l&apos;app pour l&apos;améliorer (Microsoft Clarity) ? Tes
           textes sont masqués.
         </p>
@@ -42,7 +42,7 @@ export default function Clarity() {
               key={v}
               type="button"
               onClick={() => decide(v)}
-              className="flex-1 rounded-xl bg-raised py-2.5 text-sm font-semibold hover:bg-white/20"
+              className="flex-1 min-h-11 rounded-2xl bg-white/10 text-sm font-semibold active:bg-white/20"
             >
               {v === "no" ? "Refuser" : "Accepter"}
             </button>
