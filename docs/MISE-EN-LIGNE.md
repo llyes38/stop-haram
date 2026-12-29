@@ -39,7 +39,7 @@ Upstash et QStash ne servent plus.
 1. SQL Editor, coller `supabase/migrations/20261229000000_notifications.sql`, puis Run. Il peut être relancé sans risque.
 2. Pour la version d'essai seulement : Vercel > Settings > Deployment Protection > « Protection Bypass for Automation », créer une clé, puis redéployer.
 
-Rien à copier : l'app donne son adresse au minuteur dès que quelqu'un enregistre un rappel. Le site en ligne remplace alors la version d'essai tout seul.
+Rien à copier : l'app donne son adresse au minuteur dès que quelqu'un de connecté ouvre l'app. Le site en ligne remplace alors la version d'essai tout seul.
 
 ## 5. Vérifier
 
@@ -50,4 +50,4 @@ Rien à copier : l'app donne son adresse au minuteur dès que quelqu'un enregist
 
 Si un rappel n'arrive pas, regarder dans Supabase :
 `select status_code, content, created from net._http_response order by created desc limit 5;`
-401 : la version d'essai refuse l'appel (clé Vercel absente ou changée). Aucune ligne : `select url, is_live from cron_targets;` est vide, il faut enregistrer un rappel dans l'app.
+401 : la version d'essai refuse l'appel (clé Vercel absente ou changée). Aucune ligne : `select url, is_live from cron_targets;` est vide, il faut ouvrir l'écran Notifications dans l'app.

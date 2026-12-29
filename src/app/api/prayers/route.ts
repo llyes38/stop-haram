@@ -18,6 +18,7 @@ export async function GET() {
     console.error("[prayers]", error.message);
     return NextResponse.json({ error: "Chargement impossible. Réessaie." }, { status: 500 });
   }
+  await registerCronTarget();
   return answer(data as PrayerPrefs | null);
 }
 
