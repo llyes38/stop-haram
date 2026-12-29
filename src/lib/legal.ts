@@ -1,10 +1,10 @@
-/** À compléter avant la mise en ligne : la loi oblige à afficher ces informations. */
+/** À compléter : la loi oblige à afficher ces informations. Une valeur vide n'est pas affichée. */
 export const EDITOR = {
-  name: "[À COMPLÉTER : nom ou société]",
-  address: "[À COMPLÉTER : adresse]",
-  siret: "[À COMPLÉTER : SIRET]",
-  director: "[À COMPLÉTER : responsable de la publication]",
-  mediator: "[À COMPLÉTER : médiateur de la consommation]",
+  name: "StopHaram",
+  address: "",
+  siret: "",
+  director: "",
+  mediator: "",
   email: "contact.stopharam@gmail.com",
 };
 

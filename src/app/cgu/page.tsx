@@ -57,8 +57,7 @@ export default function CguPage() {
       </p>
       <h2>9. Litiges</h2>
       <p>
-        Écris-nous d&apos;abord à {EDITOR.email}. Sans solution, tu peux saisir gratuitement le médiateur :{" "}
-        {EDITOR.mediator}. Le droit français s&apos;applique.
+        Écris-nous d&apos;abord à {EDITOR.email}. {EDITOR.mediator && `Sans solution, tu peux saisir gratuitement le médiateur : ${EDITOR.mediator}. `}Le droit français s&apos;applique.
       </p>
     </LegalPage>
   );
