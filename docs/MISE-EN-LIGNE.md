@@ -16,7 +16,7 @@ Upstash et QStash ne servent plus.
 1. **Webhook** vers `https://stop-haram.com/api/stripe/webhook`, avec ces événements :
    `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
    `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`.
-2. **Portail client** : l'activer, avec le changement de carte et la résiliation.
+2. **Portail client** : rien à faire, l'app le règle toute seule (carte, factures, résiliation).
 3. **Emails** : activer le rappel avant renouvellement.
 4. **Un seul abonnement par personne** : Settings > Checkout and Payment Links, activer « Limit customers to 1 subscription ». Sinon une personne abonnée mais pas connectée peut payer deux fois.
 5. **Prix** : vérifier 9,99 € par mois et 59,94 € par an. Les deux prix « offrir » sont des paiements uniques.

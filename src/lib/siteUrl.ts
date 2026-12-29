@@ -6,7 +6,6 @@ export function getSiteUrl(): string {
   }
   const url =
     process.env.NEXT_PUBLIC_SITE_URL ||
-    process.env.NEXT_PUBLIC_APP_URL ||
     "https://stop-haram.com";
   return url.replace(/\/+$/, "");
 }
