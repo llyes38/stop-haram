@@ -8,13 +8,13 @@ export default function PushPermission({ status, error, onEnable }: Props) {
 
   if (status === "subscribed") {
     return (
-      <p className="rounded-xl bg-emerald-500/15 border border-emerald-400/25 px-4 py-3 text-sm text-emerald-200">
+      <p className="rounded-xl bg-emerald-500/15 px-4 py-3 text-sm text-emerald-200">
         ✓ Cet appareil peut recevoir tes rappels.
       </p>
     );
   }
 
-  const box = "rounded-xl bg-amber-500/15 border border-amber-400/30 px-4 py-4 text-sm";
+  const box = "rounded-xl bg-raised border border-white/10 px-4 py-4 text-sm";
 
   if (status === "install") {
     return (
@@ -56,7 +56,7 @@ export default function PushPermission({ status, error, onEnable }: Props) {
       <button
         type="button"
         onClick={onEnable}
-        className="w-full rounded-xl bg-amber-500/40 border border-amber-400/50 py-3 text-amber-100 font-semibold hover:bg-amber-500/50 transition-colors"
+        className="w-full rounded-xl bg-raised py-3 text-moon font-semibold hover:brightness-110 transition-colors"
       >
         Activer les notifications
       </button>

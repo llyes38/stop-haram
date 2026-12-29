@@ -11,7 +11,7 @@ export default function StartEntreeRedirect() {
   }, [router]);
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#0a1f12]">
+    <main className="flex min-h-screen items-center justify-center bg-card">
       <p className="text-white/70 text-sm">Redirection…</p>
     </main>
   );

@@ -31,7 +31,7 @@ export default function Clarity() {
 
   return (
     <div role="region" aria-label="Mesure d'audience" className="fixed inset-x-0 bottom-0 z-[110] px-4 pb-4">
-      <div className="mx-auto max-w-[420px] rounded-2xl border border-white/20 bg-[#0a1f12] p-4 text-white shadow-xl">
+      <div className="mx-auto max-w-[420px] rounded-2xl border border-white/20 bg-card p-4 text-white shadow-xl">
         <p className="text-sm text-white/90">
           Tu acceptes qu&apos;on mesure l&apos;utilisation de l&apos;app pour l&apos;améliorer (Microsoft Clarity) ? Tes
           textes sont masqués.
@@ -42,7 +42,7 @@ export default function Clarity() {
               key={v}
               type="button"
               onClick={() => decide(v)}
-              className="flex-1 rounded-xl border border-white/30 bg-white/10 py-2.5 text-sm font-semibold hover:bg-white/20"
+              className="flex-1 rounded-xl bg-raised py-2.5 text-sm font-semibold hover:bg-white/20"
             >
               {v === "no" ? "Refuser" : "Accepter"}
             </button>

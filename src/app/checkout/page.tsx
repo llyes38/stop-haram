@@ -15,16 +15,16 @@ type Plan = "monthly" | "annual";
 
 function SlideCommunity() {
   return (
-    <div className="w-full h-full min-h-[320px] rounded-2xl bg-gradient-to-b from-[#1a0a2e] to-[#0f172a] border border-white/20 flex flex-col items-center justify-center gap-4 p-6">
+    <div className="w-full h-full min-h-[320px] rounded-2xl sky border border-white/20 flex flex-col items-center justify-center gap-4 p-6">
       <div className="flex items-end gap-2">
-        <div className="w-12 h-12 rounded-full bg-emerald-500/40 border-2 border-emerald-400/60 flex items-center justify-center">
+        <div className="w-12 h-12 rounded-full bg-emerald-500/40 flex items-center justify-center">
           <svg className="w-6 h-6 text-emerald-300" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
         </div>
-        <div className="w-10 h-10 rounded-full bg-violet-500/40 border-2 border-violet-400/60 flex items-center justify-center -ml-2">
+        <div className="w-10 h-10 rounded-full bg-violet-500/40 flex items-center justify-center -ml-2">
           <svg className="w-5 h-5 text-violet-300" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>
         </div>
-        <div className="w-14 h-14 rounded-full bg-cyan-500/40 border-2 border-cyan-400/60 flex items-center justify-center -ml-2">
-          <svg className="w-7 h-7 text-cyan-300" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
+        <div className="w-14 h-14 rounded-full bg-violet-500/40 flex items-center justify-center -ml-2">
+          <svg className="w-7 h-7 text-violet-300" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
         </div>
       </div>
       <div className="flex gap-2">
@@ -40,18 +40,18 @@ function SlideCommunity() {
 
 function SlideProgress() {
   return (
-    <div className="w-full h-full min-h-[320px] rounded-2xl bg-gradient-to-b from-[#1a0a2e] to-[#0f172a] border border-white/20 flex flex-col items-center justify-center gap-4 p-6">
+    <div className="w-full h-full min-h-[320px] rounded-2xl sky border border-white/20 flex flex-col items-center justify-center gap-4 p-6">
       <div className="relative w-28 h-28">
         <svg className="w-28 h-28 -rotate-90" viewBox="0 0 36 36">
           <circle cx="18" cy="18" r="16" fill="none" stroke="rgba(255,255,255,0.15)" strokeWidth="3" />
           <circle cx="18" cy="18" r="16" fill="none" stroke="url(#ringProg)" strokeWidth="3" strokeDasharray="75 100" strokeLinecap="round" />
-          <defs><linearGradient id="ringProg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#8b5cf6" /><stop offset="100%" stopColor="#06b6d4" /></linearGradient></defs>
+          <defs><linearGradient id="ringProg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#8da5e6" /><stop offset="100%" stopColor="#6bcbaa" /></linearGradient></defs>
         </svg>
         <span className="absolute inset-0 flex items-center justify-center text-white text-2xl font-bold">90%</span>
       </div>
       <p className="text-white/90 text-sm font-semibold">Récupération · 80 jours</p>
       <div className="w-full max-w-[180px] h-2 rounded-full bg-white/15 overflow-hidden">
-        <div className="h-full w-3/4 rounded-full bg-gradient-to-r from-teal-400 to-emerald-400" />
+        <div className="h-full w-3/4 rounded-full bg-gradient-to-r from-violet-400 to-emerald-400" />
       </div>
       <p className="text-white/60 text-xs">Visualise ta progression</p>
     </div>
@@ -60,18 +60,18 @@ function SlideProgress() {
 
 function SlideStreak() {
   return (
-    <div className="w-full h-full min-h-[320px] rounded-2xl bg-gradient-to-b from-[#1a0a2e] to-[#0f172a] border border-white/20 flex flex-col items-center justify-center gap-4 p-6">
+    <div className="w-full h-full min-h-[320px] rounded-2xl sky border border-white/20 flex flex-col items-center justify-center gap-4 p-6">
       <p className="text-white/60 text-xs font-medium">L M M J V S D</p>
       <div className="flex gap-1.5">
         {[1, 2, 3, 4, 5, 6, 7].map((i) => (
-          <div key={i} className={`w-9 h-9 rounded-lg flex items-center justify-center text-sm font-semibold ${i <= 5 ? "bg-emerald-500/40 text-emerald-300 border border-emerald-400/50" : "bg-white/10 text-white/50 border border-white/10"}`}>
+          <div key={i} className={`w-9 h-9 rounded-lg flex items-center justify-center text-sm font-semibold ${i <= 5 ? "bg-emerald-500/40 text-emerald-300 border border-emerald-400/50" : "bg-raised text-white/50 "}`}>
             {i <= 5 ? "✓" : "—"}
           </div>
         ))}
       </div>
       <p className="text-white text-xl font-bold">14j 4h 23min</p>
       <p className="text-white/60 text-sm">Sans rechute</p>
-      <div className="rounded-xl bg-violet-500/20 border border-violet-400/40 px-4 py-2.5 text-center">
+      <div className="rounded-xl bg-raised px-4 py-2.5 text-center">
         <p className="text-violet-200 text-xs font-semibold">Plus de discipline</p>
         <p className="text-white/60 text-[10px]">Chaque jour compte.</p>
       </div>
@@ -81,19 +81,19 @@ function SlideStreak() {
 
 function SlideAllInOne() {
   return (
-    <div className="w-full h-full min-h-[320px] rounded-2xl bg-gradient-to-b from-[#1a0a2e] to-[#0f172a] border border-white/20 flex flex-col items-center justify-center gap-4 p-6">
+    <div className="w-full h-full min-h-[320px] rounded-2xl sky border border-white/20 flex flex-col items-center justify-center gap-4 p-6">
       <div className="grid grid-cols-2 gap-2 w-full max-w-[200px]">
         {["Rappels", "Méditation", "Suivi", "Ressources"].map((label, i) => (
-          <div key={i} className="rounded-xl bg-white/10 border border-white/15 py-3 flex flex-col items-center gap-1">
+          <div key={i} className="rounded-xl bg-raised py-3 flex flex-col items-center gap-1">
             <span className="text-white/90 text-xs font-medium">{label}</span>
             {i === 0 && <svg className="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>}
             {i === 1 && <svg className="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" /></svg>}
-            {i === 2 && <svg className="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>}
+            {i === 2 && <svg className="w-5 h-5 text-violet-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>}
             {i === 3 && <svg className="w-5 h-5 text-violet-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>}
           </div>
         ))}
       </div>
-      <div className="rounded-xl bg-violet-500/20 border border-violet-400/30 px-4 py-2 text-center w-full max-w-[200px]">
+      <div className="rounded-xl bg-raised px-4 py-2 text-center w-full max-w-[200px]">
         <p className="text-violet-200 text-xs font-semibold">Plus de sérénité</p>
         <p className="text-white/60 text-[10px]">Une seule app.</p>
       </div>
@@ -170,14 +170,7 @@ function CheckoutContent() {
   };
 
   return (
-    <main className="min-h-screen w-full flex flex-col bg-gradient-to-b from-[#1a0a2e] via-[#0f172a] to-[#050818] text-white">
-      <div className="pointer-events-none fixed inset-0 z-0" aria-hidden>
-        <span className="absolute top-[10%] left-[8%] h-1 w-1 rounded-full bg-white/40" />
-        <span className="absolute top-[20%] left-[88%] h-1.5 w-1.5 rounded-full bg-white/30" />
-        <span className="absolute top-[40%] left-[12%] h-1 w-1 rounded-full bg-white/25" />
-        <span className="absolute top-[65%] left-[82%] h-1 w-1 rounded-full bg-white/35" />
-        <span className="absolute top-[85%] left-[20%] h-1.5 w-1.5 rounded-full bg-white/20" />
-      </div>
+    <main className="min-h-screen w-full flex flex-col sky text-white">
 
       <div className="relative z-10 flex flex-col min-h-screen max-w-[420px] mx-auto w-full px-5 pt-6 pb-8">
         <header className="flex items-center justify-between mb-2">
@@ -244,7 +237,7 @@ function CheckoutContent() {
             onClick={() => setPlan("annual")}
             className={`w-full rounded-2xl border-2 px-4 py-4 text-left transition-all ${
               plan === "annual"
-                ? "border-violet-400 bg-violet-500/20"
+                ? "border-violet-400 bg-raised"
                 : "border-white/15 bg-white/5 hover:border-white/25"
             }`}
           >
@@ -271,7 +264,7 @@ function CheckoutContent() {
             onClick={() => setPlan("monthly")}
             className={`w-full rounded-2xl border-2 px-4 py-4 text-left transition-all ${
               plan === "monthly"
-                ? "border-violet-400 bg-violet-500/20"
+                ? "border-violet-400 bg-raised"
                 : "border-white/15 bg-white/5 hover:border-white/25"
             }`}
           >
@@ -307,7 +300,7 @@ function CheckoutContent() {
             type="button"
             onClick={handlePay}
             disabled={loading}
-            className="w-full rounded-2xl bg-gradient-to-r from-violet-500 to-indigo-600 py-4 text-base font-bold text-white shadow-lg hover:from-violet-600 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-violet-400/60 active:opacity-90 transition-all disabled:opacity-70"
+            className="w-full rounded-2xl bg-moon py-4 text-base font-bold text-ink hover:bg-amber-100 focus:outline-none focus:ring-2 focus:ring-violet-400/60 active:opacity-90 transition-all disabled:opacity-70"
           >
             {loading
               ? "Redirection…"

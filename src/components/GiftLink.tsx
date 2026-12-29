@@ -13,7 +13,7 @@ export default function GiftLink({ url }: { url: string }) {
         Envoie ce lien à ton proche : il active l&apos;offre sur son téléphone. Le lien ne marche qu&apos;une fois. Garde-le
         bien.
       </p>
-      <p className="rounded-xl bg-white/10 border border-white/20 px-3 py-2 mb-4 break-all text-white/90 text-xs">{url}</p>
+      <p className="rounded-xl bg-raised px-3 py-2 mb-4 break-all text-white/90 text-xs">{url}</p>
       <button
         type="button"
         onClick={async () => {
@@ -22,9 +22,9 @@ export default function GiftLink({ url }: { url: string }) {
             setTimeout(() => setCopied(false), 2000);
           }
         }}
-        className="w-full rounded-xl bg-emerald-500/40 border border-emerald-400/50 py-3 text-emerald-100 font-semibold text-sm"
+        className="w-full rounded-xl bg-emerald-500/40 py-3 text-emerald-100 font-semibold text-sm"
       >
-        {copied ? "Copié ✅" : "Copier le lien"}
+        {copied ? "Copié" : "Copier le lien"}
       </button>
     </div>
   );

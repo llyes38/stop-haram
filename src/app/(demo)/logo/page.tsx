@@ -4,7 +4,7 @@ import StopHaramLogo from "@/components/brand/StopHaramLogo";
 
 export default function LogoDemoPage() {
   return (
-    <div className="min-h-screen w-full bg-gradient-to-b from-[#0a1f12] via-[#0d2818] to-[#0a1c2e] text-white px-6 py-12 max-w-[420px] mx-auto">
+    <div className="min-h-screen w-full sky text-white px-6 py-12 max-w-[420px] mx-auto">
       <h1 className="text-lg font-semibold text-emerald-200/90 mb-2">Logo StopHaram — Cas 1 (texte)</h1>
       <p className="text-white/60 text-sm mb-10">Variant dark, fond dégradé sombre.</p>
 

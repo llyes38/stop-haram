@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useNav } from "@/lib/nav";
@@ -20,55 +21,55 @@ const OBJECTIVES: Objective[] = [
     id: "serenite",
     label: "Plus de sérénité au quotidien",
     icon: "☀️",
-    color: "bg-cyan-500/20 border-cyan-400/40",
-    ring: "ring-cyan-400/50",
-    fill: "bg-cyan-500",
+    color: "bg-card border-transparent",
+    ring: "ring-moon",
+    fill: "bg-moon",
   },
   {
     id: "discipline",
     label: "Plus de discipline personnelle",
     icon: "📋",
-    color: "bg-emerald-600/20 border-emerald-500/40",
-    ring: "ring-emerald-500/50",
-    fill: "bg-emerald-600",
+    color: "bg-card border-transparent",
+    ring: "ring-moon",
+    fill: "bg-moon",
   },
   {
     id: "rechutes",
     label: "Moins de rechutes",
     icon: "🛡️",
-    color: "bg-teal-500/20 border-teal-400/40",
-    ring: "ring-teal-400/50",
-    fill: "bg-teal-500",
+    color: "bg-card border-transparent",
+    ring: "ring-moon",
+    fill: "bg-moon",
   },
   {
     id: "culpabilite",
     label: "Moins de culpabilité",
     icon: "💚",
-    color: "bg-violet-500/20 border-violet-400/40",
-    ring: "ring-violet-400/50",
-    fill: "bg-violet-500",
+    color: "bg-card border-transparent",
+    ring: "ring-moon",
+    fill: "bg-moon",
   },
   {
     id: "estime",
     label: "Meilleure estime de soi",
     icon: "✨",
-    color: "bg-amber-500/20 border-amber-400/40",
-    ring: "ring-amber-400/50",
-    fill: "bg-amber-500",
+    color: "bg-card border-transparent",
+    ring: "ring-moon",
+    fill: "bg-moon",
   },
   {
     id: "baraka",
     label: "Plus de baraka dans ton temps",
     icon: "🕋",
-    color: "bg-lime-600/20 border-lime-500/40",
-    ring: "ring-lime-500/50",
-    fill: "bg-lime-600",
+    color: "bg-card border-transparent",
+    ring: "ring-moon",
+    fill: "bg-moon",
   },
 ];
 
 const bgStyle = {
   background:
-    "linear-gradient(to bottom, #0a1628 0%, #0d1f35 25%, #0f2438 50%, #0d2835 75%, #0a1c2e 100%)",
+    "var(--sky)",
 };
 
 export default function ObjectivesPage() {
@@ -115,25 +116,13 @@ export default function ObjectivesPage() {
       className="relative flex min-h-screen w-full flex-col overflow-hidden"
       style={bgStyle}
     >
-      {/* Texture étoiles */}
-      <div className="pointer-events-none absolute inset-0" aria-hidden>
-        <span className="absolute top-[10%] left-[8%] h-1 w-1 rounded-full bg-white/35" />
-        <span className="absolute top-[15%] left-[85%] h-1 w-1 rounded-full bg-white/30" />
-        <span className="absolute top-[28%] left-[18%] h-1.5 w-1.5 rounded-full bg-white/30" />
-        <span className="absolute top-[6%] left-[52%] h-1 w-1 rounded-full bg-white/25" />
-        <span className="absolute top-[24%] left-[92%] h-1 w-1 rounded-full bg-white/28" />
-        <span className="absolute top-[45%] left-[5%] h-1 w-1 rounded-full bg-white/20" />
-        <span className="absolute top-[55%] left-[88%] h-1 w-1 rounded-full bg-white/22" />
-        <span className="absolute top-[72%] left-[12%] h-1 w-1 rounded-full bg-white/25" />
-        <span className="absolute top-[80%] left-[78%] h-1.5 w-1.5 rounded-full bg-white/28" />
-      </div>
 
       {/* Header */}
       <header className="relative z-10 flex min-h-[56px] w-full max-w-[420px] items-center gap-3 px-4 py-3 mx-auto">
         <button
           type="button"
           onClick={() => nav.back("/testimonials")}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/10 text-white transition-colors hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white/50"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-raised text-white transition-colors hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white/50"
           aria-label="Retour"
         >
           <svg
@@ -175,7 +164,7 @@ export default function ObjectivesPage() {
                 className={`flex w-full items-center gap-4 rounded-2xl border px-4 py-3.5 text-left transition-all ${obj.color} ${isSelected ? `ring-2 ${obj.ring}` : "hover:border-white/30"}`}
               >
                 <span className="text-2xl" aria-hidden>
-                  {obj.icon}
+                  <Icon e={obj.icon} className="h-7 w-7 text-moon" />
                 </span>
                 <span className="flex-1 font-medium text-white">
                   {obj.label}
@@ -192,7 +181,7 @@ export default function ObjectivesPage() {
                       height="14"
                       viewBox="0 0 24 24"
                       fill="none"
-                      stroke="white"
+                      stroke="#1a2134"
                       strokeWidth="3"
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -208,11 +197,11 @@ export default function ObjectivesPage() {
       </div>
 
       {/* CTA fixe */}
-      <div className="relative z-10 flex w-full justify-center border-t border-white/10 bg-gradient-to-t from-[#0a1628] to-transparent px-4 py-4">
+      <div className="relative z-10 flex w-full justify-center border-t border-white/10 bg-gradient-to-t from-night to-transparent px-4 py-4">
         <button
           type="button"
           onClick={handleFollow}
-          className="flex w-full max-w-[320px] items-center justify-center rounded-2xl bg-white py-3.5 text-base font-semibold text-gray-900 shadow-lg transition-colors hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-white/50 active:bg-gray-200"
+          className="flex w-full max-w-[320px] items-center justify-center rounded-2xl bg-moon py-3.5 text-base font-semibold text-ink shadow-lg transition-colors hover:bg-amber-100 focus:outline-none focus:ring-2 focus:ring-white/50 active:bg-amber-300"
         >
           Suivre ces bénéfices
         </button>

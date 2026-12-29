@@ -6,22 +6,8 @@ import { useNav } from "@/lib/nav";
 
 const bgStyle = {
   background:
-    "linear-gradient(to bottom, #0a1f12 0%, #0d2818 30%, #0f2d22 60%, #0d2435 85%, #0a1c2e 100%)",
+    "var(--sky)",
 };
-
-const stars = (
-  <div className="absolute inset-0 pointer-events-none" aria-hidden>
-    <span className="absolute top-[12%] left-[10%] w-1 h-1 rounded-full bg-white/40" />
-    <span className="absolute top-[18%] left-[78%] w-1 h-1 rounded-full bg-white/30" />
-    <span className="absolute top-[25%] left-[22%] w-1.5 h-1.5 rounded-full bg-white/35" />
-    <span className="absolute top-[8%] left-[55%] w-1 h-1 rounded-full bg-white/25" />
-    <span className="absolute top-[22%] left-[88%] w-1 h-1 rounded-full bg-white/30" />
-    <span className="absolute top-[35%] left-[65%] w-1 h-1 rounded-full bg-white/30" />
-    <span className="absolute top-[45%] left-[15%] w-1 h-1 rounded-full bg-white/25" />
-    <span className="absolute top-[55%] left-[80%] w-1 h-1 rounded-full bg-white/30" />
-    <span className="absolute top-[65%] left-[25%] w-1 h-1 rounded-full bg-white/25" />
-  </div>
-);
 
 const SYMPTOMS = [
   {
@@ -115,7 +101,6 @@ export default function SymptomsPage() {
       className="min-h-screen w-full flex flex-col px-6 pt-10 pb-24 relative overflow-hidden"
       style={bgStyle}
     >
-      {stars}
 
       <div className="w-full max-w-[420px] mx-auto flex flex-col flex-1 relative z-10">
         {/* Header */}
@@ -142,7 +127,7 @@ export default function SymptomsPage() {
         </div>
 
         {/* Bandeau intro */}
-        <div className="bg-orange-500/90 rounded-2xl p-4 mb-6">
+        <div className="bg-card rounded-2xl p-4 mb-6">
           <p className="text-white text-base font-medium leading-relaxed">
             Face à un péché ou une mauvaise habitude, des signes apparaissent souvent
             : fatigue, culpabilité, isolement… Parmi la liste ci-dessous, coche ceux
@@ -170,7 +155,7 @@ export default function SymptomsPage() {
                     onClick={() => toggleSymptom(item.id)}
                     className={`w-full text-left px-4 py-3.5 rounded-xl border-2 transition-all duration-200 flex items-center gap-3 ${
                       isSelected
-                        ? "bg-orange-500/30 border-orange-400/60 text-white"
+                        ? "bg-raised border-moon/60 text-white"
                         : "bg-white/5 border-white/20 text-white/90 hover:border-white/40 hover:bg-white/10"
                     }`}
                   >
@@ -178,7 +163,7 @@ export default function SymptomsPage() {
                     <div
                       className={`flex-shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center ${
                         isSelected
-                          ? "bg-orange-500 border-orange-500"
+                          ? "bg-moon border-moon text-ink"
                           : "border-white/40 bg-transparent"
                       }`}
                     >
@@ -188,7 +173,7 @@ export default function SymptomsPage() {
                           height="14"
                           viewBox="0 0 24 24"
                           fill="none"
-                          stroke="white"
+                          stroke="currentColor"
                           strokeWidth="3"
                           strokeLinecap="round"
                           strokeLinejoin="round"
@@ -213,7 +198,7 @@ export default function SymptomsPage() {
       </div>
 
         {/* CTA Sticky en bas */}
-      <div className="fixed bottom-0 left-0 right-0 bg-gradient-to-t from-[#0a1f12] from-80% to-transparent pt-10 pb-6 px-6 z-20">
+      <div className="fixed bottom-0 left-0 right-0 bg-gradient-to-t from-night from-80% to-transparent pt-10 pb-6 px-6 z-20">
         <div className="w-full max-w-[420px] mx-auto">
           {selectedSymptoms.length === 0 ? (
             <p className="text-amber-300/90 text-sm text-center mb-3">
@@ -227,7 +212,7 @@ export default function SymptomsPage() {
           <button
             onClick={handleContinue}
             disabled={selectedSymptoms.length === 0}
-            className="w-full py-3.5 rounded-2xl bg-orange-500 text-white font-semibold text-base shadow-lg hover:bg-orange-600 active:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-orange-400/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-orange-500"
+            className="w-full py-3.5 rounded-2xl bg-moon text-ink font-semibold text-base hover:bg-amber-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-red-500"
           >
             Rebooster ma foi
           </button>

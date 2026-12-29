@@ -35,21 +35,21 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   if (!ready) {
     return (
-      <div className="min-h-screen w-full flex items-center justify-center bg-gradient-to-b from-[#0a1f12] via-[#0d2818] to-[#0a1c2e]">
+      <div className="min-h-screen w-full flex items-center justify-center sky">
         <p className="text-white/70 text-sm">Chargement…</p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen w-full flex flex-col bg-gradient-to-b from-[#0a1f12] via-[#0d2818] to-[#0a1c2e]">
+    <div className="min-h-screen w-full flex flex-col sky">
       <FlyingPoint targetRef={badgeRef} />
       <main className="flex-1 min-h-0 w-full max-w-[420px] mx-auto pb-20 overflow-y-auto overflow-x-hidden">
         {access.paymentIssue && (
           <button
             type="button"
             onClick={() => router.push("/account")}
-            className="mx-4 mt-3 rounded-xl bg-amber-500/15 border border-amber-400/30 px-4 py-3 text-left text-amber-200 text-sm"
+            className="mx-4 mt-3 rounded-xl bg-raised px-4 py-3 text-left text-amber-200 text-sm"
           >
             Ton dernier paiement n&apos;est pas passé. Mets à jour ta carte dans Compte pour garder ton accès.
           </button>

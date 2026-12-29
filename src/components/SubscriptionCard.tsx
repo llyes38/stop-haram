@@ -43,14 +43,14 @@ export default function SubscriptionCard() {
   };
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/[0.06] px-4 py-3">
+    <div className="rounded-3xl bg-card px-4 py-3">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-[15px] font-semibold">{isGift ? "Accès offert" : access.plan === "annual" ? "Abonnement annuel" : "Abonnement mensuel"}</h2>
           {detail && <p className={`text-xs ${access.paymentIssue ? "text-amber-200" : "text-white/70"}`}>{detail}</p>}
         </div>
         {!isGift && (
-          <button type="button" disabled={busy} onClick={() => void openPortal()} className="min-h-10 shrink-0 rounded-xl bg-white/10 px-3 text-xs font-semibold disabled:opacity-60">
+          <button type="button" disabled={busy} onClick={() => void openPortal()} className="min-h-10 shrink-0 rounded-full bg-raised px-4 text-xs font-semibold disabled:opacity-60">
             {busy ? "Ouverture…" : access.cancelAtPeriodEnd ? "Gérer" : "Gérer ou résilier"}
           </button>
         )}

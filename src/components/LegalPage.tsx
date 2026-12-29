@@ -4,7 +4,7 @@ import { LEGAL_UPDATED } from "@/lib/legal";
 
 export default function LegalPage({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <main className="min-h-screen bg-gradient-to-b from-[#0a1f12] via-[#0d2818] to-[#0a1c2e] text-white">
+    <main className="min-h-screen sky text-white">
       <div className="mx-auto w-full max-w-[640px] px-6 pt-10 pb-16">
         <BackButton fallback="/start" />
         <h1 className="mt-6 text-2xl font-bold">{title}</h1>

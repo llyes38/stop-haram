@@ -60,7 +60,7 @@ export default function ShareCard({
   };
 
   return (
-    <div className={title ? "rounded-2xl bg-white/5 border border-white/10 px-5 py-4 max-w-[420px]" : ""}>
+    <div className={title ? "rounded-2xl bg-card px-5 py-4 max-w-[420px]" : ""}>
       {title && <h3 className="text-white font-semibold text-base mb-2">{title}</h3>}
       <p className="text-white/85 text-sm leading-relaxed mb-4">{description}</p>
 
@@ -70,7 +70,7 @@ export default function ShareCard({
             <button
               type="button"
               onClick={handlePrimary}
-              className="w-full rounded-xl bg-emerald-500/30 border border-emerald-400/50 py-3 text-emerald-200 font-semibold text-sm hover:bg-emerald-500/40 transition-colors"
+              className="w-full rounded-xl bg-raised py-3 text-moon font-semibold text-sm hover:brightness-110 transition-colors"
             >
               {primaryLabel}
             </button>
@@ -78,14 +78,14 @@ export default function ShareCard({
               <button
                 type="button"
                 onClick={handleCopyMessage}
-                className="flex-1 rounded-xl border border-white/20 bg-white/5 py-2.5 text-white/80 text-sm font-medium hover:bg-white/10 transition-colors"
+                className="flex-1 rounded-xl bg-raised py-2.5 text-white/80 text-sm font-medium hover:bg-white/10 transition-colors"
               >
                 {secondaryLabel}
               </button>
               <button
                 type="button"
                 onClick={handleCopyLink}
-                className="flex-1 rounded-xl border border-white/20 bg-white/5 py-2.5 text-white/80 text-sm font-medium hover:bg-white/10 transition-colors"
+                className="flex-1 rounded-xl bg-raised py-2.5 text-white/80 text-sm font-medium hover:bg-white/10 transition-colors"
               >
                 {copyLinkLabel}
               </button>
@@ -96,14 +96,14 @@ export default function ShareCard({
             <button
               type="button"
               onClick={handleCopyMessage}
-              className="flex-1 rounded-xl bg-emerald-500/30 border border-emerald-400/50 py-3 text-emerald-200 font-semibold text-sm hover:bg-emerald-500/40 transition-colors"
+              className="flex-1 rounded-xl bg-raised py-3 text-moon font-semibold text-sm hover:brightness-110 transition-colors"
             >
               {secondaryLabel}
             </button>
             <button
               type="button"
               onClick={handleCopyLink}
-              className="flex-1 rounded-xl border border-white/20 bg-white/5 py-3 text-white/80 text-sm font-medium hover:bg-white/10 transition-colors"
+              className="flex-1 rounded-xl bg-raised py-3 text-white/80 text-sm font-medium hover:bg-white/10 transition-colors"
             >
               {copyLinkLabel}
             </button>
@@ -117,7 +117,7 @@ export default function ShareCard({
           role="status"
           aria-live="polite"
         >
-          Copié ✅
+          Copié
         </div>
       )}
     </div>

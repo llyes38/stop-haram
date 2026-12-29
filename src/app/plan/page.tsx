@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import { useEffect, useState } from "react";
 import BackButton from "@/components/BackButton";
 import { useRouter } from "next/navigation";
@@ -73,7 +74,7 @@ export default function PlanPage() {
 
   return (
     <main
-      className="min-h-screen w-full flex flex-col items-center bg-gradient-to-b from-[#0b1f3a] via-[#050818] to-black text-white px-5 py-8"
+      className="min-h-screen w-full flex flex-col items-center sky text-white px-5 py-8"
     >
       <style dangerouslySetInnerHTML={{ __html: `
         @keyframes plan-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
@@ -81,14 +82,6 @@ export default function PlanPage() {
         .plan-logo-float { animation: plan-float 3s ease-in-out infinite; }
         .plan-logo-pulse { animation: plan-pulse 2.5s ease-in-out infinite; }
       `}} />
-      {/* Texture légère d'étoiles */}
-      <div className="pointer-events-none fixed inset-0 z-0" aria-hidden>
-        <span className="absolute top-[10%] left-[8%] h-1 w-1 rounded-full bg-white/40" />
-        <span className="absolute top-[18%] left-[80%] h-1 w-1 rounded-full bg-white/30" />
-        <span className="absolute top-[30%] left-[20%] h-1.5 w-1.5 rounded-full bg-white/25" />
-        <span className="absolute top-[55%] left-[12%] h-1 w-1 rounded-full bg-white/20" />
-        <span className="absolute top-[70%] left-[75%] h-1.5 w-1.5 rounded-full bg-white/30" />
-      </div>
 
       <div className="relative z-10 w-full max-w-[420px] flex flex-col gap-8 pb-8">
         <div className="absolute left-0 top-0 z-10">
@@ -96,7 +89,7 @@ export default function PlanPage() {
         </div>
         {/* SECTION 1 – HEADER */}
         <section className="flex flex-col items-center text-center gap-3 mt-4">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/20 border border-emerald-400/60 text-emerald-300">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300">
             <svg
               width="26"
               height="26"
@@ -116,22 +109,22 @@ export default function PlanPage() {
           <p className="text-sm text-white/80">
             Bismillah. Tu as fait un pas sincère. Ce pas compte.
           </p>
-          <p className="mt-3 px-4 py-3 rounded-xl bg-amber-500/20 border border-amber-400/40 text-sm font-semibold text-amber-100 text-center">
+          <p className="mt-3 px-4 py-3 rounded-xl bg-raised text-sm font-semibold text-amber-100 text-center">
             Ton plan est établi selon la science islamique, le Coran et la Sunna.
           </p>
         </section>
 
         {/* SECTION 2 – OBJECTIF */}
-        <section className="rounded-2xl bg-white/5 border border-white/10 px-4 py-4 space-y-3">
+        <section className="rounded-2xl bg-card px-4 py-4 space-y-3">
           <div className="flex justify-center plan-logo-pulse">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500/20 text-amber-300">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-raised text-amber-300">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
             </div>
           </div>
           <p className="text-sm text-white/85 text-center">
             Tu reprends le contrôle d’ici :
           </p>
-          <div className="inline-flex items-center justify-center rounded-full bg-white text-gray-900 px-4 py-2 font-semibold text-sm">
+          <div className="inline-flex items-center justify-center rounded-full bg-moon text-ink px-4 py-2 font-semibold text-sm">
             {objectiveDate}
           </div>
           <p className="text-xs text-white/70 leading-relaxed">
@@ -144,7 +137,7 @@ export default function PlanPage() {
         {/* SECTION 3 – PROMESSE PRINCIPALE */}
         <section className="space-y-3">
           <div className="flex justify-center plan-logo-float">
-            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-violet-500/20 text-violet-300 text-2xl">✨</div>
+            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-raised text-violet-300 text-2xl"><Icon e="✨" className="h-7 w-7 text-moon" /></div>
           </div>
           <h2 className="text-xl font-semibold text-center">
             Deviens la meilleure version de toi-même avec StopHaram
@@ -162,14 +155,14 @@ export default function PlanPage() {
         {/* SECTION 4 – MAÎTRISE DE SOI (logo animé + icônes) */}
         <section className="space-y-4">
           <div className="flex flex-col items-center gap-3">
-            <div className="plan-logo-float flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-teal-500/30 to-violet-500/30 border border-white/15 text-3xl" aria-hidden>
-              🧘
+            <div className="plan-logo-float flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-violet-500/30 to-violet-500/30 border border-white/15 text-3xl" aria-hidden>
+              <Icon e="🧘" />
             </div>
             <h3 className="text-lg font-semibold text-center">La maîtrise de soi</h3>
           </div>
           <ul className="space-y-3">
             {[
-              { text: "Construis une maîtrise de toi, même quand tu es seul", color: "bg-blue-500", icon: "padlock" },
+              { text: "Construis une maîtrise de toi, même quand tu es seul", color: "bg-violet-500", icon: "padlock" },
               { text: "Deviens plus confiant, sans arrogance", color: "bg-violet-500", icon: "person" },
               { text: "Remplis tes journées de fierté plutôt que de regret", color: "bg-amber-500", icon: "smiley" },
             ].map(({ text, color, icon }) => (
@@ -189,7 +182,7 @@ export default function PlanPage() {
               </li>
             ))}
           </ul>
-          <div className="mt-2 rounded-2xl bg-white/5 border border-white/10 px-4 py-3">
+          <div className="mt-2 rounded-2xl bg-card px-4 py-3">
             <p className="text-xs italic text-white/80 leading-relaxed">
               « La vraie force n’est pas de vaincre les autres,
               mais de se maîtriser au moment de la tentation. »
@@ -205,7 +198,7 @@ export default function PlanPage() {
             </div>
             <h3 className="text-sm font-semibold text-white/90">Témoignage</h3>
           </div>
-          <div className="rounded-2xl bg-white/5 border border-white/10 px-4 py-4">
+          <div className="rounded-2xl bg-card px-4 py-4">
             <p className="text-sm text-white/90 leading-relaxed mb-3">
               « Tout ce temps, mon anxiété venait de la honte silencieuse.
               Aujourd’hui, je veux reprendre le contrôle. »
@@ -237,7 +230,7 @@ export default function PlanPage() {
         {/* SECTION 8 – CONTENU DU PLAN */}
         <section className="space-y-3">
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-teal-500/20 text-teal-300">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-raised text-violet-300">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
             </div>
             <h3 className="text-sm font-semibold text-white/90">
@@ -269,14 +262,14 @@ export default function PlanPage() {
         {/* SECTION 9 – OFFRE EXCLUSIVE + CTA PAYANT + SECTION 10 – FOOTER (en bas après scroll) */}
         <section className="space-y-3 pt-4 pb-8">
           {/* Offre exclusive style Quittr */}
-          <div className="rounded-2xl border-2 border-amber-400/60 bg-gradient-to-br from-amber-500/20 to-amber-600/10 px-4 py-3 text-center">
+          <div className="rounded-2xl border-2 border-white/10 bg-gradient-to-br from-amber-500/20 to-amber-600/10 px-4 py-3 text-center">
             <p className="text-sm font-semibold text-amber-200">
               -50 % sur l&apos;abonnement annuel
             </p>
             <button
               type="button"
               onClick={handleBismillah}
-              className="mt-2 w-full rounded-xl bg-amber-400 py-3 text-base font-semibold text-gray-900 shadow-lg hover:bg-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-400/60 active:bg-amber-500 transition-colors"
+              className="mt-2 w-full rounded-xl bg-amber-400 py-3 text-base font-semibold text-ink shadow-lg hover:bg-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-400/60 active:bg-amber-500 transition-colors"
             >
               Bismillah
             </button>
@@ -284,7 +277,7 @@ export default function PlanPage() {
           <button
             type="button"
             onClick={handleUnlock}
-            className="w-full rounded-2xl bg-white py-3.5 text-base font-semibold text-gray-900 shadow-lg hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-white/60 active:bg-gray-200 transition-colors"
+            className="w-full rounded-2xl bg-moon py-3.5 text-base font-semibold text-ink shadow-lg hover:bg-amber-100 focus:outline-none focus:ring-2 focus:ring-white/60 active:bg-amber-300 transition-colors"
           >
             Débloquer mon parcours
           </button>

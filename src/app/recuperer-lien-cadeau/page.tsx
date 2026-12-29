@@ -38,7 +38,7 @@ export default function RecupererLienCadeauPage() {
   };
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-[#0a1f12] to-[#0a1c2e] text-white">
+    <main className="min-h-screen sky text-white">
       <div className="mx-auto flex min-h-screen w-full max-w-[420px] flex-col items-center justify-center px-6 py-12">
         <StopHaramLogo size={100} variant="dark" className="block mb-6" />
         <h1 className="text-xl font-bold mb-4">Récupérer le lien cadeau</h1>
@@ -58,12 +58,12 @@ export default function RecupererLienCadeauPage() {
                 onChange={(e) => setInput(e.target.value)}
                 aria-label="Adresse de la page de confirmation"
                 placeholder="https://stop-haram.com/success?session_id=cs_..."
-                className="w-full rounded-xl bg-white/10 border border-white/20 px-4 py-3 text-white placeholder-white/40 text-sm"
+                className="w-full rounded-xl bg-raised px-4 py-3 text-white placeholder-white/40 text-sm"
               />
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-xl bg-emerald-500/40 border border-emerald-400/50 py-3 text-emerald-100 font-semibold text-sm hover:bg-emerald-500/50 disabled:opacity-70"
+                className="w-full rounded-xl bg-raised py-3 text-moon font-semibold text-sm hover:brightness-110 disabled:opacity-70"
               >
                 {loading ? "Recherche…" : "Récupérer le lien"}
               </button>

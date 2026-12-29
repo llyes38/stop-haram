@@ -31,17 +31,9 @@ export default function SummaryPage() {
       className="min-h-screen w-full flex flex-col px-6 pt-10 pb-8 relative overflow-hidden"
       style={{
         background:
-          "linear-gradient(to bottom, #0a1f12 0%, #0d2818 30%, #0f2d22 60%, #0d2435 85%, #0a1c2e 100%)",
+          "var(--sky)",
       }}
     >
-      {/* Légères étoiles en arrière-plan */}
-      <div className="absolute inset-0 pointer-events-none" aria-hidden>
-        <span className="absolute top-[12%] left-[10%] w-1 h-1 rounded-full bg-white/40" />
-        <span className="absolute top-[18%] left-[78%] w-1 h-1 rounded-full bg-white/30" />
-        <span className="absolute top-[25%] left-[22%] w-1.5 h-1.5 rounded-full bg-white/35" />
-        <span className="absolute top-[8%] left-[55%] w-1 h-1 rounded-full bg-white/25" />
-        <span className="absolute top-[22%] left-[88%] w-1 h-1 rounded-full bg-white/30" />
-      </div>
 
       <div className="w-full max-w-[420px] mx-auto flex flex-col flex-1 relative z-10">
         <h1 className="text-white text-2xl sm:text-3xl font-bold text-left mb-8">
@@ -125,7 +117,7 @@ export default function SummaryPage() {
 
         <Link
           href="/"
-          className="w-full py-3.5 rounded-xl bg-white text-gray-900 font-semibold text-base shadow-lg hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-white/50 transition-colors text-center block"
+          className="w-full py-3.5 rounded-xl bg-moon text-ink font-semibold text-base shadow-lg hover:bg-amber-100 focus:outline-none focus:ring-2 focus:ring-white/50 transition-colors text-center block"
         >
           Revenir à l&apos;accueil
         </Link>

@@ -82,7 +82,7 @@ export default function InstallPrompt() {
       />
 
       <div
-        className="relative w-full max-w-[420px] overflow-hidden rounded-2xl border border-white/20 bg-[#0a1f12] shadow-xl"
+        className="relative w-full max-w-[420px] overflow-hidden rounded-2xl border border-white/20 bg-card shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="max-h-[70vh] overflow-y-auto overscroll-contain px-5 py-5">
@@ -90,7 +90,7 @@ export default function InstallPrompt() {
             id="install-prompt-title"
             className="text-lg font-bold text-white"
           >
-            📲 Installer StopHaram
+            Installer StopHaram
           </h2>
           <p
             id="install-prompt-desc"
@@ -102,7 +102,7 @@ export default function InstallPrompt() {
           </p>
 
           {device === "iphone" && (
-            <div className="mt-4 rounded-xl bg-white/5 border border-white/10 px-4 py-3">
+            <div className="mt-4 rounded-xl bg-card px-4 py-3">
               <p className="text-sm font-semibold text-white">Sur iPhone :</p>
               <ol className="mt-2 list-decimal list-inside space-y-1.5 text-sm text-white/90">
                 <li>Ouvre cette page avec Safari</li>
@@ -113,7 +113,7 @@ export default function InstallPrompt() {
           )}
 
           {device === "android" && (
-            <div className="mt-4 rounded-xl bg-white/5 border border-white/10 px-4 py-3">
+            <div className="mt-4 rounded-xl bg-card px-4 py-3">
               <p className="text-sm font-semibold text-white">Sur Android :</p>
               <p className="mt-2 text-sm leading-relaxed text-white/90">
                 Appuie sur « Installer l&apos;application » quand Chrome le propose
@@ -123,7 +123,7 @@ export default function InstallPrompt() {
           )}
 
           {device === null && (
-            <div className="mt-4 space-y-3 rounded-xl bg-white/5 border border-white/10 px-4 py-3">
+            <div className="mt-4 space-y-3 rounded-xl bg-card px-4 py-3">
               <div>
                 <p className="text-sm font-semibold text-white">Sur iPhone :</p>
                 <ol className="mt-1.5 list-decimal list-inside space-y-1 text-sm text-white/90">
@@ -163,14 +163,14 @@ export default function InstallPrompt() {
           <button
             type="button"
             onClick={handleDismiss}
-            className="w-full rounded-xl bg-emerald-500/30 border border-emerald-400/50 py-3.5 text-base font-semibold text-emerald-200 transition-colors hover:bg-emerald-500/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/50"
+            className="w-full rounded-xl bg-raised py-3.5 text-base font-semibold text-moon transition-colors hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-emerald-400/50"
           >
             J&apos;ai compris
           </button>
           <button
             type="button"
             onClick={handleDismiss}
-            className="w-full rounded-xl border border-white/20 bg-white/5 py-2.5 text-sm font-medium text-white/80 transition-colors hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white/30"
+            className="w-full rounded-xl bg-raised py-2.5 text-sm font-medium text-white/80 transition-colors hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white/30"
           >
             Comment installer
           </button>

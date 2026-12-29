@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
+import Icon from "@/components/Icon";
 
 /** Petits éléments communs à tous les écrans : mêmes cartes, mêmes onglets, mêmes fenêtres. */
-export const CARD = "rounded-2xl bg-white/[0.06] border border-white/10";
-export const BTN = "w-full min-h-12 rounded-2xl bg-emerald-500 px-4 text-[#04210f] font-bold active:scale-[0.98] transition disabled:opacity-50";
-export const BTN_SOFT = "w-full min-h-11 rounded-2xl bg-white/10 px-4 text-white/90 text-sm font-semibold active:bg-white/20 transition disabled:opacity-50";
+export const CARD = "rounded-3xl bg-card";
+export const BTN = "w-full min-h-[52px] rounded-2xl bg-moon px-4 text-ink font-semibold active:scale-[0.98] transition disabled:opacity-50";
+export const BTN_SOFT = "w-full min-h-12 rounded-2xl bg-raised px-4 text-white/90 text-sm font-medium active:brightness-125 transition disabled:opacity-50";
 
 /** Fenêtre qui monte du bas de l'écran. Se ferme avec la croix, en touchant à côté, ou avec le retour du téléphone. */
 export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
@@ -26,7 +27,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
     };
   }, []);
   return (
-    <div className="sheet-back fixed inset-0 z-50 flex items-end justify-center bg-black/65" onClick={onClose}>
+    <div className="sheet-back fixed inset-0 z-50 flex items-end justify-center bg-[#080d18]/75" onClick={onClose}>
       <div
         ref={box}
         tabIndex={-1}
@@ -34,7 +35,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
         aria-modal="true"
         aria-labelledby={id}
         onClick={(e) => e.stopPropagation()}
-        className="sheet flex max-h-[88dvh] w-full max-w-[420px] flex-col rounded-t-3xl border-t border-white/15 bg-[#0c2416] text-white outline-none"
+        className="sheet flex max-h-[88dvh] w-full max-w-[420px] flex-col rounded-t-[28px] bg-card text-white outline-none"
       >
         <div className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-white/25" aria-hidden />
         <div className="flex shrink-0 items-center justify-between gap-3 px-5 pb-2 pt-2">
@@ -52,7 +53,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
 /** Onglets en haut d'un écran. */
 export function Tabs<T extends string>({ value, onChange, items }: { value: T; onChange: (v: T) => void; items: readonly (readonly [T, string])[] }) {
   return (
-    <div role="tablist" className="flex rounded-2xl bg-black/25 p-1">
+    <div role="tablist" className="flex rounded-full bg-black/25 p-1">
       {items.map(([id, label]) => (
         <button
           key={id}
@@ -60,7 +61,7 @@ export function Tabs<T extends string>({ value, onChange, items }: { value: T; o
           role="tab"
           aria-selected={value === id}
           onClick={() => onChange(id)}
-          className={`min-h-10 min-w-0 flex-1 rounded-xl px-1 text-sm font-semibold transition ${value === id ? "bg-emerald-500/25 text-emerald-100" : "text-white/60"}`}
+          className={`min-h-10 min-w-0 flex-1 rounded-full px-1 text-sm font-medium transition ${value === id ? "bg-raised text-white" : "text-white/65"}`}
         >
           {label}
         </button>
@@ -74,7 +75,7 @@ export function Fold({ title, icon, note, open, children }: { title: string; ico
   return (
     <details className={`fold ${CARD}`} open={open}>
       <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-2.5">
-        {icon && <span className="w-7 shrink-0 text-center text-xl" aria-hidden>{icon}</span>}
+        {icon && <span className="flex w-7 shrink-0 justify-center text-xl text-moon" aria-hidden>{typeof icon === "string" ? <Icon e={icon} /> : icon}</span>}
         <span className="min-w-0 flex-1">
           <span className="block text-[15px] font-semibold text-white">{title}</span>
           {note && <span className="block text-xs text-white/60">{note}</span>}
@@ -89,8 +90,8 @@ export function Fold({ title, icon, note, open, children }: { title: string; ico
 /** Chiffre avec son nom. */
 export function Stat({ value, label, tone = "text-white" }: { value: React.ReactNode; label: string; tone?: string }) {
   return (
-    <div className={`${CARD} px-2 py-3 text-center`}>
-      <p className={`text-xl font-bold tabular-nums ${tone}`}>{value}</p>
+    <div className="rounded-2xl bg-card px-2 py-3 text-center">
+      <p className={`flex h-7 items-center justify-center text-xl font-semibold tabular-nums ${tone}`}>{value}</p>
       <p className="mt-0.5 text-xs leading-tight text-white/65">{label}</p>
     </div>
   );

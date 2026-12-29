@@ -4,6 +4,7 @@ import { Suspense, useRef, useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { clearQuizDraft } from "@/lib/quizDraft";
+import Moon from "@/components/Moon";
 import StopHaramLogo from "@/components/brand/StopHaramLogo";
 import { setState } from "@/lib/authState";
 import { clearDecouverteSeen } from "@/lib/decouverteStorage";
@@ -14,12 +15,12 @@ import { useAuthStatus } from "@/components/auth/AuthProvider";
 
 const bgStyle1 = {
   background:
-    "linear-gradient(to bottom, #0a1f12 0%, #0d2818 30%, #0f2d22 60%, #0a1c2e 100%)",
+    "var(--sky)",
 };
 
 const bgStyle2 = {
   background:
-    "linear-gradient(to bottom, #0a1f12 0%, #0d2818 25%, #064e3b 50%, #0f2d22 75%, #022c22 100%)",
+    "var(--sky)",
 };
 
 type OfferStatus = "none" | "checking" | "valid" | "invalid" | "error";
@@ -95,7 +96,7 @@ function StartCarousel() {
 
   if (loading || offerStatus === "checking") {
     return (
-      <div className="min-h-[100dvh] w-full flex flex-col items-center justify-center bg-gradient-to-b from-[#0a1f12] via-[#0d2818] to-[#0a1c2e] text-white px-6">
+      <div className="min-h-[100dvh] w-full flex flex-col items-center justify-center sky text-white px-6">
         <StopHaramLogo size={140} variant="dark" className="block mb-6" />
         <p className="text-white/70 text-sm">Chargement…</p>
       </div>
@@ -131,44 +132,21 @@ function StartCarousel() {
         >
           <div className="relative z-10 flex flex-col items-center text-center min-h-0 flex-1 justify-center">
             <div className="relative">
-              <StopHaramLogo size={200} variant="dark" className="drop-shadow-lg" />
-              <div
-                className="mt-0.5 opacity-30"
-                style={{
-                  transform: "scaleY(-1)",
-                  WebkitMaskImage: "linear-gradient(to bottom, rgba(255,255,255,0.4), transparent)",
-                  maskImage: "linear-gradient(to bottom, rgba(255,255,255,0.4), transparent)",
-                }}
-                aria-hidden
-              >
-                <StopHaramLogo size={200} variant="dark" />
-              </div>
+              <Moon part={0.12} className="moon-rise mx-auto mb-7 h-36 w-36 drop-shadow-[0_0_44px_rgba(247,232,192,0.28)]" />
+              <StopHaramLogo size={200} variant="dark" className="mx-auto" />
             </div>
             <p className="mt-6 max-w-[280px] text-center text-base leading-relaxed text-white/95 sm:text-lg">
               Un pas à la fois.
               <br />
               Réfléchir avant de rechuter.
             </p>
-            <div className="mt-8 flex items-center justify-center gap-2">
-              <svg className="h-8 w-8 text-amber-400/80" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                <path d="M12 2l1.5 4.5L18 8l-3.5 2.5L16 15l-4-2.5L8 15l1.5-4.5L6 8l4.5-1.5L12 2z" />
-              </svg>
-              <div className="flex gap-1">
-                {[1, 2, 3, 4, 5].map((i) => (
-                  <span key={i} className="h-2 w-2 rounded-full bg-amber-400/90" aria-hidden />
-                ))}
-              </div>
-              <svg className="h-8 w-8 scale-x-[-1] text-amber-400/80" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                <path d="M12 2l1.5 4.5L18 8l-3.5 2.5L16 15l-4-2.5L8 15l1.5-4.5L6 8l4.5-1.5L12 2z" />
-              </svg>
-            </div>
             <p className="mt-6 text-sm font-medium tracking-wide text-white/70">
               Un accompagnement discret et bienveillant
             </p>
             <button
               type="button"
               onClick={() => goToSlide(1)}
-              className="mt-8 flex w-full max-w-[280px] items-center justify-center gap-2 rounded-2xl bg-white py-3.5 text-base font-semibold text-gray-900 shadow-lg transition-colors hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-white/50"
+              className="mt-8 flex w-full max-w-[280px] items-center justify-center gap-2 rounded-2xl bg-moon py-3.5 text-base font-semibold text-ink shadow-lg transition-colors hover:bg-amber-100 focus:outline-none focus:ring-2 focus:ring-white/50"
             >
               Suivant
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -192,26 +170,21 @@ function StartCarousel() {
                 style={{
                   width: i % 3 === 0 ? "2px" : "1px",
                   height: i % 3 === 0 ? "2px" : "1px",
-                  top: `${8 + (i * 3) % 70}%`,
-                  left: `${(i * 7) % 95}%`,
+                  top: `${4 + (i * 37) % 62}%`,
+                  left: `${(i * 53) % 97}%`,
                   opacity: 0.3 + (i % 5) * 0.1,
                 }}
               />
             ))}
           </div>
-          <div className="absolute right-1/4 top-[18%] h-16 w-16 rounded-full bg-white/95 shadow-[0_0_40px_rgba(167,243,208,0.35)]" aria-hidden />
-          <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-[45%]" aria-hidden>
-            <div className="absolute bottom-0 h-full w-[120%] -translate-x-[10%] rounded-t-[50%]" style={{ background: "linear-gradient(180deg, transparent 0%, rgba(6,78,59,0.9) 30%, rgba(2,44,34,0.95) 100%)" }} />
-            <div className="absolute bottom-0 h-[70%] w-[80%] translate-x-[5%] rounded-t-[45%]" style={{ background: "linear-gradient(180deg, transparent 0%, rgba(15,45,34,0.7) 20%, rgba(4,47,46,0.9) 100%)" }} />
-          </div>
-          <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-[20%]" style={{ background: "linear-gradient(0deg, rgba(20,184,166,0.2) 0%, rgba(255,255,255,0.06) 50%, transparent 100%)" }} aria-hidden />
+          <Moon part={0.55} className="moon-rise absolute -right-12 top-[30%] h-56 w-56 drop-shadow-[0_0_44px_rgba(247,232,192,0.28)]" />
 
           <div className="relative z-30 flex flex-1 flex-col px-6 pt-10 pb-28 min-h-0">
             <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">Bienvenue !</h1>
             {offerStatus === "valid" && (
-              <div className="mt-3 rounded-xl bg-emerald-500/20 border border-emerald-400/40 px-4 py-3">
+              <div className="mt-3 rounded-xl bg-emerald-500/20 px-4 py-3">
                 <p className="text-emerald-200 font-semibold text-sm">
-                  🎁 {giftPlan === "annual" ? "Un an offert !" : "1 mois offert !"}
+                  {giftPlan === "annual" ? "Un an offert !" : "1 mois offert !"}
                 </p>
                 <p className="text-white/90 text-xs mt-1">
                   Un proche t&apos;offre StopHaram. Réponds au quiz, puis entre ton email pour activer ton cadeau.
@@ -219,7 +192,7 @@ function StartCarousel() {
               </div>
             )}
             {(offerStatus === "invalid" || offerStatus === "error") && (
-              <p className="mt-3 rounded-xl bg-amber-500/15 border border-amber-400/30 px-4 py-3 text-amber-200 text-sm">
+              <p className="mt-3 rounded-xl bg-raised px-4 py-3 text-amber-200 text-sm">
                 {offerStatus === "invalid"
                   ? "Ce lien cadeau n'est pas valable ou a déjà été utilisé."
                   : "On n'a pas pu vérifier ton cadeau. Recharge la page pour réessayer."}
@@ -228,24 +201,11 @@ function StartCarousel() {
             <p className={`max-w-[320px] text-base leading-relaxed text-white/95 sm:text-lg ${offerStatus === "valid" ? "mt-4" : "mt-3"}`}>
               Commençons par mieux te connaître pour t&apos;accompagner pas à pas.
             </p>
-            <div className="mt-8 flex items-center gap-2">
-              <svg className="h-7 w-7 text-amber-400/80" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                <path d="M12 2l1.5 4.5L18 8l-3.5 2.5L16 15l-4-2.5L8 15l1.5-4.5L6 8l4.5-1.5L12 2z" />
-              </svg>
-              <div className="flex gap-1">
-                {[1, 2, 3, 4, 5].map((i) => (
-                  <span key={i} className="h-1.5 w-1.5 rounded-full bg-amber-400/90" aria-hidden />
-                ))}
-              </div>
-              <svg className="h-7 w-7 scale-x-[-1] text-amber-400/80" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                <path d="M12 2l1.5 4.5L18 8l-3.5 2.5L16 15l-4-2.5L8 15l1.5-4.5L6 8l4.5-1.5L12 2z" />
-              </svg>
-            </div>
             <div className="mt-auto flex max-w-[420px] flex-col gap-3 pt-8 pb-6">
               <button
                 type="button"
                 onClick={handleCommencer}
-                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-white py-3.5 text-base font-semibold text-gray-900 shadow-lg transition-colors hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-white/50"
+                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-moon py-3.5 text-base font-semibold text-ink shadow-lg transition-colors hover:bg-amber-100 focus:outline-none focus:ring-2 focus:ring-white/50"
               >
                 {isAuthenticated ? "Activer mon cadeau" : "Commencer le quiz"}
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

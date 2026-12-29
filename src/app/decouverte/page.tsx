@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import { useState, useCallback } from "react";
 import { useNav, useUrlStep } from "@/lib/nav";
 import { DEFI_DAYS, formatStreak, getDefiDay, getStreakDays, isActionDoneToday } from "@/lib/counters";
@@ -31,7 +32,7 @@ const buildSlides = (me: ReturnType<typeof readMine>) => [
     subtitle: "Tu es sur la bonne voie",
     text: "Chaque jour, tu vois ton avancée et tes actions personnalisées.",
     mockup: (
-      <div className="w-full max-w-[280px] mx-auto rounded-xl bg-emerald-500/15 border border-emerald-400/30 px-4 py-4 scale-90">
+      <div className="w-full max-w-[280px] mx-auto rounded-xl bg-emerald-500/15 px-4 py-4 scale-90">
         <p className="text-emerald-200 text-xs font-semibold text-center mb-2">Tu es sur la bonne voie depuis</p>
         <p className="text-2xl font-bold text-white text-center tabular-nums">{formatStreak(me.streakDays)}</p>
         <p className="text-emerald-200/80 text-xs text-center mt-1">sans rechute</p>
@@ -50,7 +51,7 @@ const buildSlides = (me: ReturnType<typeof readMine>) => [
     subtitle: "Valide ta journée",
     text: "3 à 10 actions personnalisées selon tes péchés. Dhikr, sadaqa, Coran…",
     mockup: (
-      <div className="w-full max-w-[280px] mx-auto rounded-xl bg-white/5 border border-white/10 px-4 py-4 scale-90">
+      <div className="w-full max-w-[280px] mx-auto rounded-xl bg-card px-4 py-4 scale-90">
         <p className="text-emerald-200/90 text-xs font-semibold mb-3">{me.actions.length} actions par jour</p>
         <div className="space-y-2">
           {me.actions.slice(0, 3).map((a, i) => (
@@ -69,11 +70,11 @@ const buildSlides = (me: ReturnType<typeof readMine>) => [
     subtitle: "Ton plan 30 jours",
     text: "Parcours détaillé, versets lus, invocations, statuts à débloquer.",
     mockup: (
-      <div className="w-full max-w-[280px] mx-auto rounded-xl bg-white/5 border border-white/10 px-4 py-4 scale-90">
+      <div className="w-full max-w-[280px] mx-auto rounded-xl bg-card px-4 py-4 scale-90">
         <p className="text-white/80 text-xs font-semibold mb-2">Parcours quotidien</p>
         <div className="flex flex-wrap gap-2 mb-2">
           {me.sins.map((s, i) => (
-            <span key={i} className="rounded-full bg-amber-500/20 px-2 py-0.5 text-amber-200 text-xs">🎯 {s}</span>
+            <span key={i} className="rounded-full bg-raised px-2 py-0.5 text-amber-200 text-xs">{s}</span>
           ))}
         </div>
         <div className="grid grid-cols-2 gap-2 mt-3">
@@ -96,15 +97,15 @@ const buildSlides = (me: ReturnType<typeof readMine>) => [
     text: "Bouton « Je vais craquer » + Se confier (IA) dans le menu. Urgence, invocations, conseils.",
     mockup: (
       <div className="w-full max-w-[280px] mx-auto space-y-2 scale-90">
-        <div className="rounded-xl bg-red-500/15 border border-red-400/30 px-4 py-3 flex items-center gap-3">
-          <span className="text-xl">😰</span>
+        <div className="rounded-xl bg-red-500/15 px-4 py-3 flex items-center gap-3">
+          <Icon e="🆘" className="h-6 w-6 text-red-300" />
           <div>
             <p className="text-red-200 font-semibold text-sm">Je vais craquer</p>
-            <p className="text-red-200/70 text-xs">O Allah aide-moi 🤲</p>
+            <p className="text-red-200/70 text-xs">Ô Allah, aide-moi</p>
           </div>
         </div>
-        <div className="rounded-xl bg-violet-500/15 border border-violet-400/25 px-4 py-3 flex items-center gap-3">
-          <span className="text-xl">🤲</span>
+        <div className="rounded-xl bg-raised px-4 py-3 flex items-center gap-3">
+          <Icon e="🤲" className="h-6 w-6 text-moon" />
           <div>
             <p className="text-violet-200 font-semibold text-sm">Se confier</p>
             <p className="text-violet-200/70 text-xs">Menu central — IA bienveillante</p>
@@ -164,7 +165,7 @@ export default function DecouvertePage() {
 
   return (
     <main
-      className="min-h-screen w-full flex flex-col bg-gradient-to-b from-[#0a1f12] via-[#0d2818] to-[#0a1c2e] text-white overflow-hidden touch-pan-y"
+      className="min-h-screen w-full flex flex-col sky text-white overflow-hidden touch-pan-y"
       onTouchStart={onTouchStart}
       onTouchMove={onTouchMove}
       onTouchEnd={onTouchEnd}
@@ -187,9 +188,9 @@ export default function DecouvertePage() {
           <button
             type="button"
             onClick={handleNext}
-            className="w-full rounded-xl bg-emerald-500 py-3.5 text-white font-semibold text-base hover:bg-emerald-600 transition-colors"
+            className="w-full rounded-2xl bg-moon py-4 text-ink font-semibold text-base transition-colors"
           >
-            {isLast ? "C'est parti 💚" : "Suivant"}
+            {isLast ? "C'est parti" : "Suivant"}
           </button>
           {!isLast && (
             <button

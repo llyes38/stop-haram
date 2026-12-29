@@ -40,7 +40,7 @@ export default function CityPicker({ onPick, onClose }: { onPick: (city: City) =
   return (
     <Sheet title="Ma ville" onClose={onClose}>
       <button type="button" onClick={() => void locate()} disabled={busy} className={`${BTN_SOFT} mb-3 !min-h-12`}>
-        {busy ? "Recherche…" : "📍 Utiliser ma position"}
+        {busy ? "Recherche…" : "Utiliser ma position"}
       </button>
       <input
         type="search"
@@ -49,7 +49,7 @@ export default function CityPicker({ onPick, onClose }: { onPick: (city: City) =
         autoComplete="off"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        className="w-full rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-base text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-emerald-400/50"
+        className="w-full rounded-2xl bg-raised px-4 py-3 text-base text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-emerald-400/50"
       />
       {error && <p role="alert" className="mt-3 text-sm text-amber-200">{error}</p>}
       <ul className="mt-3 min-h-[200px] space-y-1.5">

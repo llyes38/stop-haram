@@ -15,8 +15,8 @@ export default function GlobalError({
 
   return (
     <html lang="fr">
-      <body className="antialiased min-h-screen flex flex-col items-center justify-center bg-[#0a1f12] px-4">
-        <div className="max-w-md w-full rounded-2xl bg-white/10 border border-white/20 p-6 text-white">
+      <body className="antialiased min-h-screen flex flex-col items-center justify-center bg-card px-4">
+        <div className="max-w-md w-full rounded-2xl bg-raised p-6 text-white">
           <h1 className="text-xl font-bold mb-2">Erreur au chargement</h1>
           <p className="text-white/80 text-sm mb-4 break-words">
             {error?.message ?? "Erreur inconnue"}
@@ -27,7 +27,7 @@ export default function GlobalError({
           <button
             type="button"
             onClick={() => reset()}
-            className="w-full rounded-xl bg-emerald-500/30 border border-emerald-400/50 py-3.5 text-emerald-200 font-semibold hover:bg-emerald-500/40"
+            className="w-full rounded-xl bg-raised py-3.5 text-moon font-semibold hover:brightness-110"
           >
             Réessayer
           </button>

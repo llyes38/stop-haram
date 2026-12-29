@@ -71,7 +71,7 @@ export default function CompanionChatDrawer({
         aria-hidden="true"
       />
       <div
-        className="fixed inset-x-0 bottom-0 z-50 max-h-[85vh] max-w-[420px] mx-auto flex flex-col rounded-t-2xl bg-[#0a1f12] border border-white/10 border-b-0 shadow-2xl"
+        className="fixed inset-x-0 bottom-0 z-50 max-h-[85vh] max-w-[420px] mx-auto flex flex-col rounded-t-2xl bg-card border border-white/10 border-b-0 shadow-2xl"
         role="dialog"
         aria-label="Se confier"
         onClick={(e) => e.stopPropagation()}
@@ -83,7 +83,7 @@ export default function CompanionChatDrawer({
             <button
               type="button"
               onClick={handleAmeliorerPlan}
-              className="mt-2 rounded-lg bg-violet-500/30 border border-violet-400/50 px-3 py-2 text-violet-200 text-xs font-medium hover:bg-violet-500/40 transition-colors"
+              className="mt-2 rounded-lg bg-raised px-3 py-2 text-moon text-xs font-medium hover:brightness-110 transition-colors"
             >
               Améliorer mon plan
             </button>
@@ -112,7 +112,7 @@ export default function CompanionChatDrawer({
               <div
                 className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
                   m.role === "user"
-                    ? "bg-violet-500/30 text-violet-100 rounded-br-md"
+                    ? "bg-raised text-violet-100 rounded-br-md"
                     : "bg-white/10 text-white/95 rounded-bl-md"
                 }`}
               >
@@ -121,7 +121,7 @@ export default function CompanionChatDrawer({
             </div>
           ))}
           {error && (
-            <div className="rounded-xl bg-amber-500/15 border border-amber-400/30 px-4 py-3 shrink-0">
+            <div className="rounded-xl bg-raised px-4 py-3 shrink-0">
               <p className="text-amber-200/90 text-sm">{error}</p>
             </div>
           )}
@@ -154,12 +154,12 @@ export default function CompanionChatDrawer({
               placeholder="Écris ton message…"
               rows={1}
               disabled={loading}
-              className="flex-1 rounded-xl bg-white/10 border border-white/20 px-4 py-3 text-white placeholder-white/40 text-base focus:outline-none focus:ring-2 focus:ring-violet-400/50 resize-none disabled:opacity-60"
+              className="flex-1 rounded-xl bg-raised px-4 py-3 text-white placeholder-white/40 text-base focus:outline-none focus:ring-2 focus:ring-violet-400/50 resize-none disabled:opacity-60"
             />
             <button
               type="submit"
               disabled={loading || !draft.trim()}
-              className="shrink-0 flex h-12 w-12 items-center justify-center rounded-xl bg-violet-500/40 border border-violet-400/50 text-violet-100 hover:bg-violet-500/50 disabled:opacity-50 disabled:pointer-events-none transition-colors"
+              className="shrink-0 flex h-12 w-12 items-center justify-center rounded-xl bg-raised text-moon hover:brightness-110 disabled:opacity-50 disabled:pointer-events-none transition-colors"
               aria-label="Envoyer"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">

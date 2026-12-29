@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import { useRouter } from "next/navigation";
 
 type Props = {
@@ -19,10 +20,10 @@ export default function LockedFeatureCard({ title, description }: Props) {
     >
       <div className="flex items-start gap-4">
         <span
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 border border-amber-400/40 text-2xl"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-raised text-2xl"
           aria-hidden
         >
-          🔒
+          <Icon e="🔒" />
         </span>
         <div className="flex-1 min-w-0">
           <p className="text-white/90 font-semibold text-base">{title}</p>

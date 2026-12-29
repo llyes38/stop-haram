@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import { BTN, BTN_SOFT, CARD } from "@/components/ui";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
@@ -38,22 +39,20 @@ function CardRow({
   icon,
   label,
   onClick,
-  iconColor = "text-emerald-400",
 }: {
   icon: React.ReactNode;
   label: string;
   onClick?: () => void;
-  iconColor?: string;
 }) {
   const Wrapper = onClick ? "button" : "div";
   return (
     <Wrapper
       type={onClick ? "button" : undefined}
       onClick={onClick}
-      className="flex min-h-12 w-full items-center gap-2 px-3 text-left active:bg-white/10 transition-colors"
+      className="flex min-h-[52px] w-full items-center gap-2 px-3 text-left active:bg-white/10 transition-colors"
     >
-      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${iconColor}`}>{icon}</span>
-      <span className="flex-1 text-white/90 text-sm font-medium">{label}</span>
+      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-violet-200`}>{icon}</span>
+      <span className="flex-1 text-[15px] text-white">{label}</span>
       {onClick && (
         <svg className="h-5 w-5 text-white/40 shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
@@ -325,7 +324,7 @@ export default function AccountPage() {
               className="h-12 w-12 rounded-full object-cover border-2 border-white/20"
             />
           ) : (
-            <div className="h-12 w-12 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-white/60 text-xl font-semibold">
+            <div className="h-12 w-12 rounded-full bg-raised flex items-center justify-center text-white/60 text-xl font-semibold">
               {(user.name || "?")[0]?.toUpperCase()}
             </div>
           )}
@@ -342,48 +341,41 @@ export default function AccountPage() {
           <SubscriptionCard />
           <div className={`${CARD} divide-y divide-white/[0.07] overflow-hidden`}>
               <CardRow
-                icon={<svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>}
+                icon={<Icon e="👤" />}
                 label="Mon profil"
                 onClick={() => openView("profil")}
-                iconColor="text-cyan-400"
               />
               <CardRow
-                icon={<svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" /></svg>}
+                icon={<Icon e="🎯" />}
                 label="Objectifs et péchés"
                 onClick={() => openView("objectifs")}
-                iconColor="text-emerald-400"
               />
               <CardRow
-                icon={<svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>}
+                icon={<Icon e="📋" />}
                 label="Plan et nombre d'actions"
                 onClick={() => openView("plan")}
-                iconColor="text-violet-400"
               />
               <CardRow
-                icon={<svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>}
+                icon={<Icon e="🔔" />}
                 label="Notifications et prières"
                 onClick={() => router.push("/settings/notifications")}
-                iconColor="text-indigo-400"
               />
           </div>
           <div className={`${CARD} divide-y divide-white/[0.07] overflow-hidden`}>
               <CardRow
-                icon={<span className="text-lg font-bold" aria-hidden>?</span>}
+                icon={<Icon e="💡" />}
                 label="Comment ça marche ?"
                 onClick={() => router.push("/fonctionnement")}
-                iconColor="text-emerald-400"
               />
               <CardRow
-                icon={<svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>}
+                icon={<Icon e="✉️" />}
                 label="Nous contacter"
                 onClick={() => window.location.href = `mailto:contact.stopharam@gmail.com?subject=${encodeURIComponent("Question / Info - StopHaram")}`}
-                iconColor="text-blue-400"
               />
               <CardRow
-                icon={<svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" /></svg>}
+                icon={<Icon e="🔗" />}
                 label="Partager StopHaram"
                 onClick={handleShareApp}
-                iconColor="text-emerald-400"
               />
           </div>
           <button type="button" onClick={() => void handleSignOut()} className={BTN_SOFT}>Se déconnecter</button>
@@ -410,7 +402,7 @@ export default function AccountPage() {
                 />
               ) : (
                 <div className="h-16 w-16 rounded-full bg-white/10 border-2 border-white/20 flex items-center justify-center text-white/40 text-2xl">
-                  👤
+                  <Icon e="👤" />
                 </div>
               )}
               {photoUploading && (
@@ -431,7 +423,7 @@ export default function AccountPage() {
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={photoUploading}
-                className="rounded-xl bg-emerald-500/25 border border-emerald-400/40 px-4 py-2 text-emerald-200 text-sm font-medium hover:bg-emerald-500/35 disabled:opacity-50 transition-colors"
+                className="rounded-xl bg-raised px-4 py-2 text-moon text-sm font-medium hover:brightness-110 disabled:opacity-50 transition-colors"
               >
                 {user.profileInfo?.profilePhoto ? "Changer" : "Prendre une photo"}
               </button>
@@ -440,7 +432,7 @@ export default function AccountPage() {
                   type="button"
                   onClick={handlePhotoRemove}
                   disabled={photoUploading}
-                  className="rounded-xl bg-white/10 border border-white/20 px-4 py-2 text-white/70 text-sm font-medium hover:bg-white/15 disabled:opacity-50 transition-colors"
+                  className="rounded-xl bg-raised px-4 py-2 text-white/70 text-sm font-medium hover:bg-white/15 disabled:opacity-50 transition-colors"
                 >
                   Supprimer
                 </button>
@@ -457,7 +449,7 @@ export default function AccountPage() {
               value={editName}
               onChange={(e) => setEditName(e.target.value)}
               placeholder="Ton prénom"
-              className="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2.5 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/50"
+              className="w-full rounded-xl bg-raised px-3 py-2.5 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/50"
             />
           </div>
 
@@ -467,11 +459,11 @@ export default function AccountPage() {
             <select
               value={editGenre}
               onChange={(e) => setEditGenre(e.target.value as Genre)}
-              className="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400/50 appearance-none bg-[length:16px_16px] bg-[right_12px_center] bg-no-repeat"
+              className="w-full rounded-xl bg-raised px-3 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400/50 appearance-none bg-[length:16px_16px] bg-[right_12px_center] bg-no-repeat"
               style={selectStyle}
             >
               {GENRES.map((o) => (
-                <option key={o.value || "x"} value={o.value} className="bg-[#0a1f12] text-white">
+                <option key={o.value || "x"} value={o.value} className="bg-card text-white">
                   {o.label}
                 </option>
               ))}
@@ -485,11 +477,11 @@ export default function AccountPage() {
               <select
                 value={editVoilee}
                 onChange={(e) => setEditVoilee(e.target.value as Voilee)}
-                className="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400/50 appearance-none bg-[length:16px_16px] bg-[right_12px_center] bg-no-repeat"
+                className="w-full rounded-xl bg-raised px-3 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400/50 appearance-none bg-[length:16px_16px] bg-[right_12px_center] bg-no-repeat"
                 style={selectStyle}
               >
                 {VOILEE_OPTIONS.map((o) => (
-                  <option key={o.value || "x"} value={o.value} className="bg-[#0a1f12] text-white">
+                  <option key={o.value || "x"} value={o.value} className="bg-card text-white">
                     {o.label}
                   </option>
                 ))}
@@ -507,7 +499,7 @@ export default function AccountPage() {
               value={editAge}
               onChange={(e) => setEditAge(e.target.value)}
               placeholder="Ex. 28"
-              className="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2.5 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+              className="w-full rounded-xl bg-raised px-3 py-2.5 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             />
           </div>
 
@@ -525,7 +517,7 @@ export default function AccountPage() {
                   value={editEnfantsFilles}
                   onChange={(e) => setEditEnfantsFilles(e.target.value)}
                   placeholder="Filles"
-                  className="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2.5 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                  className="w-full rounded-xl bg-raised px-3 py-2.5 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                 />
               </div>
               <div className="flex-1">
@@ -538,7 +530,7 @@ export default function AccountPage() {
                   value={editEnfantsGarcons}
                   onChange={(e) => setEditEnfantsGarcons(e.target.value)}
                   placeholder="Garçons"
-                  className="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2.5 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                  className="w-full rounded-xl bg-raised px-3 py-2.5 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                 />
               </div>
             </div>
@@ -550,11 +542,11 @@ export default function AccountPage() {
             <select
               value={editSituation}
               onChange={(e) => setEditSituation(e.target.value as SituationFamiliale)}
-              className="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400/50 appearance-none bg-[length:16px_16px] bg-[right_12px_center] bg-no-repeat"
+              className="w-full rounded-xl bg-raised px-3 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400/50 appearance-none bg-[length:16px_16px] bg-[right_12px_center] bg-no-repeat"
               style={selectStyle}
             >
               {SITUATIONS.map((o) => (
-                <option key={o.value || "x"} value={o.value} className="bg-[#0a1f12] text-white">
+                <option key={o.value || "x"} value={o.value} className="bg-card text-white">
                   {o.label}
                 </option>
               ))}
@@ -567,11 +559,11 @@ export default function AccountPage() {
             <select
               value={editLogement}
               onChange={(e) => setEditLogement(e.target.value as TypeLogement)}
-              className="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400/50 appearance-none bg-[length:16px_16px] bg-[right_12px_center] bg-no-repeat"
+              className="w-full rounded-xl bg-raised px-3 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400/50 appearance-none bg-[length:16px_16px] bg-[right_12px_center] bg-no-repeat"
               style={selectStyle}
             >
               {LOGEMENT_OPTIONS.map((o) => (
-                <option key={o.value || "x"} value={o.value} className="bg-[#0a1f12] text-white">
+                <option key={o.value || "x"} value={o.value} className="bg-card text-white">
                   {o.label}
                 </option>
               ))}
@@ -584,11 +576,11 @@ export default function AccountPage() {
             <select
               value={editStatut}
               onChange={(e) => setEditStatut(e.target.value as StatutPro)}
-              className="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400/50 appearance-none bg-[length:16px_16px] bg-[right_12px_center] bg-no-repeat"
+              className="w-full rounded-xl bg-raised px-3 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400/50 appearance-none bg-[length:16px_16px] bg-[right_12px_center] bg-no-repeat"
               style={selectStyle}
             >
               {STATUTS.map((o) => (
-                <option key={o.value || "x"} value={o.value} className="bg-[#0a1f12] text-white">
+                <option key={o.value || "x"} value={o.value} className="bg-card text-white">
                   {o.label}
                 </option>
               ))}
@@ -603,7 +595,7 @@ export default function AccountPage() {
               value={editVille}
               onChange={(e) => setEditVille(e.target.value)}
               placeholder="Ex. Paris"
-              className="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2.5 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/50"
+              className="w-full rounded-xl bg-raised px-3 py-2.5 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/50"
             />
           </div>
 
@@ -613,11 +605,11 @@ export default function AccountPage() {
             <select
               value={editPrie}
               onChange={(e) => setEditPrie(e.target.value as PratiqueJour)}
-              className="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400/50 appearance-none bg-[length:16px_16px] bg-[right_12px_center] bg-no-repeat"
+              className="w-full rounded-xl bg-raised px-3 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400/50 appearance-none bg-[length:16px_16px] bg-[right_12px_center] bg-no-repeat"
               style={selectStyle}
             >
               {PRIE_OPTIONS.map((o) => (
-                <option key={o.value || "x"} value={o.value} className="bg-[#0a1f12] text-white">
+                <option key={o.value || "x"} value={o.value} className="bg-card text-white">
                   {o.label}
                 </option>
               ))}
@@ -630,11 +622,11 @@ export default function AccountPage() {
             <select
               value={editConverti}
               onChange={(e) => setEditConverti(e.target.value as Converti)}
-              className="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400/50 appearance-none bg-[length:16px_16px] bg-[right_12px_center] bg-no-repeat"
+              className="w-full rounded-xl bg-raised px-3 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400/50 appearance-none bg-[length:16px_16px] bg-[right_12px_center] bg-no-repeat"
               style={selectStyle}
             >
               {CONVERTI_OPTIONS.map((o) => (
-                <option key={o.value || "x"} value={o.value} className="bg-[#0a1f12] text-white">
+                <option key={o.value || "x"} value={o.value} className="bg-card text-white">
                   {o.label}
                 </option>
               ))}
@@ -658,7 +650,7 @@ export default function AccountPage() {
             {user.selectedSins.map((sin) => (
               <span
                 key={sin}
-                className="inline-flex rounded-full bg-white/10 border border-white/20 px-3 py-1.5 text-sm text-white/90"
+                className="inline-flex rounded-full bg-raised px-3 py-1.5 text-sm text-white/90"
               >
                 {getSinLabel(sin, user)}
               </span>
@@ -671,14 +663,14 @@ export default function AccountPage() {
               const score = user.scores[sin] ?? 50;
               const label = getScoreLabel(score);
               return (
-                <li key={sin} className="rounded-xl bg-white/5 border border-white/10 px-4 py-3">
+                <li key={sin} className="rounded-xl bg-card px-4 py-3">
                   <div className="flex justify-between items-center mb-1.5">
                     <span className="text-white/90 text-sm font-medium">{getSinLabel(sin, user)}</span>
                     <span className="text-white/60 text-xs">{label}</span>
                   </div>
                   <div className="h-2 rounded-full bg-white/10 overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-teal-400/80 transition-all"
+                      className="h-full rounded-full bg-violet-400/80 transition-all"
                       style={{ width: `${Math.min(100, Math.max(0, score))}%` }}
                     />
                   </div>
@@ -702,7 +694,7 @@ export default function AccountPage() {
           <h2 className="text-white/80 text-sm font-medium">Ton plan</h2>
           
           {/* Sélecteur du nombre d'actions par jour */}
-          <div className="rounded-xl bg-white/5 border border-white/10 px-4 py-4 space-y-4">
+          <div className="rounded-xl bg-card px-4 py-4 space-y-4">
             <div>
               <p className="text-white/90 text-sm font-medium mb-2">Nombre d&apos;actions par jour</p>
               <p className="text-white/60 text-xs mb-3">Avec le temps et les efforts, on s&apos;améliore. Tu peux augmenter progressivement le nombre d&apos;actions pour renforcer ta discipline.</p>
@@ -727,7 +719,7 @@ export default function AccountPage() {
                       }}
                       className={`flex-1 py-2.5 rounded-lg text-sm font-semibold transition-colors ${
                         isSelected
-                          ? "bg-emerald-500/30 text-emerald-200 border-2 border-emerald-400/50"
+                          ? "bg-moon text-ink border-2 border-moon"
                           : "bg-white/5 text-white/70 border-2 border-white/10 hover:bg-white/10"
                       }`}
                     >
@@ -739,11 +731,11 @@ export default function AccountPage() {
             </div>
           </div>
           
-          <div className="rounded-xl bg-emerald-500/10 border border-emerald-400/25 px-4 py-4 space-y-3">
+          <div className="rounded-xl bg-emerald-500/10 px-4 py-4 space-y-3">
             <p className="text-emerald-200/90 text-sm font-medium">Chaque jour = {user.profileInfo?.actionsPerDay ?? 3} actions</p>
             <p className="text-white/80 text-sm">Tu valides ta journée en accomplissant les {user.profileInfo?.actionsPerDay ?? 3}. Si tu rechutes, tu perds la validation du jour.</p>
           </div>
-          <div className="rounded-xl bg-white/5 border border-white/10 px-4 py-4 space-y-3">
+          <div className="rounded-xl bg-card px-4 py-4 space-y-3">
             <p className="text-white/90 text-sm">Plan : 30 jours · Focus : {getSinLabel(user.plan.focusSin, user)}</p>
             {(user.selectedSins.includes("autre") && user.profileInfo?.customSinDescription) ? (
               <button
@@ -835,7 +827,7 @@ export default function AccountPage() {
 
       {toast && (
         <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 rounded-full bg-emerald-500/90 text-white text-sm font-medium px-4 py-2 shadow-lg">
-          Copié ✅
+          Copié
         </div>
       )}
     </div>

@@ -29,8 +29,11 @@ import { todayKey } from "@/lib/date";
 import { hasDonToday } from "@/lib/sadaqaStorage";
 import { getDefiDaysStatus, setDefiDayStatus, unvalidateDefiDay } from "@/lib/defiDaysStatus";
 import { addDefiDayPoints, addActionPoint, flyPointToBadge } from "@/lib/pointsGratitude";
-import { getLevelFromDay, LEVEL_EMOJIS } from "@/lib/defiLevels";
+import { getLevelFromDay } from "@/lib/defiLevels";
+import { ShareNetwork } from "@phosphor-icons/react";
 import DefiBar from "@/components/DefiBar";
+import Icon from "@/components/Icon";
+import Moon from "@/components/Moon";
 import { BTN, CARD, Chevron, Sheet, Stat } from "@/components/ui";
 import ShareCard from "@/components/ShareCard";
 import { APP_URL, shareWithNative, copyToClipboard } from "@/lib/share";
@@ -391,53 +394,58 @@ export default function HomePage() {
   };
 
   return (
-    <div className="flex w-full flex-col gap-3 px-4 pb-4 text-white">
-      {/* Série sans rechute + défi */}
-      <section className="rounded-3xl border border-emerald-400/30 bg-gradient-to-br from-emerald-500/25 to-emerald-500/5 p-4">
-        <div className="flex items-center gap-4">
-          <button type="button" onClick={() => openModal("statut")} aria-label={`Mon statut : ${currentStatut.label}`} className="relative h-[92px] w-[92px] shrink-0">
-            <svg viewBox="0 0 92 92" className="absolute inset-0 -rotate-90" aria-hidden>
-              <circle cx="46" cy="46" r="41" fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="7" />
-              <circle cx="46" cy="46" r="41" fill="none" stroke="#34d399" strokeWidth="7" strokeLinecap="round" pathLength={100} strokeDasharray={`${Math.max(2, toNext * 100)} 100`} />
-            </svg>
-            <span className="flex h-full flex-col items-center justify-center">
-              <span className="text-3xl leading-none" aria-hidden>{currentStatut.emoji}</span>
-              <span className="mt-1 max-w-[70px] truncate text-[11px] font-semibold text-emerald-100">{currentStatut.label}</span>
-            </span>
-          </button>
-          <div className="min-w-0 flex-1">
-            <p className="break-words text-sm text-white/75">{name ? `Salam ${name}` : "Salam"}</p>
-            <p className="text-3xl font-extrabold leading-tight tabular-nums">{formatStreak(streakDays)}</p>
-            <p className="text-sm text-emerald-200">sans rechute</p>
-            <p className="mt-0.5 text-xs tabular-nums text-white/65">
-              {elapsed.days > 0 && `${elapsed.days}j `}
-              {String(elapsed.hours).padStart(2, "0")}h {String(elapsed.minutes).padStart(2, "0")}min {String(elapsed.seconds).padStart(2, "0")}s
-            </p>
+    <div className="flex w-full flex-col gap-3 px-4 pb-20 text-white">
+      {/* La lune se remplit avec les jours sans rechute */}
+      <section className="relative px-1 pb-1 pt-2">
+        <div className="moon-rise absolute -right-1 top-1 h-[min(43vw,172px)] w-[min(43vw,172px)] drop-shadow-[0_0_44px_rgba(247,232,192,0.28)]" aria-hidden>
+          <Moon part={streakMs / 86_400_000 / DEFI_JOURS} className="h-full w-full" />
+        </div>
+        <div className="relative">
+          <p className="max-w-[60%] break-words text-[15px] text-white/80">{name ? `Salam ${name}` : "Salam"}</p>
+          <p className="mt-1 text-[clamp(40px,13vw,54px)] font-semibold leading-[1.02] tracking-[-0.045em] tabular-nums">{formatStreak(streakDays)}</p>
+          <p className="mt-1.5 text-[15px] font-medium text-moon">sans rechute</p>
+          <p className="mt-0.5 text-[13px] tabular-nums text-white/65">
+            {elapsed.days > 0 && `${elapsed.days}j `}
+            {String(elapsed.hours).padStart(2, "0")}h {String(elapsed.minutes).padStart(2, "0")}min {String(elapsed.seconds).padStart(2, "0")}s
+          </p>
+          <div className="mt-4 flex items-center gap-2">
+            <button type="button" onClick={() => openModal("statut")} aria-label={`Mon statut : ${currentStatut.label}`} className="flex min-h-11 items-center gap-2 rounded-full bg-[#0d1526]/70 pl-3 pr-4 text-sm font-medium backdrop-blur-sm active:bg-raised">
+              <Icon e={currentStatut.emoji} className="h-5 w-5 text-emerald-300" />
+              <span>{currentStatut.label}</span>
+              {nextStatut && (
+                <span className="h-1.5 w-10 overflow-hidden rounded-full bg-white/15" aria-hidden>
+                  <span className="block h-full rounded-full bg-emerald-400" style={{ width: `${Math.max(8, toNext * 100)}%` }} />
+                </span>
+              )}
+            </button>
+            <button type="button" onClick={() => openModal("partage")} aria-label="Partager mon résultat" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#0d1526]/70 text-white/85 backdrop-blur-sm active:bg-raised">
+              <ShareNetwork className="h-5 w-5" aria-hidden />
+            </button>
           </div>
-          <button type="button" onClick={() => openModal("partage")} aria-label="Partager mon résultat" className="-mr-1 flex h-11 w-11 shrink-0 items-center justify-center self-start rounded-full text-white/70 active:bg-white/10">
-            <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden><path d="M12 16V4m0 0L8 8m4-4l4 4M5 13v5a2 2 0 002 2h10a2 2 0 002-2v-5" /></svg>
-          </button>
         </div>
         {challengeDay > 0 && (
-          <button type="button" onClick={() => router.push("/parcours")} className="mt-3 block w-full border-t border-white/10 pt-3 text-left">
-            <span className="mb-2 flex items-center justify-between text-xs">
-              <span className="font-semibold text-white/85">Défi 30 jours</span>
-              <span className="tabular-nums text-white/75">Jour {challengeDay}/{DEFI_JOURS} · Niveau {getLevelFromDay(challengeDay)} {LEVEL_EMOJIS[getLevelFromDay(challengeDay)]}</span>
+          <button type="button" onClick={() => router.push("/parcours")} className="relative mt-4 block w-full pb-1 text-left">
+            <span className="mb-2 flex items-center justify-between text-[13px]">
+              <span className="font-medium text-white/90">Défi 30 jours</span>
+              <span className="tabular-nums text-white/70">Jour {challengeDay}/{DEFI_JOURS} · Niveau {getLevelFromDay(challengeDay)}</span>
             </span>
             <DefiBar day={challengeDay} status={defiStatus} />
           </button>
         )}
       </section>
 
-      <button
-        type="button"
-        onClick={handleJeVaisCraquer}
-        className="flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-2xl border border-red-400/50 bg-red-600/85 px-4 text-white shadow-lg shadow-red-950/40 active:scale-[0.98] transition"
-      >
-        <span className="text-xl" aria-hidden>😰</span>
-        <span className="text-base font-bold">Je vais craquer</span>
-        <span className="text-xs text-red-100">Ô Allah, aide-moi 🤲</span>
-      </button>
+      {/* Toujours sous le pouce, même en faisant défiler */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-16 z-20 mx-auto max-w-[420px] bg-gradient-to-t from-night from-55% to-transparent px-4 pb-2.5 pt-7">
+        <button
+          type="button"
+          onClick={handleJeVaisCraquer}
+          className="pointer-events-auto flex min-h-[54px] w-full items-center justify-center gap-2.5 rounded-full bg-red-500 px-5 text-[#2b0d07] active:scale-[0.98] transition"
+        >
+          <Icon e="🆘" className="h-6 w-6" weight="fill" />
+          <span className="whitespace-nowrap text-base font-semibold">Je vais craquer</span>
+          <span className="whitespace-nowrap text-xs font-medium max-[345px]:hidden">Ô Allah, aide-moi</span>
+        </button>
+      </div>
 
       {modal === "statut" && (
         <Sheet title="Mes statuts" onClose={closeModal}>
@@ -446,8 +454,8 @@ export default function HomePage() {
               const unlocked = isStatutUnlocked(s, streakDays);
               const current = s.id === currentStatut.id;
               return (
-                <li key={s.id} className={`flex min-h-12 items-center gap-3 rounded-2xl px-3 py-1.5 ${current ? "border border-emerald-400/50 bg-emerald-500/25" : "bg-white/[0.06]"}`}>
-                  <span className="text-xl" aria-hidden>{unlocked ? s.emoji : "🔒"}</span>
+                <li key={s.id} className={`flex min-h-12 items-center gap-3 rounded-2xl px-3 py-1.5 ${current ? "bg-raised ring-1 ring-moon/60" : "bg-white/[0.04]"}`}>
+                  <Icon e={unlocked ? s.emoji : "🔒"} className={`h-6 w-6 ${unlocked ? "text-emerald-300" : "text-white/45"}`} />
                   <span className={`flex-1 text-sm font-semibold ${unlocked ? "text-white" : "text-white/65"}`}>{s.label}</span>
                   <span className="text-xs text-white/65">{current ? "Statut actuel" : `${s.minDays} jour${s.minDays > 1 ? "s" : ""}`}</span>
                 </li>
@@ -468,28 +476,28 @@ export default function HomePage() {
 
       {/* Actions du jour */}
       {challengeDay === 0 ? (
-        <section className="rounded-3xl border border-amber-400/40 bg-amber-500/15 p-5 text-center">
-          <p className="text-lg font-bold">Prêt à commencer ?</p>
+        <section className={`${CARD} p-5`}>
+          <p className="text-xl font-semibold">Prêt à commencer ?</p>
           <p className="mb-4 mt-1 text-sm text-white/80">Ton plan est prêt. Lance ton défi de 30 jours pour débloquer tes actions du jour.</p>
           <button type="button" onClick={() => router.push("/parcours")} className={BTN}>Aller dans Parcours</button>
         </section>
       ) : (
-        <section className={`${CARD} p-3`}>
-          <div className="flex items-center justify-between px-1 pb-2">
-            <h1 className="text-[15px] font-bold">{mine.length} actions du jour</h1>
-            <span className={`rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums ${dayDone ? "bg-emerald-400 text-emerald-950" : "bg-white/10 text-white/80"}`}>
+        <section>
+          <div className="flex items-center justify-between px-1 pb-2.5 pt-1">
+            <h1 className="text-lg font-semibold">{mine.length} actions du jour</h1>
+            <span className={`text-[13px] font-medium tabular-nums ${dayDone ? "text-emerald-300" : "text-white/70"}`}>
               {dayDone ? "Journée validée ✓" : `${mine.filter(({ item }) => isActionDoneToday(item.title, item.desc)).length}/${mine.length} faites`}
             </span>
           </div>
-          <div className="space-y-1.5">
+          <div className={`${CARD} divide-y divide-white/[0.07] overflow-hidden`}>
             {(allShown ? mine : mine.slice(0, 5)).map(({ item, i }, n) => {
               const done = isActionDoneToday(item.title, item.desc);
               return (
-                <button key={i} type="button" onClick={() => openModal(`action-${i}`)} className={`flex min-h-[52px] w-full items-center gap-3 rounded-2xl px-3 py-2 text-left active:scale-[0.99] transition ${done ? "bg-white/[0.04]" : "bg-emerald-500/15"}`}>
-                  <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${done ? "bg-emerald-400 text-emerald-950" : "border-2 border-emerald-400/60 text-emerald-200"}`} aria-hidden>{done ? "✓" : n + 1}</span>
+                <button key={i} type="button" onClick={() => openModal(`action-${i}`)} className="flex min-h-[62px] w-full items-center gap-3.5 px-4 py-2.5 text-left active:bg-white/[0.05] transition">
+                  <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${done ? "bg-emerald-400 text-emerald-950" : "border-2 border-moon/55 text-moon"}`} aria-hidden>{done ? "✓" : n + 1}</span>
                   <span className="min-w-0 flex-1">
-                    <span className={`block text-sm font-medium leading-snug ${done ? "text-white/55 line-through" : "text-white"}`}>{item.title}</span>
-                    {item.sin && user && <span className="block text-xs text-emerald-200/80">{getSinLabel(item.sin, user)}</span>}
+                    <span className={`block text-[15px] leading-snug ${done ? "text-white/60 line-through decoration-white/30" : "text-white"}`}>{item.title}</span>
+                    {item.sin && user && <span className="mt-0.5 block text-[13px] text-white/60">{getSinLabel(item.sin, user)}</span>}
                   </span>
                   <Chevron />
                 </button>
@@ -497,15 +505,15 @@ export default function HomePage() {
             })}
           </div>
           {mine.length > 5 && !allShown && (
-            <button type="button" onClick={() => setAllShown(true)} className="mt-1 min-h-10 w-full text-sm font-semibold text-emerald-200">Voir les {mine.length - 5} autres</button>
+            <button type="button" onClick={() => setAllShown(true)} className="mt-1 min-h-11 w-full text-sm font-medium text-moon">Voir les {mine.length - 5} autres</button>
           )}
-          <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+          <div className="mt-2.5 grid grid-cols-2 gap-2.5">
             {common.map(({ item, i }) => {
               const done = isActionDoneToday(item.title, item.desc);
               return (
-                <button key={i} type="button" onClick={() => openModal(`action-${i}`)} className={`flex min-h-[52px] items-center gap-2 rounded-2xl px-3 py-2 text-left ${done ? "bg-white/[0.04]" : "bg-amber-500/15"}`}>
-                  <span className="text-lg" aria-hidden>{done ? "✅" : item.title === "Invocations du matin" ? "🌅" : "🌙"}</span>
-                  <span className={`text-xs font-medium leading-tight ${done ? "text-white/55 line-through" : "text-amber-100"}`}>{item.title}</span>
+                <button key={i} type="button" onClick={() => openModal(`action-${i}`)} className={`${CARD} flex min-h-[60px] items-center gap-2.5 px-3.5 py-2 text-left active:bg-raised transition`}>
+                  <Icon e={done ? "✅" : item.title === "Invocations du matin" ? "🌅" : "🌙"} className={`h-7 w-7 ${done ? "text-emerald-300" : "text-moon"}`} weight={done ? "fill" : "duotone"} />
+                  <span className={`text-[13px] leading-tight ${done ? "text-white/60" : "text-white"}`}>{item.title}{done && <span className="sr-only"> : faites</span>}</span>
                 </button>
               );
             })}
@@ -514,18 +522,18 @@ export default function HomePage() {
       )}
 
       {/* Raccourcis */}
-      <section className="grid grid-cols-3 gap-2" aria-label="Raccourcis">
+      <section className={`${CARD} grid grid-cols-3 p-1.5`} aria-label="Raccourcis">
         {([
           ["📖", "Quiz du jour", () => openModal("quiz")],
           ["🕌", "Prières", () => openModal("prieres")],
-          ["🤲", sadaqaDoneToday ? "Sadaqa ✓" : "Sadaqa", () => router.push("/sadaqa")],
+          ["💝", sadaqaDoneToday ? "Sadaqa ✓" : "Sadaqa", () => router.push("/sadaqa")],
           ["🎯", "Mon but", () => openModal("but")],
           ["🏆", "Mes victoires", () => openModal("victoires")],
           ["🤝", "Inviter", () => openModal("inviter")],
         ] as const).map(([icon, label, go]) => (
-          <button key={label} type="button" onClick={go} className={`${CARD} flex min-h-[72px] flex-col items-center justify-center gap-1 px-1 active:bg-white/15 transition`}>
-            <span className="text-2xl leading-none" aria-hidden>{icon}</span>
-            <span className="text-xs font-medium text-white/85">{label}</span>
+          <button key={label} type="button" onClick={go} className="flex min-h-[78px] flex-col items-center justify-center gap-1.5 rounded-2xl px-1 active:bg-raised transition">
+            <Icon e={icon} className="h-7 w-7 text-violet-200" />
+            <span className="text-[13px] text-white/90">{label}</span>
           </button>
         ))}
       </section>
@@ -553,7 +561,7 @@ export default function HomePage() {
             onChange={(e) => setWhyStopDraft(e.target.value)}
             placeholder="Ex. me rapprocher d'Allah et devenir une meilleure personne."
             rows={4}
-            className="mb-3 w-full resize-none rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/50"
+            className="mb-3 w-full resize-none rounded-2xl bg-raised px-4 py-3 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/50"
           />
           <button type="button" onClick={saveWhyStop} className={BTN}>Enregistrer</button>
         </Sheet>
@@ -612,7 +620,7 @@ export default function HomePage() {
                     <button
                       type="button"
                       onClick={() => closeModal()}
-                      className="w-full rounded-xl bg-emerald-500/30 border border-emerald-400/40 py-3.5 text-emerald-200 font-semibold"
+                      className="w-full rounded-xl bg-emerald-500/30 py-3.5 text-emerald-200 font-semibold"
                     >
                       ✓ Validée
                     </button>
@@ -647,7 +655,7 @@ export default function HomePage() {
                         }
                         closeModal();
                       }}
-                      className="w-full rounded-xl bg-white/10 border border-white/20 py-2.5 text-white/70 text-sm font-medium hover:bg-white/15 hover:text-white/90 transition-colors"
+                      className="w-full rounded-xl bg-raised py-2.5 text-white/70 text-sm font-medium hover:bg-white/15 hover:text-white/90 transition-colors"
                     >
                       Recommencer cette action
                     </button>

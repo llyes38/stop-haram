@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useNav } from "@/lib/nav";
@@ -53,7 +54,7 @@ const ENTRIES: Entry[] = [
 
 const bgStyle = {
   background:
-    "linear-gradient(to bottom, #0a1628 0%, #0d1f35 25%, #0f2438 50%, #0d2835 75%, #0a1c2e 100%)",
+    "var(--sky)",
 };
 
 export default function TestimonialsPage() {
@@ -71,25 +72,13 @@ export default function TestimonialsPage() {
       className="relative flex min-h-screen w-full flex-col overflow-hidden"
       style={bgStyle}
     >
-      {/* Texture étoiles */}
-      <div className="pointer-events-none absolute inset-0" aria-hidden>
-        <span className="absolute top-[10%] left-[8%] h-1 w-1 rounded-full bg-white/35" />
-        <span className="absolute top-[15%] left-[85%] h-1 w-1 rounded-full bg-white/30" />
-        <span className="absolute top-[28%] left-[18%] h-1.5 w-1.5 rounded-full bg-white/30" />
-        <span className="absolute top-[6%] left-[52%] h-1 w-1 rounded-full bg-white/25" />
-        <span className="absolute top-[24%] left-[92%] h-1 w-1 rounded-full bg-white/28" />
-        <span className="absolute top-[45%] left-[5%] h-1 w-1 rounded-full bg-white/20" />
-        <span className="absolute top-[55%] left-[88%] h-1 w-1 rounded-full bg-white/22" />
-        <span className="absolute top-[72%] left-[12%] h-1 w-1 rounded-full bg-white/25" />
-        <span className="absolute top-[80%] left-[78%] h-1.5 w-1.5 rounded-full bg-white/28" />
-      </div>
 
       {/* Header */}
       <header className="relative z-10 flex min-h-[56px] w-full max-w-[420px] items-center gap-3 px-4 py-3 mx-auto">
         <button
           type="button"
           onClick={() => nav.back("/onboarding")}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/10 text-white transition-colors hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white/50"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-raised text-white transition-colors hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white/50"
           aria-label="Retour"
         >
           <svg
@@ -117,9 +106,9 @@ export default function TestimonialsPage() {
           {ENTRIES.map((entry, i) => (
             <div key={i} className="flex gap-3">
               <div
-                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-base font-bold ${entry.type === "scholar" ? "bg-amber-500/20 text-amber-200" : "bg-white/10 text-white"}`}
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-base font-bold ${entry.type === "scholar" ? "bg-raised text-amber-200" : "bg-white/10 text-white"}`}
               >
-                {entry.type === "scholar" ? "📿" : "SH"}
+                {entry.type === "scholar" ? <Icon e="📿" className="h-5 w-5 text-moon" /> : "SH"}
               </div>
               <div className="min-w-0 flex-1">
                 <div className="mb-1 flex items-center gap-1.5">
@@ -144,7 +133,7 @@ export default function TestimonialsPage() {
                     </svg>
                   </span>
                 </div>
-                <div className="rounded-2xl rounded-tl-sm bg-[#1e3a5f]/95 px-4 py-3 shadow-lg border border-white/10">
+                <div className="rounded-2xl rounded-tl-sm bg-card/95 px-4 py-3 shadow-lg border border-white/10">
                   <p className="mb-1.5 font-semibold leading-snug text-white">
                     {entry.title}
                   </p>
@@ -159,11 +148,11 @@ export default function TestimonialsPage() {
       </div>
 
       {/* CTA fixe */}
-      <div className="relative z-10 flex w-full justify-center border-t border-white/10 bg-gradient-to-t from-[#0a1628] to-transparent px-4 py-4">
+      <div className="relative z-10 flex w-full justify-center border-t border-white/10 bg-gradient-to-t from-night to-transparent px-4 py-4">
         <button
           type="button"
           onClick={() => router.push("/objectives")}
-          className="flex w-full max-w-[320px] items-center justify-center gap-2 rounded-2xl bg-white py-3.5 text-base font-semibold text-gray-900 shadow-lg transition-colors hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-white/50 active:bg-gray-200"
+          className="flex w-full max-w-[320px] items-center justify-center gap-2 rounded-2xl bg-moon py-3.5 text-base font-semibold text-ink shadow-lg transition-colors hover:bg-amber-100 focus:outline-none focus:ring-2 focus:ring-white/50 active:bg-amber-300"
         >
           Commencer mon parcours
           <svg

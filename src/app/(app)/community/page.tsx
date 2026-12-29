@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import { useState, useEffect, useCallback } from "react";
 import {
   getChallengeProgress,
@@ -108,14 +109,14 @@ function LeaderboardSkeleton() {
       {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
         <div
           key={i}
-          className="h-12 rounded-xl bg-white/5 border border-white/10 animate-pulse"
+          className="h-12 rounded-xl bg-card animate-pulse"
         />
       ))}
     </div>
   );
 }
 
-const FIELD = "mt-1 w-full rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-base text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/50";
+const FIELD = "mt-1 w-full rounded-2xl bg-raised px-4 py-3 text-base text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/50";
 
 export default function CommunityPage() {
   const [mainTab, setMainTab] = useState<MainTab>("communaute");
@@ -287,7 +288,7 @@ export default function CommunityPage() {
                       href={lien.url}
                       target={lien.url.startsWith("http") ? "_blank" : undefined}
                       rel={lien.url.startsWith("http") ? "noopener noreferrer" : undefined}
-                      className="flex items-center gap-3 rounded-xl bg-white/5 border border-white/10 px-4 py-3 hover:bg-white/10 transition-colors"
+                      className="flex items-center gap-3 rounded-xl bg-card px-4 py-3 hover:bg-white/10 transition-colors"
                     >
                       {lien.logo && (
                         <img
@@ -318,14 +319,14 @@ export default function CommunityPage() {
               <Stat value={score} label="points" tone="text-amber-200" />
               <Stat value={`${progress?.completedDays ?? 0}/30`} label="jours validés" />
               <Stat
-                value={!progress?.challengeDay ? "⏳" : progress.challengeDay > 30 || progress.isCompleted ? "🏁" : "🔥"}
+                value={<Icon e={!progress?.challengeDay ? "⏳" : progress.challengeDay > 30 || progress.isCompleted ? "🏁" : "🔥"} className="h-7 w-7 text-moon" />}
                 label={!progress?.challengeDay ? "Pas commencé" : progress.challengeDay > 30 || progress.isCompleted ? "Terminé" : "En cours"}
               />
             </div>
           </section>
 
-          <button type="button" onClick={() => openSheet("profil")} className={`flex min-h-14 w-full items-center gap-3 rounded-2xl px-4 text-left ${myEntry?.consent_public ? "border border-white/10 bg-white/[0.06]" : "border border-amber-400/40 bg-amber-500/20"}`}>
-            <span className="text-xl" aria-hidden>{myEntry?.consent_public ? "👤" : "🏅"}</span>
+          <button type="button" onClick={() => openSheet("profil")} className={`flex min-h-[68px] w-full items-center gap-3 rounded-3xl px-4 py-2.5 text-left ${myEntry?.consent_public ? "bg-card" : "bg-card ring-1 ring-moon/45"}`}>
+            <Icon e={myEntry?.consent_public ? "👤" : "🏅"} className="h-7 w-7 text-moon" />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[15px] font-semibold">{myEntry?.consent_public ? myEntry.display_name : "Rejoindre le classement"}</span>
               <span className="block text-xs text-white/70">{myEntry?.consent_public ? "Tu es dans le classement. Ton score se met à jour tout seul." : "Choisis un pseudo, aucun email n'est affiché."}</span>
@@ -344,16 +345,16 @@ export default function CommunityPage() {
               <p className="text-white/50 text-sm py-4">Aucun participant pour l&apos;instant.</p>
             )}
             {!leaderboardLoading && !leaderboardError && entries.length > 0 && (
-              <ul className="space-y-2">
+              <ul className="divide-y divide-white/[0.07]">
                 {entries.map((e, i) => (
                   <li
                     key={i}
-                    className={`flex items-center gap-3 rounded-xl px-3 py-2 ${
-                      e.is_me ? "bg-amber-500/20 border border-amber-400/40" : "bg-white/5 border border-white/10"
+                    className={`flex min-h-12 items-center gap-3 px-2 py-2 ${
+                      e.is_me ? "rounded-xl bg-raised" : ""
                     }`}
                   >
-                    <span className="w-6 text-white/70 text-sm font-medium">
-                      {i + 1 === 1 ? "🥇" : i + 1 === 2 ? "🥈" : i + 1 === 3 ? "🥉" : i + 1}
+                    <span className={`flex h-7 w-7 items-center justify-center rounded-full text-sm font-semibold ${i < 3 ? "bg-moon text-ink" : "text-white/65"}`}>
+                      {i + 1}
                     </span>
                     <span className="flex-1 text-white font-medium truncate">{e.display_name}</span>
                     <span className="text-amber-200/90 text-sm font-semibold">{e.score}</span>
@@ -368,10 +369,10 @@ export default function CommunityPage() {
           </section>
 
           <button type="button" onClick={() => openSheet("cadeaux")} className={`${CARD} flex min-h-14 w-full items-center gap-3 px-4 text-left`}>
-            <span className="text-xl" aria-hidden>🎁</span>
+            <Icon e="🎁" className="h-7 w-7 text-moon" />
             <span className="min-w-0 flex-1">
               <span className="block text-[15px] font-semibold">Tirage cadeaux du mois</span>
-              <span className="block text-xs text-white/70">{myEntry?.eligible_for_draw ? "Tu participes ce mois ✅" : "Vêtements, Coran, sadaqa…"}</span>
+              <span className="block text-xs text-white/70">{myEntry?.eligible_for_draw ? "Tu participes ce mois" : "Vêtements, Coran, sadaqa…"}</span>
             </span>
             <Chevron />
           </button>
@@ -409,7 +410,7 @@ export default function CommunityPage() {
             Chaque fin de mois, tirage au sort parmi le TOP 20 ayant terminé le défi. Lots : vêtements islamiques, Coran, sadaqa, etc.
           </p>
           {myEntry?.eligible_for_draw ? (
-            <p className="mb-3 rounded-2xl bg-emerald-500/20 px-4 py-3 text-center text-sm font-semibold text-emerald-200">Tu participes au tirage ce mois ✅</p>
+            <p className="mb-3 rounded-2xl bg-emerald-500/20 px-4 py-3 text-center text-sm font-semibold text-emerald-200">Tu participes au tirage ce mois</p>
           ) : canJoinDraw ? (
             <button type="button" onClick={handleJoinDraw} disabled={joiningDraw} className={`${BTN} mb-3`}>{joiningDraw ? "…" : "Participer au tirage"}</button>
           ) : (
@@ -418,7 +419,7 @@ export default function CommunityPage() {
             </p>
           )}
           {INSTAGRAM_URL && (
-            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-purple-600 to-pink-600 text-sm font-semibold text-white">
+            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-violet-600 text-sm font-semibold text-white">
               <InstagramIcon className="h-5 w-5" />
               Voir sur Instagram
             </a>

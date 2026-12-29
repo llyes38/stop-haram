@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import { useState, useEffect, useMemo } from "react";
 import { useNav, useUrlStep } from "@/lib/nav";
 import { getUser, saveUser, getDayNumber, getSinLabel, getDailyActionLabels } from "@/lib/storage";
@@ -110,11 +111,11 @@ export default function UrgencePage() {
   const rappelConverti = selectedSinCraquer && user ? getRappelConverti(selectedSinCraquer, user) : null;
 
   return (
-    <main className="min-h-screen w-full flex flex-col bg-gradient-to-b from-[#0a1f12] via-[#0d2818] to-[#0a1c2e] text-white relative">
+    <main className="min-h-screen w-full flex flex-col sky text-white relative">
       <style dangerouslySetInnerHTML={{ __html: `
         @keyframes tiens-bon-scintille {
-          0%, 100% { box-shadow: 0 0 20px rgba(52, 211, 153, 0.4); opacity: 1; }
-          50% { box-shadow: 0 0 35px rgba(52, 211, 153, 0.7), 0 0 50px rgba(52, 211, 153, 0.3); opacity: 1; }
+          0%, 100% { box-shadow: 0 0 20px rgba(247, 232, 192, 0.18); opacity: 1; }
+          50% { box-shadow: 0 0 35px rgba(247, 232, 192, 0.35), 0 0 50px rgba(247, 232, 192, 0.15); opacity: 1; }
         }
         .tiens-bon-scintille {
           animation: tiens-bon-scintille 2s ease-in-out infinite;
@@ -157,7 +158,7 @@ export default function UrgencePage() {
           </button>
           <h1 className="text-xl font-bold tracking-tight text-white">
             {view === "selectSinCraquer" && "Dans quel péché vas-tu craquer\u00a0?"}
-            {view === "aide" && "O Allah aide-moi 🤲"}
+            {view === "aide" && "Ô Allah, aide-moi"}
             {view === "selectSin" && "Dans quel péché as-tu rechuté\u00a0?"}
             {view === "confirm" && "Confirmer la rechute"}
           </h1>
@@ -175,7 +176,7 @@ export default function UrgencePage() {
                   key={sin}
                   type="button"
                   onClick={() => open(`aide:${sin}`)}
-                  className="w-full rounded-xl bg-white/10 border border-white/20 py-4 px-4 text-white/90 font-medium text-left hover:bg-white/15 transition-colors flex items-center justify-between"
+                  className="w-full rounded-xl bg-raised py-4 px-4 text-white/90 font-medium text-left hover:bg-white/15 transition-colors flex items-center justify-between"
                 >
                   <span>{getSinLabel(sin, user)}</span>
                   <svg className="w-5 h-5 text-white/50" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -187,7 +188,7 @@ export default function UrgencePage() {
             <button
               type="button"
               onClick={handleCancel}
-              className="mt-auto w-full rounded-xl bg-white/5 border border-white/10 py-3.5 text-white/70 font-medium hover:bg-white/10 transition-colors"
+              className="mt-auto w-full rounded-xl bg-card py-3.5 text-white/70 font-medium hover:bg-white/10 transition-colors"
             >
               Annuler
             </button>
@@ -197,10 +198,10 @@ export default function UrgencePage() {
         {/* Vue: Aide personnalisée au péché */}
         {view === "aide" && aide && selectedSinCraquer && (
           <section className="flex-1 flex flex-col gap-6">
-            <div className="rounded-2xl bg-emerald-500/15 border border-emerald-400/30 px-5 py-6 text-center">
-              <p className="text-3xl mb-3">🤲</p>
+            <div className="rounded-3xl bg-card px-5 py-6 text-center">
+              <Icon e="🤲" className="mb-3 h-12 w-12 text-moon" />
               <p className="text-xl font-semibold text-white mb-2">
-                O Allah aide-moi
+                Ô Allah, aide-moi
               </p>
               <p className="text-emerald-200/90 text-sm">
                 {aide.rappel}
@@ -213,7 +214,7 @@ export default function UrgencePage() {
             </div>
 
             {rappelEnfant && (
-              <div className="rounded-2xl bg-amber-500/20 border-2 border-amber-400/50 px-5 py-5 text-center">
+              <div className="rounded-2xl bg-raised px-5 py-5 text-center">
                 <p className="text-amber-200 font-semibold text-base leading-relaxed">
                   {rappelEnfant}
                 </p>
@@ -224,7 +225,7 @@ export default function UrgencePage() {
             )}
 
             {rappelMarie && (
-              <div className="rounded-2xl bg-violet-500/15 border-2 border-violet-400/40 px-5 py-5 text-center">
+              <div className="rounded-2xl bg-card px-5 py-5 text-center">
                 <p className="text-violet-200 font-semibold text-sm leading-relaxed">
                   {rappelMarie}
                 </p>
@@ -235,11 +236,11 @@ export default function UrgencePage() {
             )}
 
             {rappelConverti && (
-              <div className="rounded-2xl bg-cyan-500/15 border-2 border-cyan-400/40 px-5 py-5 text-center">
-                <p className="text-cyan-200 font-semibold text-sm leading-relaxed">
+              <div className="rounded-2xl bg-card px-5 py-5 text-center">
+                <p className="text-violet-200 font-semibold text-sm leading-relaxed">
                   {rappelConverti}
                 </p>
-                <p className="text-cyan-200/80 text-xs mt-2">
+                <p className="text-violet-200/80 text-xs mt-2">
                   {getRappelConvertiSousTexte()}
                 </p>
               </div>
@@ -252,8 +253,8 @@ export default function UrgencePage() {
               </blockquote>
               <ul className="text-white/95 text-base sm:text-lg font-medium space-y-3 pl-2">
                 {aide.tips.slice(0, 3).map((tip, i) => (
-                  <li key={i} className="flex items-start gap-3 rounded-xl bg-emerald-500/20 border border-emerald-400/40 px-4 py-3.5">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-500/40 text-emerald-200 font-bold text-sm">{i + 1}</span>
+                  <li key={i} className="flex items-start gap-3 rounded-2xl bg-card px-4 py-3.5">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-moon/55 text-moon font-semibold text-sm">{i + 1}</span>
                     <span className="leading-snug">{tip}</span>
                   </li>
                 ))}
@@ -264,14 +265,14 @@ export default function UrgencePage() {
               <button
                 type="button"
                 onClick={handleTiensBon}
-                className="tiens-bon-scintille w-full rounded-xl bg-emerald-500/35 border-2 border-emerald-400/60 py-4 text-emerald-100 font-bold text-lg shadow-lg hover:bg-emerald-500/45 transition-colors"
+                className="tiens-bon-scintille w-full rounded-2xl bg-moon py-4 text-ink font-semibold text-lg active:scale-[0.98] transition"
               >
                 Je tiens bon, al hamdou lillah
               </button>
               <button
                 type="button"
                 onClick={() => open("rechute")}
-                className="w-full rounded-xl bg-red-500/15 border border-red-400/30 py-3.5 text-red-200/90 font-medium hover:bg-red-500/25 transition-colors"
+                className="w-full rounded-xl bg-red-500/15 py-3.5 text-red-200/90 font-medium hover:bg-red-500/25 transition-colors"
               >
                 Malheureusement je suis faible, je rechute
               </button>
@@ -288,7 +289,7 @@ export default function UrgencePage() {
                   key={sin}
                   type="button"
                   onClick={() => open(`confirmer:${sin}`)}
-                  className="w-full rounded-xl bg-white/10 border border-white/20 py-4 px-4 text-white/90 font-medium text-left hover:bg-white/15 transition-colors flex items-center justify-between"
+                  className="w-full rounded-xl bg-raised py-4 px-4 text-white/90 font-medium text-left hover:bg-white/15 transition-colors flex items-center justify-between"
                 >
                   <span>{getSinLabel(sin, user)}</span>
                   <svg className="w-5 h-5 text-white/50" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -300,7 +301,7 @@ export default function UrgencePage() {
             <button
               type="button"
               onClick={handleCancel}
-              className="mt-auto w-full rounded-xl bg-white/5 border border-white/10 py-3.5 text-white/70 font-medium hover:bg-white/10 transition-colors"
+              className="mt-auto w-full rounded-xl bg-card py-3.5 text-white/70 font-medium hover:bg-white/10 transition-colors"
             >
               Annuler
             </button>
@@ -310,7 +311,7 @@ export default function UrgencePage() {
         {/* Vue: Confirmation rechute */}
         {view === "confirm" && selectedSinRechute && (
           <section className="flex-1 flex flex-col gap-6">
-            <div className="rounded-2xl bg-red-500/15 border border-red-400/30 px-5 py-6 text-center">
+            <div className="rounded-2xl bg-red-500/15 px-5 py-6 text-center">
               <p className="text-white/90 text-base mb-2">
                 Tu confirmes avoir rechuté dans :
               </p>
@@ -319,7 +320,7 @@ export default function UrgencePage() {
               </p>
             </div>
 
-            <p className="text-white/70 text-sm leading-relaxed text-center">
+            <p className="text-white/90 text-sm leading-relaxed text-center">
               Ton compteur sera remis à zéro. Chaque chute est une occasion de se relever plus fort. Allah aime ceux qui reviennent à Lui.
             </p>
 
@@ -327,14 +328,14 @@ export default function UrgencePage() {
               <button
                 type="button"
                 onClick={handleConfirmRechute}
-                className="w-full rounded-xl bg-red-500/25 border border-red-400/40 py-3.5 text-red-200 font-semibold hover:bg-red-500/35 transition-colors"
+                className="w-full rounded-2xl bg-white py-4 text-ink font-semibold active:scale-[0.98] transition"
               >
                 Confirmer et recommencer
               </button>
               <button
                 type="button"
                 onClick={() => close("rechute")}
-                className="w-full rounded-xl bg-white/5 border border-white/10 py-3.5 text-white/70 font-medium hover:bg-white/10 transition-colors"
+                className="w-full rounded-xl bg-card py-3.5 text-white/70 font-medium hover:bg-white/10 transition-colors"
               >
                 Annuler
               </button>

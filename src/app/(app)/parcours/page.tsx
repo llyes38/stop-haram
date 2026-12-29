@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import DefiBar from "@/components/DefiBar";
 import { BTN, BTN_SOFT, CARD, Fold, Stat, Tabs } from "@/components/ui";
 import { useState, useEffect, useMemo } from "react";
@@ -7,7 +8,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useStreakDays } from "@/lib/counters";
 import { getUser, saveUser, getDayNumber, getSinLabel, hasDefiStarted, getDailyActionsWithSins } from "@/lib/storage";
 import { generatePlan, ACTION_1 } from "@/lib/programEngine";
-import { getLevelFromDay, LEVEL_NAMES, LEVEL_EMOJIS } from "@/lib/defiLevels";
+import { getLevelFromDay, LEVEL_NAMES } from "@/lib/defiLevels";
 import { clearDefiDaysStatus, getDefiDaysStatus } from "@/lib/defiDaysStatus";
 import { getTemptationStats } from "@/lib/temptationStats";
 import { getCurrentStatut } from "@/lib/statuts";
@@ -219,7 +220,7 @@ export default function ParcoursPage() {
           <div className="grid grid-cols-3 gap-2">
             <Stat value={`${streakDays} jour${streakDays !== 1 ? "s" : ""}`} label="Série sans rechute" tone="text-emerald-200" />
             <Stat value={`${challengeDay}/${DEFI_JOURS}`} label="Défi 30 jours" />
-            <Stat value={currentStatut.emoji} label={currentStatut.label} />
+            <Stat value={<Icon e={currentStatut.emoji} className="h-7 w-7 text-emerald-300" />} label={currentStatut.label} />
           </div>
           <Tabs value={view} onChange={setView} items={[["bilan", "Bilan"], ["courbe", "Courbe"], ["partage", "Dons et points"]] as const} />
           {view === "bilan" && (
@@ -244,14 +245,14 @@ export default function ParcoursPage() {
             const polygonPath = polygonPoints.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`).join(" ") + " Z";
             const labelOffset = R + 16;
             return (
-              <div className="rounded-2xl bg-white/5 border border-white/10 px-4 py-4">
+              <div className="rounded-2xl bg-card px-4 py-4">
                 <p className="text-white font-semibold text-base mb-3 text-center">Ton profil StopHaram</p>
                 <div className="relative w-full flex justify-center" style={{ height: 220 }}>
                   <svg viewBox="-30 0 260 200" className="h-52 w-full mx-auto" aria-hidden>
                     <defs>
                       <linearGradient id="radar-fill-stop" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stopColor="rgb(52, 211, 153)" stopOpacity="0.5" />
-                        <stop offset="100%" stopColor="rgb(34, 197, 94)" stopOpacity="0.25" />
+                        <stop offset="0%" stopColor="#6bcbaa" stopOpacity="0.5" />
+                        <stop offset="100%" stopColor="#6bcbaa" stopOpacity="0.25" />
                       </linearGradient>
                     </defs>
                     {[1, 2, 3, 4, 5].map((level) => (
@@ -276,7 +277,7 @@ export default function ParcoursPage() {
                         strokeWidth="0.8"
                       />
                     ))}
-                    <path d={polygonPath} fill="url(#radar-fill-stop)" stroke="rgb(52, 211, 153)" strokeWidth="1.5" strokeLinejoin="round" />
+                    <path d={polygonPath} fill="url(#radar-fill-stop)" stroke="#6bcbaa" strokeWidth="1.5" strokeLinejoin="round" />
                     {RADAR_ORDER.map((dim, i) => {
                       const a = angles[i];
                       const lx = cx + labelOffset * Math.cos(a);
@@ -325,7 +326,7 @@ export default function ParcoursPage() {
           {view === "courbe" && (
             <>
           {/* Progression globale — graphique type QUITTTR */}
-          <div className="rounded-2xl bg-white/5 border border-white/10 px-5 py-4">
+          <div className="rounded-2xl bg-card px-5 py-4">
             <div className="flex items-center justify-between gap-2 mb-3">
               <p className="text-white font-semibold text-base">Progression globale</p>
               {chartDataProgres.length > 0 && chartDataProgres[0].dateKey && (
@@ -343,8 +344,8 @@ export default function ParcoursPage() {
               >
                 <defs>
                   <linearGradient id="parcours-progres-area-fill" x1="0" y1="1" x2="0" y2="0">
-                    <stop offset="0%" stopColor="rgb(52, 211, 153)" stopOpacity="0.35" />
-                    <stop offset="100%" stopColor="rgb(52, 211, 153)" stopOpacity="0.02" />
+                    <stop offset="0%" stopColor="#6bcbaa" stopOpacity="0.35" />
+                    <stop offset="100%" stopColor="#6bcbaa" stopOpacity="0.02" />
                   </linearGradient>
                 </defs>
                 {chartDataProgres.length >= 2 && (() => {
@@ -361,7 +362,7 @@ export default function ParcoursPage() {
                   return (
                     <>
                       <path d={areaPath} fill="url(#parcours-progres-area-fill)" />
-                      <path d={linePath} fill="none" stroke="rgb(52, 211, 153)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                      <path d={linePath} fill="none" stroke="#6bcbaa" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
                     </>
                   );
                 })()}
@@ -377,7 +378,7 @@ export default function ParcoursPage() {
                 <p className={`${CARD} px-4 py-3 text-sm text-white/70`}>Focus actuel : <strong className="text-white">{focusSinLabel}</strong></p>
               )}
             {invocationsBreakdown.items.length > 0 && (
-              <div className="rounded-xl bg-white/5 border border-white/10 px-4 py-3">
+              <div className="rounded-xl bg-card px-4 py-3">
                 <p className="text-emerald-200/90 text-xs font-medium mb-2">Détail (33, 34, 100…)</p>
                 <ul className="space-y-1.5 max-h-32 overflow-y-auto">
                   {invocationsBreakdown.items.map((item, i) => (
@@ -393,7 +394,7 @@ export default function ParcoursPage() {
           )}
           {view === "partage" && (
             <>
-          <div className="rounded-2xl bg-amber-500/15 border border-amber-400/30 px-5 py-4">
+          <div className="rounded-2xl bg-card px-5 py-4">
             <p className="text-amber-200 font-semibold text-sm mb-1">Points de gratitude</p>
             <p className="text-white/80 text-sm mb-3">
               Quiz + défis validés. À partir de {POINTS_FOR_FREE_MONTH} pts : offrir 1 mois gratuit.
@@ -401,7 +402,7 @@ export default function ParcoursPage() {
             <div className="flex items-center justify-between gap-4">
               <span className="text-2xl font-bold text-amber-200 tabular-nums">{points} pts</span>
               {canOfferFreeMonth() ? (
-                <button type="button" onClick={handleOfferFreeMonth} className="rounded-xl bg-amber-500/40 border border-amber-400/60 py-2.5 px-4 text-amber-100 font-semibold text-sm hover:bg-amber-500/50 transition-colors">
+                <button type="button" onClick={handleOfferFreeMonth} className="rounded-xl bg-raised py-2.5 px-4 text-moon font-semibold text-sm hover:brightness-110 transition-colors">
                   Offrir 1 mois gratuit
                 </button>
               ) : (
@@ -416,7 +417,7 @@ export default function ParcoursPage() {
             const today = todayKey();
             const donsToday = dons.filter((d) => d.dateIso === today).length;
             return (
-              <div className="rounded-2xl bg-amber-500/10 border border-amber-400/25 px-5 py-4">
+              <div className="rounded-2xl bg-card px-5 py-4">
                 <p className="text-amber-200 font-semibold text-sm mb-1">Dons enregistrés</p>
                 <p className="text-white/60 text-xs mb-3">
                   {dons.length > 0
@@ -426,7 +427,7 @@ export default function ParcoursPage() {
                     : "Tes dons apparaîtront ici quand tu en enregistreras un."}
                 </p>
                 {dons.length > 0 && (
-                  <ul className="space-y-2 border-t border-amber-400/20 pt-3 max-h-48 overflow-y-auto">
+                  <ul className="space-y-2 border-t border-white/10 pt-3 max-h-48 overflow-y-auto">
                     {dons.slice(0, 8).map((d, i) => (
                       <li key={i} className="flex justify-between items-start gap-2 text-sm">
                         <div className="min-w-0 flex-1">
@@ -441,17 +442,17 @@ export default function ParcoursPage() {
                 <button
                   type="button"
                   onClick={() => router.push("/sadaqa")}
-                  className="mt-3 w-full rounded-xl bg-amber-500/20 border border-amber-400/30 py-2.5 text-amber-200 text-sm font-medium hover:bg-amber-500/25 transition-colors"
+                  className="mt-3 w-full rounded-xl bg-raised py-2.5 text-moon text-sm font-medium hover:brightness-110 transition-colors"
                 >
                   Faire un don
                 </button>
               </div>
             );
           })()}
-          <div className="rounded-2xl bg-violet-500/10 border border-violet-400/25 px-5 py-5">
+          <div className="rounded-2xl bg-card px-5 py-5">
             <p className="text-violet-200/95 text-sm font-medium text-center mb-1">Au fil de ta progression</p>
             <p className="text-white/90 text-sm text-center mb-3">Offre StopHaram à un proche — augmente ton bien et celui des autres.</p>
-            <button type="button" onClick={() => router.push("/checkout?mode=offrir")} className="w-full rounded-xl bg-violet-500/30 border border-violet-400/50 py-3.5 text-violet-200 font-semibold text-sm hover:bg-violet-500/40 transition-colors">
+            <button type="button" onClick={() => router.push("/checkout?mode=offrir")} className="w-full rounded-xl bg-raised py-3.5 text-moon font-semibold text-sm hover:brightness-110 transition-colors">
               Offrir à un proche
             </button>
             <a href="/recuperer-lien-cadeau" className="block mt-1 py-2 text-center text-violet-300/80 text-xs hover:text-violet-200 underline">
@@ -464,17 +465,17 @@ export default function ParcoursPage() {
       ) : (
         /* === CONTENU PARCOURS === */
         <>
-      <section className="rounded-3xl border border-emerald-400/30 bg-gradient-to-br from-emerald-500/25 to-emerald-500/5 p-4">
+      <section className={`${CARD} px-4 pb-4 pt-3.5`}>
         <div className="flex items-center justify-between gap-2">
-          <h1 className="text-lg font-bold">Défi 30 jours</h1>
+          <h1 className="text-xl font-semibold">Défi 30 jours</h1>
           {started && (
-            <span className="rounded-full bg-amber-500/20 px-3 py-1 text-xs font-semibold text-amber-100">
-              {LEVEL_EMOJIS[level]} Niveau {level} · {LEVEL_NAMES[level]}
+            <span className="text-[13px] text-moon">
+              Niveau {level} · {LEVEL_NAMES[level]}
             </span>
           )}
         </div>
         {started ? (
-          <div className="mt-3"><DefiBar big day={currentDay} status={getDefiDaysStatus()} /></div>
+          <div className="mt-4"><DefiBar big day={currentDay} status={getDefiDaysStatus()} /></div>
         ) : (
           <>
             <p className="mb-4 mt-1 text-sm text-white/85">Ton plan est prêt. Le jour 1 sera compté à partir d&apos;aujourd&apos;hui.</p>
@@ -532,32 +533,32 @@ export default function ParcoursPage() {
               const locked = getLevelFromDay(d.day) > level;
               const on = d.day === shownDay.day;
               return (
-                <button key={d.day} type="button" role="tab" aria-selected={on} onClick={() => setPicked(d.day)} className={`flex min-h-12 flex-col items-center justify-center rounded-xl transition ${on ? "bg-emerald-400 text-emerald-950" : "bg-white/[0.06] text-white/75"}`}>
+                <button key={d.day} type="button" role="tab" aria-selected={on} onClick={() => setPicked(d.day)} className={`flex min-h-12 flex-col items-center justify-center rounded-xl transition ${on ? "bg-moon text-ink" : "bg-white/[0.05] text-white/75"}`}>
                   <span className="text-[11px] leading-none">{started && d.day === currentDay ? "Auj." : "Jour"}</span>
-                  <span className="mt-1 text-sm font-bold leading-none">{locked ? "🔒" : d.day}</span>
+                  <span className="mt-1 text-sm font-bold leading-none">{locked ? <><Icon e="🔒" className="h-4 w-4" weight="fill" /><span className="sr-only">{d.day}, verrouillé</span></> : d.day}</span>
                 </button>
               );
             })}
           </div>
           <div className="mb-1 flex items-center justify-between px-1">
             <h2 className="text-[15px] font-bold">{started && shownDay.day === currentDay ? "Aujourd'hui" : `Jour ${shownDay.day}/30`}</h2>
-            <button type="button" onClick={() => router.push("/account?tab=plan")} className="min-h-10 text-xs font-semibold text-emerald-200">{actionsPerDay} actions par jour · Modifier</button>
+            <button type="button" onClick={() => router.push("/account?tab=plan")} className="min-h-10 text-[13px] font-medium text-moon">{actionsPerDay} actions par jour · Modifier</button>
           </div>
           {getLevelFromDay(shownDay.day) > level ? (
-            <p className="rounded-2xl bg-amber-500/15 px-4 py-5 text-center text-sm text-amber-100">🔒 Surprise ! Ces actions se débloquent au niveau {getLevelFromDay(shownDay.day)}.</p>
+            <p className="rounded-2xl bg-card px-4 py-5 text-center text-sm text-amber-100">Surprise ! Ces actions se débloquent au niveau {getLevelFromDay(shownDay.day)}.</p>
           ) : (
-            <ol className="space-y-1.5">
+            <ol className="divide-y divide-white/[0.07]">
               {[
                 { title: shownDay.intentionTitle, sin: focusSin },
                 { title: shownDay.focusTitle, sin: focusSin },
                 { title: shownDay.baseTitle, sin: baseSin },
                 ...(shownDay.additionalItems ?? []),
               ].slice(0, actionsPerDay).map((action, i) => (
-                <li key={i} className="flex min-h-[52px] items-center gap-3 rounded-2xl bg-white/[0.06] px-3 py-2">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-500/25 text-xs font-bold text-emerald-100" aria-hidden>{i + 1}</span>
+                <li key={i} className="flex min-h-[52px] items-center gap-3.5 px-1.5 py-2.5">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-moon/55 text-xs font-semibold text-moon" aria-hidden>{i + 1}</span>
                   <span>
                     <span className="block text-sm font-medium leading-snug">{action.title}</span>
-                    {action.sin && <span className="block text-xs text-emerald-200/80">{getSinLabel(action.sin, user)}</span>}
+                    {action.sin && <span className="mt-0.5 block text-[13px] text-white/60">{getSinLabel(action.sin, user)}</span>}
                   </span>
                 </li>
               ))}
@@ -573,11 +574,11 @@ export default function ParcoursPage() {
         <section className={`${CARD} px-4 py-3`}>
           <div className="flex items-center justify-between">
             <h2 className="text-[15px] font-bold">Je travaille sur</h2>
-            <button type="button" onClick={() => router.push("/quiz?from=parcours")} className="min-h-10 px-1 text-xs font-semibold text-emerald-200">Modifier</button>
+            <button type="button" onClick={() => router.push("/quiz?from=parcours")} className="min-h-10 px-1 text-[13px] font-medium text-moon">Modifier</button>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {selectedSins.map((sin) => (
-              <span key={sin} className={`rounded-full px-3 py-1.5 text-xs font-semibold ${sin === focusSin ? "bg-amber-500/25 text-amber-100" : "bg-white/10 text-white/85"}`}>
+              <span key={sin} className={`rounded-full px-3 py-1.5 text-xs font-semibold ${sin === focusSin ? "bg-moon text-ink" : "bg-raised text-white/90"}`}>
                 {getSinLabel(sin, user)}{sin === focusSin && " (priorité)"}
               </span>
             ))}
@@ -599,19 +600,19 @@ export default function ParcoursPage() {
       {/* Modal : lien 1 mois gratuit */}
       {showOfferModal && offerUrl && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 px-4 pb-8">
-          <div className="w-full max-w-[420px] rounded-2xl bg-[#0a1f12] border border-amber-400/40 px-5 py-5 shadow-xl">
+          <div className="w-full max-w-[420px] rounded-2xl bg-card border border-white/10 px-5 py-5 shadow-xl">
             <h3 className="text-amber-200 font-semibold text-lg mb-2">Cadeau généré !</h3>
             <p className="text-white/80 text-sm mb-4">Partage ce lien à un proche pour 1 mois gratuit.</p>
-            <div className="rounded-xl bg-white/5 border border-white/10 px-4 py-3 mb-4 break-all text-white/90 text-xs">{offerUrl}</div>
+            <div className="rounded-xl bg-card px-4 py-3 mb-4 break-all text-white/90 text-xs">{offerUrl}</div>
             <div className="flex gap-2">
-              <button type="button" onClick={handleCopyOfferLink} className="flex-1 rounded-xl bg-amber-500/40 border border-amber-400/60 py-3 text-amber-100 font-semibold text-sm hover:bg-amber-500/50 transition-colors">Copier</button>
+              <button type="button" onClick={handleCopyOfferLink} className="flex-1 rounded-xl bg-raised py-3 text-moon font-semibold text-sm hover:brightness-110 transition-colors">Copier</button>
               <button type="button" onClick={closeOfferModal} className="rounded-xl bg-white/10 py-3 px-4 text-white/90 text-sm font-medium hover:bg-white/20 transition-colors">Fermer</button>
             </div>
           </div>
         </div>
       )}
       {toast && (
-        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 rounded-full bg-emerald-500/90 text-white text-sm font-medium px-4 py-2 shadow-lg">Copié ✅</div>
+        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 rounded-full bg-emerald-500/90 text-white text-sm font-medium px-4 py-2 shadow-lg">Copié</div>
       )}
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import { useState } from "react";
 import Link from "next/link";
 import {
@@ -45,18 +46,16 @@ export default function CheckinPage() {
               key={id}
               type="button"
               onClick={() => setSelectedEtat(id)}
-              className="w-full rounded-xl border border-white/20 bg-white/5 px-4 py-4 text-left flex items-center gap-4 hover:bg-white/10 active:scale-[0.98] transition-all"
+              className="w-full rounded-2xl bg-card px-4 py-4 text-left flex items-center gap-4 hover:bg-white/10 active:scale-[0.98] transition-all"
             >
-              <span className="text-2xl" aria-hidden>
-                {emoji}
-              </span>
+              <Icon e={emoji} className="h-7 w-7 text-moon" />
               <span className="font-medium text-white">{label}</span>
             </button>
           ))}
         </div>
       ) : (
         <div className="space-y-4 flex-1">
-          <div className="rounded-xl bg-emerald-500/15 border border-emerald-400/30 px-4 py-4">
+          <div className="rounded-xl bg-emerald-500/15 px-4 py-4">
             <p className="text-emerald-200 font-semibold text-sm mb-2">
               Invocation pour toi
             </p>
@@ -76,14 +75,14 @@ export default function CheckinPage() {
               <button
                 type="button"
                 onClick={copyInvocation}
-                className="rounded-lg bg-white/10 border border-white/20 px-3 py-2 text-white/90 text-sm font-medium hover:bg-white/15"
+                className="rounded-lg bg-raised px-3 py-2 text-white/90 text-sm font-medium hover:bg-white/15"
               >
                 Copier
               </button>
               <button
                 type="button"
                 onClick={() => setSelectedEtat(null)}
-                className="rounded-lg bg-white/10 border border-white/20 px-3 py-2 text-white/80 text-sm"
+                className="rounded-lg bg-raised px-3 py-2 text-white/80 text-sm"
               >
                 Changer d&apos;état
               </button>
@@ -94,7 +93,7 @@ export default function CheckinPage() {
 
       {toast && (
         <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 rounded-xl bg-emerald-500/90 px-4 py-2 text-white text-sm font-medium shadow-lg">
-          Copié ✓
+          Copié
         </div>
       )}
 

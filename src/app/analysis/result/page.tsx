@@ -77,20 +77,8 @@ function calculateScore(answers: QuizAnswers, domains: string[]): number {
 
 const bgStyle = {
   background:
-    "linear-gradient(to bottom, #0a1f12 0%, #0d2818 30%, #0f2d22 60%, #0d2435 85%, #0a1c2e 100%)",
+    "var(--sky)",
 };
-
-const stars = (
-  <div className="absolute inset-0 pointer-events-none" aria-hidden>
-    <span className="absolute top-[12%] left-[10%] w-1 h-1 rounded-full bg-white/40" />
-    <span className="absolute top-[18%] left-[78%] w-1 h-1 rounded-full bg-white/30" />
-    <span className="absolute top-[25%] left-[22%] w-1.5 h-1.5 rounded-full bg-white/35" />
-    <span className="absolute top-[8%] left-[55%] w-1 h-1 rounded-full bg-white/25" />
-    <span className="absolute top-[22%] left-[88%] w-1 h-1 rounded-full bg-white/30" />
-    <span className="absolute top-[35%] left-[65%] w-1 h-1 rounded-full bg-white/30" />
-    <span className="absolute top-[45%] left-[15%] w-1 h-1 rounded-full bg-white/25" />
-  </div>
-);
 
 const averageScore = 45;
 
@@ -128,7 +116,6 @@ export default function AnalysisResultPage() {
       className="min-h-screen w-full flex flex-col px-6 pt-10 pb-8 relative overflow-hidden"
       style={bgStyle}
     >
-      {stars}
 
       <div className="w-full max-w-[420px] mx-auto flex flex-col flex-1 relative z-10">
         {/* Bouton Back */}
@@ -160,7 +147,6 @@ export default function AnalysisResultPage() {
           <h1 className="text-white text-3xl sm:text-4xl font-bold mb-6 flex items-center justify-center gap-3">
             Analyse terminée
             <span className="text-3xl" aria-hidden>
-              ✅
             </span>
           </h1>
 
@@ -180,11 +166,11 @@ export default function AnalysisResultPage() {
           {/* Teaser personnalisé — point sensible + point fort */}
           {teaser && (
             <div className="w-full max-w-[360px] mb-8 space-y-3">
-              <div className="rounded-xl bg-amber-500/15 border border-amber-400/30 px-4 py-3 text-left">
+              <div className="rounded-xl bg-raised px-4 py-3 text-left">
                 <p className="text-amber-200/90 text-xs font-semibold uppercase tracking-wide mb-1">Ton point sensible</p>
                 <p className="text-white/95 text-sm leading-relaxed">{teaser.pointSensible}</p>
               </div>
-              <div className="rounded-xl bg-emerald-500/15 border border-emerald-400/30 px-4 py-3 text-left">
+              <div className="rounded-xl bg-emerald-500/15 px-4 py-3 text-left">
                 <p className="text-emerald-200/90 text-xs font-semibold uppercase tracking-wide mb-1">Ton point fort</p>
                 <p className="text-white/95 text-sm leading-relaxed">{teaser.pointFort}</p>
               </div>
@@ -200,7 +186,7 @@ export default function AnalysisResultPage() {
                 style={{
                   height: `${(score / 100) * 180}px`,
                   minHeight: "20px",
-                  background: "linear-gradient(to top, #f97316 0%, #ea580c 100%)",
+                  background: "linear-gradient(to top, #f2dca4 0%, #d9b765 100%)",
                 }}
               />
               <div className="text-white/90 text-sm mt-2 text-center">Ton score</div>
@@ -212,7 +198,7 @@ export default function AnalysisResultPage() {
                 style={{
                   height: `${(averageScore / 100) * 180}px`,
                   minHeight: "20px",
-                  background: "linear-gradient(to top, #10b981 0%, #059669 100%)",
+                  background: "linear-gradient(to top, #6bcbaa 0%, #4fb591 100%)",
                 }}
               />
               <div className="text-white/90 text-sm mt-2 text-center">Moyenne</div>
@@ -223,7 +209,7 @@ export default function AnalysisResultPage() {
         {/* Bloc Défi à 2 : partage du résultat */}
         <div className="w-full max-w-[420px] mx-auto mb-6">
           <ShareCard
-            title="🔥 Défi à 2"
+            title="Défi à 2"
             description="Partage ton résultat à un proche pour vous entraider. Fixez-vous un défi à 2 et tenez bon ensemble."
             shareTitle="Mon résultat StopHaram"
             shareText={`J'ai fait mon introspection sur StopHaram. Si tu veux, on se lance un défi à 2 pour s'entraider et tenir bon.\n➡️ Installe l'app ici : ${APP_URL}`}
@@ -238,7 +224,7 @@ export default function AnalysisResultPage() {
         <div className="mt-auto mb-6">
           <button
             onClick={() => router.push("/symptoms")}
-            className="w-full py-3.5 rounded-2xl bg-teal-500 text-white font-semibold text-base shadow-lg hover:bg-teal-600 active:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-400/50 transition-colors"
+            className="w-full py-3.5 rounded-2xl bg-violet-500 text-white font-semibold text-base shadow-lg hover:bg-violet-600 active:bg-violet-700 focus:outline-none focus:ring-2 focus:ring-violet-400/50 transition-colors"
           >
             Explorer tes symptômes
           </button>

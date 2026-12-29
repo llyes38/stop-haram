@@ -55,21 +55,9 @@ export default function AnalysisPage() {
       className="min-h-screen w-full flex flex-col items-center justify-center px-6 relative overflow-hidden"
       style={{
         background:
-          "linear-gradient(to bottom, #0a1f12 0%, #0d2818 30%, #0f2d22 60%, #0d2435 85%, #0a1c2e 100%)",
+          "var(--sky)",
       }}
     >
-      {/* Légères étoiles en arrière-plan */}
-      <div className="absolute inset-0 pointer-events-none" aria-hidden>
-        <span className="absolute top-[12%] left-[10%] w-1 h-1 rounded-full bg-white/40" />
-        <span className="absolute top-[18%] left-[78%] w-1 h-1 rounded-full bg-white/30" />
-        <span className="absolute top-[25%] left-[22%] w-1.5 h-1.5 rounded-full bg-white/35" />
-        <span className="absolute top-[8%] left-[55%] w-1 h-1 rounded-full bg-white/25" />
-        <span className="absolute top-[22%] left-[88%] w-1 h-1 rounded-full bg-white/30" />
-        <span className="absolute top-[35%] left-[65%] w-1 h-1 rounded-full bg-white/30" />
-        <span className="absolute top-[45%] left-[15%] w-1 h-1 rounded-full bg-white/25" />
-        <span className="absolute top-[60%] left-[80%] w-1 h-1 rounded-full bg-white/30" />
-        <span className="absolute top-[70%] left-[30%] w-1 h-1 rounded-full bg-white/25" />
-      </div>
 
       <div className="w-full max-w-[420px] mx-auto flex flex-col items-center justify-center flex-1 relative z-10">
         {/* Bouton Back */}
@@ -128,8 +116,8 @@ export default function AnalysisPage() {
               />
               <defs>
                 <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#10b981" stopOpacity="1" />
-                  <stop offset="100%" stopColor="#059669" stopOpacity="1" />
+                  <stop offset="0%" stopColor="#6bcbaa" stopOpacity="1" />
+                  <stop offset="100%" stopColor="#4fb591" stopOpacity="1" />
                 </linearGradient>
               </defs>
             </svg>

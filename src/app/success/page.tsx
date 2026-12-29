@@ -54,13 +54,13 @@ function SuccessContent() {
   }, [loading, check]);
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-[#0a1f12] to-[#0a1c2e] text-white">
+    <main className="min-h-screen sky text-white">
       <div className="mx-auto flex min-h-screen w-full max-w-[420px] flex-col items-center justify-center px-6 py-12">
         <StopHaramLogo size={120} variant="dark" className="block mb-6" />
         {state.step === "checking" && <p className="text-white/70 text-sm">Vérification du paiement…</p>}
         {state.step === "gift" && (
           <>
-            <h1 className="text-xl font-bold mb-3">Paiement confirmé ✅</h1>
+            <h1 className="text-xl font-bold mb-3">Paiement confirmé</h1>
             <GiftLink url={state.url} />
             <button type="button" onClick={() => router.replace("/home")} className="mt-6 text-white/70 text-sm underline">
               Retour à l&apos;app
@@ -70,7 +70,7 @@ function SuccessContent() {
         {state.step === "problem" && (
           <>
             <p className="text-amber-200 text-sm text-center mb-4">{state.message}</p>
-            <button type="button" onClick={() => void check()} className="w-full rounded-xl bg-white py-3 text-gray-900 font-semibold text-sm">
+            <button type="button" onClick={() => void check()} className="w-full rounded-xl bg-moon py-3 text-ink font-semibold text-sm">
               Réessayer
             </button>
             <a href="mailto:contact.stopharam@gmail.com" className="mt-4 text-white/70 text-sm underline">

@@ -14,8 +14,8 @@ export default function Error({
   }, [error]);
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-b from-[#0a1f12] via-[#0d2818] to-[#0a1c2e] px-6">
-      <div className="max-w-md w-full rounded-2xl bg-white/10 border border-white/20 p-6 text-white">
+    <div className="min-h-screen flex flex-col items-center justify-center sky px-6">
+      <div className="max-w-md w-full rounded-2xl bg-raised p-6 text-white">
         <h1 className="text-xl font-bold mb-2">Une erreur s&apos;est produite</h1>
         <p className="text-white/80 text-sm mb-4 break-words">
           {error?.message ?? "Erreur inconnue"}
@@ -26,7 +26,7 @@ export default function Error({
         <button
           type="button"
           onClick={() => reset()}
-          className="w-full rounded-xl bg-emerald-500/30 border border-emerald-400/50 py-3.5 text-emerald-200 font-semibold hover:bg-emerald-500/40 transition-colors"
+          className="w-full rounded-xl bg-raised py-3.5 text-moon font-semibold hover:brightness-110 transition-colors"
         >
           Réessayer
         </button>

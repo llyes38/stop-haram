@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import { useEffect, useRef, useState } from "react";
 import BackButton from "@/components/BackButton";
 import CityPicker from "@/components/CityPicker";
@@ -11,7 +12,7 @@ import { loadPrayers, savePrayers, withCity, type City, type PrayerData } from "
 import { defaultReminder, loadReminder, saveReminder, type ReminderPrefs } from "@/lib/reminders";
 import { usePushNotifications } from "@/lib/usePushNotifications";
 
-const INPUT = "rounded-xl border border-white/20 bg-white/10 px-3 h-11 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400/50";
+const INPUT = "rounded-xl bg-raised px-3 h-11 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400/50";
 
 function Switch({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
@@ -124,7 +125,7 @@ export default function NotificationsPage() {
         <>
           <section className={`${CARD} p-4`}>
             <div className="flex items-center gap-3">
-              <span className="text-2xl" aria-hidden>🕌</span>
+              <Icon e="🕌" className="h-7 w-7 text-moon" />
               <div className="min-w-0 flex-1">
                 <h2 className="font-bold">Prières</h2>
                 <p className="text-xs text-white/70">Un rappel à chaque prière, même app fermée</p>
@@ -132,7 +133,7 @@ export default function NotificationsPage() {
               <Switch label="Rappels de prière" checked={!!p?.enabled} onChange={(v) => void togglePrayers(v)} />
             </div>
             <button type="button" onClick={() => openSheet("ville")} className="mt-3 flex min-h-12 w-full items-center gap-2 rounded-2xl bg-white/[0.06] px-3 text-left">
-              <span aria-hidden>📍</span>
+              <Icon e="📍" className="h-5 w-5 text-moon" />
               <span className="flex-1 text-sm font-semibold">{p ? p.city : "Choisir ma ville"}</span>
               <Chevron />
             </button>
@@ -148,11 +149,11 @@ export default function NotificationsPage() {
                         type="button"
                         aria-pressed={on}
                         onClick={() => applyPrayer({ ...p, prayers: PRAYERS.filter((x) => (x === name ? !on : p.prayers.includes(x))) })}
-                        className={`flex min-h-16 flex-col items-center justify-center rounded-2xl border text-xs transition ${on ? "border-emerald-400/60 bg-emerald-500/25 text-white" : "border-white/10 bg-white/[0.04] text-white/60"}`}
+                        className={`flex min-h-16 flex-col items-center justify-center rounded-2xl border text-xs transition ${on ? "border-transparent bg-raised text-white ring-1 ring-moon/60" : "border-transparent bg-white/[0.04] text-white/60"}`}
                       >
                         <span className="text-sm font-bold tabular-nums">{at ? formatTime(at, p.timezone) : "…"}</span>
                         <span>{name}</span>
-                        <span className="text-[11px] leading-none">{on ? "🔔" : "🔕"}</span>
+                        <Icon e={on ? "🔔" : "🔕"} className="mt-1 h-4 w-4" weight={on ? "fill" : "regular"} />
                       </button>
                     );
                   })}
@@ -161,7 +162,7 @@ export default function NotificationsPage() {
                   Me prévenir
                   <select id="prayer-lead" value={p.lead} onChange={(e) => applyPrayer({ ...p, lead: Number(e.target.value) })} className={INPUT}>
                     {LEADS.map((l) => (
-                      <option key={l} value={l} className="bg-[#0d2818]">{l ? `${l} min avant` : "à l'heure pile"}</option>
+                      <option key={l} value={l} className="bg-card">{l ? `${l} min avant` : "à l'heure pile"}</option>
                     ))}
                   </select>
                 </label>
@@ -171,7 +172,7 @@ export default function NotificationsPage() {
 
           <section className={`${CARD} p-4`}>
             <div className="flex items-center gap-3">
-              <span className="text-2xl" aria-hidden>⏰</span>
+              <Icon e="⏰" className="h-7 w-7 text-moon" />
               <div className="min-w-0 flex-1">
                 <h2 className="font-bold">Actions du jour</h2>
                 <p className="text-xs text-white/70">Un rappel par jour, à ton heure</p>
@@ -193,15 +194,15 @@ export default function NotificationsPage() {
                   <label className="block text-white/80">
                     Calcul des horaires
                     <select id="prayer-method" value={p.method} onChange={(e) => applyPrayer({ ...p, method: Number(e.target.value) })} className={`${INPUT} mt-1 w-full`}>
-                      {Object.entries(METHODS).map(([id, label]) => <option key={id} value={id} className="bg-[#0d2818]">{label}</option>)}
+                      {Object.entries(METHODS).map(([id, label]) => <option key={id} value={id} className="bg-card">{label}</option>)}
                     </select>
                     <span className="mt-1 block text-xs text-white/60">Si les heures ne sont pas celles de ta mosquée, essaie un autre calcul.</span>
                   </label>
                   <label className="block text-white/80">
                     École pour Asr
                     <select id="prayer-school" value={p.school} onChange={(e) => applyPrayer({ ...p, school: Number(e.target.value) })} className={`${INPUT} mt-1 w-full`}>
-                      <option value={0} className="bg-[#0d2818]">Malikite, chaféite, hanbalite</option>
-                      <option value={1} className="bg-[#0d2818]">Hanafite</option>
+                      <option value={0} className="bg-card">Malikite, chaféite, hanbalite</option>
+                      <option value={1} className="bg-card">Hanafite</option>
                     </select>
                   </label>
                 </>

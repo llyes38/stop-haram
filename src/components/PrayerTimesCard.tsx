@@ -33,7 +33,7 @@ export default function PrayerTimesCard() {
       <p className="mb-2 text-sm text-white/70">Aujourd&apos;hui à {city}</p>
       <ul className="mb-4 space-y-1.5">
         {data.today.map((t) => (
-          <li key={t.name} className={`flex min-h-11 items-center justify-between rounded-2xl px-4 ${t === next ? "border border-emerald-400/50 bg-emerald-500/25" : "bg-white/[0.06]"}`}>
+          <li key={t.name} className={`flex min-h-11 items-center justify-between rounded-2xl px-4 ${t === next ? "bg-raised ring-1 ring-moon/60" : "bg-white/[0.06]"}`}>
             <span className="font-medium">{t.name}{t === next && <span className="ml-2 text-xs text-emerald-200">prochaine</span>}</span>
             <span className="text-lg font-bold tabular-nums">{formatTime(t.at, timezone)}</span>
           </li>

@@ -1,39 +1,40 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import { useRouter } from "next/navigation";
 import { useNav, useUrlStep } from "@/lib/nav";
 
 const SCREENS = [
   {
-    bg: "linear-gradient(180deg, #b91c1c 0%, #991b1b 50%, #7f1d1d 100%)",
+    bg: "linear-gradient(180deg, #a8412f 0%, #7d2f25 55%, #4a1f20 100%)",
     icon: "💔",
     title: "Les péchés répétés fragilisent les relations",
     text: "Quand une mauvaise habitude s'installe,\nelle éloigne des autres, crée des tensions\net affaiblit les liens sincères.",
     citation: "« Le musulman est celui dont les musulmans sont à l'abri de sa langue et de sa main. » — Rapporté par Al-Bukhârî",
   },
   {
-    bg: "linear-gradient(180deg, #b91c1c 0%, #991b1b 50%, #7f1d1d 100%)",
+    bg: "linear-gradient(180deg, #a8412f 0%, #7d2f25 55%, #4a1f20 100%)",
     icon: "⚖️",
     title: "Le cœur s'habitue au déséquilibre",
     text: "Répéter un péché banalise l'acte.\nCe qui choquait au début devient normal,\net l'effort pour s'en éloigner diminue.",
     citation: "« Quand le serviteur commet un péché, une tache noire apparaît sur son cœur. S'il persiste, elle s'étend jusqu'à le couvrir. » — Rapporté par At-Tirmidhî",
   },
   {
-    bg: "linear-gradient(180deg, #b91c1c 0%, #991b1b 50%, #7f1d1d 100%)",
+    bg: "linear-gradient(180deg, #a8412f 0%, #7d2f25 55%, #4a1f20 100%)",
     icon: "📉",
     title: "La motivation et la discipline diminuent",
     text: "Beaucoup ressentent moins d'élan,\nplus de paresse, de distraction\net une difficulté à rester constant.",
     citation: "« Deux bienfaits dont beaucoup de gens sont perdants : la santé et le temps libre. » — Rapporté par Al-Bukhârî",
   },
   {
-    bg: "linear-gradient(180deg, #b91c1c 0%, #991b1b 50%, #7f1d1d 100%)",
+    bg: "linear-gradient(180deg, #a8412f 0%, #7d2f25 55%, #4a1f20 100%)",
     icon: "💭",
     title: "Tu te sens souvent mal sans savoir pourquoi ?",
     text: "Le péché répété alourdit le cœur,\nmême quand on ne s'en rend pas compte.\nCela crée un vide intérieur silencieux.",
     citation: "« Non ! Mais ce qu'ils ont commis a rouillé leurs cœurs. » — Sourate Al-Mutaffifîn, v.14",
   },
   {
-    bg: "linear-gradient(180deg, #1e3a5f 0%, #1e40af 40%, #1d4ed8 100%)",
+    bg: "var(--sky)",
     icon: "🌱",
     title: "Le retour à l'équilibre est possible",
     text: "En s'éloignant progressivement des péchés,\nle cœur s'apaise, la clarté revient\net la constance redevient possible.",
@@ -99,7 +100,7 @@ export default function AwarenessPage() {
           role="img"
           aria-hidden
         >
-          {screen.icon}
+          <Icon e={screen.icon} className="h-20 w-20 text-moon" />
         </div>
         <h1 className="text-white text-2xl sm:text-3xl font-semibold mb-6 leading-tight">
           {screen.title}
@@ -133,7 +134,7 @@ export default function AwarenessPage() {
 
         <button
           onClick={handleNext}
-          className="w-full max-w-[320px] py-3.5 rounded-2xl bg-white text-gray-900 font-semibold text-base shadow-lg hover:bg-gray-100 active:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-white/50 transition-colors flex items-center justify-center gap-2"
+          className="w-full max-w-[320px] py-3.5 rounded-2xl bg-moon text-ink font-semibold text-base shadow-lg hover:bg-amber-100 active:bg-amber-300 focus:outline-none focus:ring-2 focus:ring-white/50 transition-colors flex items-center justify-center gap-2"
         >
           {isLast ? "Continuer" : "Suivant"}
           {!isLast && (

@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { getUser } from "@/lib/storage";
@@ -70,8 +71,8 @@ export default function QuizLudiqueBlock() {
     return (
       <div>
         <div className="flex items-center gap-3 mb-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/25 text-amber-200 text-xl" aria-hidden>
-            📖
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-raised text-amber-200 text-xl" aria-hidden>
+            <Icon e="📖" />
           </span>
           <div>
             <p className="text-white/70 text-sm">10 questions sur tes objectifs, basées sur l&apos;Islam et la psychologie.</p>
@@ -88,7 +89,7 @@ export default function QuizLudiqueBlock() {
         <button
           type="button"
           onClick={handleStart}
-          className="w-full rounded-xl bg-amber-500/30 border border-amber-400/50 py-3.5 text-amber-100 font-semibold text-base hover:bg-amber-500/40 transition-colors"
+          className="w-full rounded-2xl bg-moon py-4 text-ink font-semibold text-base active:scale-[0.98] transition"
         >
           Commencer le quiz
         </button>
@@ -131,7 +132,7 @@ export default function QuizLudiqueBlock() {
           })}
         </div>
         {showExplanation && currentQuestion.explanation && (
-          <div className="mt-4 p-3 rounded-xl bg-white/10 border border-white/15">
+          <div className="mt-4 p-3 rounded-xl bg-raised ">
             <p className="text-white/90 text-xs leading-relaxed">{currentQuestion.explanation}</p>
           </div>
         )}
@@ -139,7 +140,7 @@ export default function QuizLudiqueBlock() {
           <button
             type="button"
             onClick={handleNext}
-            className="w-full mt-4 rounded-xl bg-amber-500/30 border border-amber-400/50 py-3 text-amber-100 font-semibold text-sm hover:bg-amber-500/40 transition-colors"
+            className="w-full mt-4 rounded-xl bg-raised py-3 text-moon font-semibold text-sm hover:brightness-110 transition-colors"
           >
             {isLastQuestion ? "Voir mon score" : "Question suivante"}
           </button>
@@ -156,14 +157,14 @@ export default function QuizLudiqueBlock() {
     return (
       <div>
         <div className="text-center mb-4">
-          <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-amber-500/30 text-2xl" aria-hidden>
-            {isGreat ? "🌟" : "💪"}
+          <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-raised text-2xl" aria-hidden>
+            <Icon e={isGreat ? "🌟" : "💪"} className="h-12 w-12 text-moon" />
           </span>
           <h2 className="text-amber-200 font-semibold text-lg mt-2">Quiz terminé</h2>
           <p className="text-white/90 text-2xl font-bold mt-1">{score} / {questions.length * POINTS_PER_CORRECT} points</p>
           <p className="text-white/70 text-sm mt-1">{pct}% de bonnes réponses</p>
         </div>
-        <div className="rounded-xl bg-white/10 border border-white/15 px-4 py-3 mb-4">
+        <div className="rounded-xl bg-raised px-4 py-3 mb-4">
           <p className="text-white/90 text-sm leading-relaxed">
             {isGreat
               ? "Barakallahou fik ! Tu renforces ta connaissance et ta motivation. Continue comme ça, khayr in cha Allah."
@@ -177,14 +178,14 @@ export default function QuizLudiqueBlock() {
           <button
             type="button"
             onClick={handleBackToHome}
-            className="flex-1 rounded-xl bg-white/10 border border-white/20 py-3 text-white/90 font-medium text-sm hover:bg-white/15 transition-colors"
+            className="flex-1 rounded-xl bg-raised py-3 text-white/90 font-medium text-sm hover:bg-white/15 transition-colors"
           >
             Refaire un quiz
           </button>
           <button
             type="button"
             onClick={() => router.push("/parcours")}
-            className="flex-1 rounded-xl bg-amber-500/30 border border-amber-400/50 py-3 text-amber-100 font-semibold text-sm hover:bg-amber-500/40 transition-colors"
+            className="flex-1 rounded-xl bg-raised py-3 text-moon font-semibold text-sm hover:brightness-110 transition-colors"
           >
             Continuer mon parcours
           </button>

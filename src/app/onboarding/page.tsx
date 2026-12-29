@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useNav, useUrlStep } from "@/lib/nav";
@@ -67,7 +68,7 @@ const SCREENS: Screen[] = [
 
 const bgStyle = {
   background:
-    "linear-gradient(to bottom, #0a1628 0%, #0d1f35 25%, #0f2438 50%, #0d2835 75%, #0a1c2e 100%)",
+    "var(--sky)",
 };
 
 export default function OnboardingPage() {
@@ -102,18 +103,6 @@ export default function OnboardingPage() {
       className="relative flex min-h-screen w-full flex-col items-center overflow-hidden px-6 py-12"
       style={bgStyle}
     >
-      {/* Texture étoiles */}
-      <div className="pointer-events-none absolute inset-0" aria-hidden>
-        <span className="absolute top-[10%] left-[8%] h-1 w-1 rounded-full bg-white/35" />
-        <span className="absolute top-[15%] left-[85%] h-1 w-1 rounded-full bg-white/30" />
-        <span className="absolute top-[28%] left-[18%] h-1.5 w-1.5 rounded-full bg-white/30" />
-        <span className="absolute top-[6%] left-[52%] h-1 w-1 rounded-full bg-white/25" />
-        <span className="absolute top-[24%] left-[92%] h-1 w-1 rounded-full bg-white/28" />
-        <span className="absolute top-[45%] left-[5%] h-1 w-1 rounded-full bg-white/20" />
-        <span className="absolute top-[55%] left-[88%] h-1 w-1 rounded-full bg-white/22" />
-        <span className="absolute top-[72%] left-[12%] h-1 w-1 rounded-full bg-white/25" />
-        <span className="absolute top-[80%] left-[78%] h-1.5 w-1.5 rounded-full bg-white/28" />
-      </div>
 
       <style
         dangerouslySetInnerHTML={{
@@ -136,7 +125,7 @@ export default function OnboardingPage() {
       <button
         type="button"
         onClick={handleBack}
-        className="absolute top-6 left-6 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/30 bg-white/10 text-white transition-colors hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white/50"
+        className="absolute top-6 left-6 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-raised text-white transition-colors hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white/50"
         aria-label="Retour"
       >
         <svg
@@ -170,7 +159,7 @@ export default function OnboardingPage() {
           role="img"
           aria-hidden
         >
-          {screen.icon}
+          <Icon e={screen.icon} className="h-20 w-20 text-moon" />
         </div>
 
         {/* Titre */}
@@ -210,7 +199,7 @@ export default function OnboardingPage() {
         <button
           type="button"
           onClick={handleNext}
-          className="flex w-full max-w-[320px] items-center justify-center gap-2 rounded-2xl bg-white py-3.5 text-base font-semibold text-gray-900 shadow-lg transition-colors hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-white/50 active:bg-gray-200"
+          className="flex w-full max-w-[320px] items-center justify-center gap-2 rounded-2xl bg-moon py-3.5 text-base font-semibold text-ink shadow-lg transition-colors hover:bg-amber-100 focus:outline-none focus:ring-2 focus:ring-white/50 active:bg-amber-300"
         >
           {isLast ? "Continuer" : "Suivant"}
           {!isLast && (

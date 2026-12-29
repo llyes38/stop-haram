@@ -69,7 +69,7 @@ export default function FonctionnementPage() {
               Tu peux en choisir un ou plusieurs. Le système identifie automatiquement ton péché principal (focus) et secondaire (base) pour créer un plan adapté.
             </p>
             <p className="text-emerald-200/90 text-xs font-medium mt-2">
-              💡 Tu peux modifier tes péchés à tout moment depuis l&apos;onglet Parcours.
+              Tu peux modifier tes péchés à tout moment depuis l&apos;onglet Parcours.
             </p>
           </div>
         </Fold>
@@ -88,7 +88,7 @@ export default function FonctionnementPage() {
               Le minimum est 3 actions. Tu peux augmenter progressivement pour renforcer ta discipline.
             </p>
             <p className="text-emerald-200/90 text-xs font-medium mt-2">
-              💡 Tu peux modifier ce nombre depuis l&apos;onglet Compte → Plan.
+              Tu peux modifier ce nombre depuis l&apos;onglet Compte → Plan.
             </p>
           </div>
         </Fold>
@@ -121,8 +121,8 @@ export default function FonctionnementPage() {
               <li>Tu peux ajouter une action de toi-même, par ex. <strong className="text-white">Faire une sadaqa</strong> (voir section Dons)</li>
               <li>Quand toutes les actions sont faites, ta journée est validée ✓</li>
             </ul>
-            <div className="rounded-lg bg-emerald-500/20 border border-emerald-400/30 px-3 py-2 mt-3">
-              <p className="text-emerald-200/90 text-xs font-medium">⚠️ Important</p>
+            <div className="rounded-lg bg-emerald-500/20 px-3 py-2 mt-3">
+              <p className="text-emerald-200/90 text-xs font-medium">Important</p>
               <p className="text-white/80 text-xs mt-1">
                 Si tu rechutes, tu perds la validation du jour. Les actions sont réinitialisées et tu dois recommencer.
               </p>
@@ -151,8 +151,8 @@ export default function FonctionnementPage() {
         <Fold title="Le défi 30 jours" icon="6">
           
           <div className="space-y-2 text-sm text-white/90">
-            <div className="rounded-lg bg-amber-500/15 border border-amber-400/25 px-3 py-2 mb-3">
-              <p className="text-amber-200/95 text-xs font-medium">⚠️ Important</p>
+            <div className="rounded-lg bg-raised px-3 py-2 mb-3">
+              <p className="text-amber-200/95 text-xs font-medium">Important</p>
               <p className="text-white/90 text-xs mt-1">
                 Le défi <strong className="text-white">ne démarre pas automatiquement</strong>. Va dans l&apos;onglet <strong className="text-white">Parcours</strong> et clique sur <strong className="text-white">&quot;Commencer mon défi&quot;</strong> quand tu es prêt. Le jour 1 sera compté à partir de ce moment.
               </p>
@@ -193,7 +193,7 @@ export default function FonctionnementPage() {
           <div className="space-y-2 text-sm text-white/90">
             <p>Si tu sens que tu vas craquer :</p>
             <ul className="list-disc list-inside space-y-1 text-white/80">
-              <li>Clique sur le bouton <strong className="text-white">&quot;😰 Je vais craquer&quot;</strong> sur la page d&apos;accueil</li>
+              <li>Clique sur le bouton <strong className="text-white">&quot;Je vais craquer&quot;</strong> sur la page d&apos;accueil</li>
               <li>Tu accèdes à des conseils adaptés à ton péché, invocations et rappels</li>
               <li>Tu peux aussi ouvrir <strong className="text-white">Se confier</strong> (menu central) pour parler à l&apos;IA et te calmer</li>
               <li>Possibilité de déclarer une rechute si nécessaire</li>
@@ -237,8 +237,8 @@ export default function FonctionnementPage() {
         </Fold>
 
         {/* Message final */}
-        <div className="rounded-xl bg-emerald-500/10 border border-emerald-400/25 px-5 py-4 text-center">
-          <p className="text-emerald-200 font-semibold text-sm mb-2">💚 Tu es sur le bon chemin</p>
+        <div className="rounded-xl bg-emerald-500/10 px-5 py-4 text-center">
+          <p className="text-emerald-200 font-semibold text-sm mb-2">Tu es sur le bon chemin</p>
           <p className="text-white/80 text-xs">
             StopHaram est là pour t&apos;accompagner dans ta lutte contre tes péchés. 
             Chaque effort compte, chaque intention compte. Allah voit ce que personne ne voit.

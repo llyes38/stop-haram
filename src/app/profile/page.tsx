@@ -66,17 +66,9 @@ export default function ProfilePage() {
       className="min-h-screen w-full flex flex-col px-6 pt-10 pb-8 relative overflow-hidden"
       style={{
         background:
-          "linear-gradient(to bottom, #0a1f12 0%, #0d2818 30%, #0f2d22 60%, #0d2435 85%, #0a1c2e 100%)",
+          "var(--sky)",
       }}
     >
-      {/* Légères étoiles en arrière-plan */}
-      <div className="absolute inset-0 pointer-events-none" aria-hidden>
-        <span className="absolute top-[12%] left-[10%] w-1 h-1 rounded-full bg-white/40" />
-        <span className="absolute top-[18%] left-[78%] w-1 h-1 rounded-full bg-white/30" />
-        <span className="absolute top-[25%] left-[22%] w-1.5 h-1.5 rounded-full bg-white/35" />
-        <span className="absolute top-[8%] left-[55%] w-1 h-1 rounded-full bg-white/25" />
-        <span className="absolute top-[22%] left-[88%] w-1 h-1 rounded-full bg-white/30" />
-      </div>
 
       <div className="w-full max-w-[420px] mx-auto flex flex-col flex-1 relative z-10">
         <div className="mb-6">
@@ -100,7 +92,7 @@ export default function ProfilePage() {
                 id="firstName"
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-teal-400/50 focus:border-teal-400/50 transition-all"
+                className="w-full px-4 py-3 rounded-xl bg-raised text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-violet-400/50 focus:border-white/10 transition-all"
                 placeholder="Ton prénom"
                 required
               />
@@ -120,7 +112,7 @@ export default function ProfilePage() {
                 onChange={(e) => setAge(e.target.value)}
                 min="1"
                 max="120"
-                className="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-teal-400/50 focus:border-teal-400/50 transition-all"
+                className="w-full px-4 py-3 rounded-xl bg-raised text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-violet-400/50 focus:border-white/10 transition-all"
                 placeholder="Ton âge"
                 required
               />
@@ -133,7 +125,7 @@ export default function ProfilePage() {
             disabled={!firstName.trim() || !age.trim()}
             className={`w-full py-3.5 rounded-xl font-semibold text-base transition-colors ${
               firstName.trim() && age.trim()
-                ? "bg-white text-gray-900 hover:bg-gray-100 shadow-lg"
+                ? "bg-moon text-ink hover:bg-amber-100 shadow-lg"
                 : "bg-white/20 text-white/50 cursor-not-allowed"
             }`}
           >

@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import { useState, useEffect } from "react";
 import { useNav, useUrlStep } from "@/lib/nav";
 import {
@@ -86,10 +87,10 @@ export default function SadaqaPage() {
                 key={c.id}
                 type="button"
                 onClick={() => open(c.id)}
-                className="w-full rounded-xl bg-white/5 border border-white/10 px-3 py-2.5 text-left flex items-center gap-3 hover:bg-white/10 transition-colors"
+                className="w-full rounded-2xl bg-card px-3 py-3 text-left flex items-center gap-3 hover:bg-white/10 transition-colors"
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-500/20 text-lg">
-                  {c.icon}
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-raised text-lg">
+                  <Icon e={c.icon} className="h-6 w-6 text-moon" />
                 </span>
                 {getPartnerLogoUrl(c) && (
                   <img
@@ -124,8 +125,8 @@ export default function SadaqaPage() {
           </div>
         </>
       ) : done ? (
-        <div className="rounded-2xl bg-emerald-500/20 border border-emerald-400/40 px-5 py-8 text-center">
-          <p className="text-4xl mb-3">🤲</p>
+        <div className="rounded-2xl bg-emerald-500/20 px-5 py-8 text-center">
+          <Icon e="🤲" className="mb-3 h-12 w-12 text-emerald-300" />
           <p className="text-emerald-200 font-semibold text-lg">Don enregistré</p>
           <p className="text-white/90 text-sm mt-1">Barakallahou fik.</p>
           <p className="text-white/60 text-xs mt-3">
@@ -135,14 +136,14 @@ export default function SadaqaPage() {
             <button
               type="button"
               onClick={() => close()}
-              className="flex-1 rounded-xl bg-white/10 border border-white/20 py-3 text-white/90 text-sm font-medium hover:bg-white/15"
+              className="flex-1 rounded-xl bg-raised py-3 text-white/90 text-sm font-medium hover:bg-white/15"
             >
               Autre don
             </button>
             <button
               type="button"
               onClick={() => nav.returnTo("/home")}
-              className="flex-1 rounded-xl bg-emerald-500/25 border border-emerald-400/40 py-3 text-emerald-200 text-sm font-semibold hover:bg-emerald-500/35"
+              className="flex-1 rounded-xl bg-raised py-3 text-moon text-sm font-semibold hover:brightness-110"
             >
               Retour à l&apos;accueil
             </button>
@@ -150,9 +151,9 @@ export default function SadaqaPage() {
         </div>
       ) : (
         <div className="space-y-5">
-          <div className="rounded-xl bg-white/5 border border-white/10 px-4 py-3 flex items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-500/20 text-lg">
-              {selected.icon}
+          <div className="rounded-xl bg-card px-4 py-3 flex items-center gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-raised text-lg">
+              <Icon e={selected.icon} className="h-6 w-6 text-moon" />
             </span>
             {partnerLogoUrl && (
               <img
@@ -175,7 +176,7 @@ export default function SadaqaPage() {
               href={selected.externalUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 rounded-xl bg-emerald-500/25 border border-emerald-400/40 px-4 py-3 text-emerald-200 text-sm font-semibold hover:bg-emerald-500/35 transition-colors"
+              className="flex items-center justify-center gap-2 rounded-xl bg-raised px-4 py-3 text-moon text-sm font-semibold hover:brightness-110 transition-colors"
             >
               {partnerLogoUrl && (
                 <img
@@ -207,8 +208,8 @@ export default function SadaqaPage() {
                   }}
                   className={`rounded-lg px-4 py-2.5 text-sm font-semibold transition-all ${
                     customAmount === "" && amount === a
-                      ? "bg-amber-500/30 text-amber-200 border-2 border-amber-400/50"
-                      : "bg-white/10 text-white/80 border border-white/20 hover:bg-white/15"
+                      ? "bg-raised text-amber-200 border-2 border-white/10"
+                      : "bg-raised text-white/80  hover:bg-white/15"
                   }`}
                 >
                   {a} €
@@ -226,7 +227,7 @@ export default function SadaqaPage() {
                 placeholder="0"
                 value={customAmount}
                 onChange={(e) => setCustomAmount(e.target.value)}
-                className="rounded-lg bg-white/10 border border-white/20 px-4 py-2.5 text-white placeholder-white/40 w-24 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+                className="rounded-lg bg-raised px-4 py-2.5 text-white placeholder-white/40 w-24 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/50"
               />
               <span className="text-white/60 text-sm">€</span>
             </div>
@@ -240,7 +241,7 @@ export default function SadaqaPage() {
             <button
               type="button"
               onClick={() => close()}
-              className="rounded-xl bg-white/10 border border-white/20 py-3 px-4 text-white/80 text-sm font-medium hover:bg-white/15"
+              className="rounded-xl bg-raised py-3 px-4 text-white/80 text-sm font-medium hover:bg-white/15"
             >
               Retour
             </button>
@@ -248,7 +249,7 @@ export default function SadaqaPage() {
               type="button"
               onClick={handleDonate}
               disabled={loading || !isValidAmount}
-              className="flex-1 rounded-xl bg-amber-500/30 border border-amber-400/50 py-3 text-amber-200 font-semibold text-sm hover:bg-amber-500/40 disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center gap-2"
+              className="flex-1 rounded-xl bg-raised py-3 text-moon font-semibold text-sm hover:brightness-110 disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center gap-2"
             >
               {loading ? (
                 <>

@@ -102,7 +102,7 @@ function LoginContent() {
   };
 
   const button =
-    "w-full rounded-xl bg-white py-3.5 text-gray-900 font-semibold text-base shadow-lg hover:bg-gray-100 transition-colors disabled:bg-white/20 disabled:text-white/50 disabled:shadow-none";
+    "w-full rounded-xl bg-moon py-3.5 text-ink font-semibold text-base shadow-lg hover:bg-amber-100 transition-colors disabled:bg-white/20 disabled:text-white/50 disabled:shadow-none";
   const secondary = "w-full text-center text-sm text-white/70 underline underline-offset-2 hover:text-white py-2";
 
   let content: React.ReactNode;
@@ -170,7 +170,7 @@ function LoginContent() {
           autoComplete="one-time-code"
           aria-label="Code reçu par email"
           placeholder={"0".repeat(CODE_LENGTH)}
-          className="w-full rounded-xl bg-white/10 border border-white/20 px-4 py-3 text-center text-2xl tracking-[0.25em] text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-emerald-400/50"
+          className="w-full rounded-xl bg-raised px-4 py-3 text-center text-2xl tracking-[0.25em] text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-emerald-400/50"
         />
         <button type="submit" disabled={busy || code.length < CODE_LENGTH} className={button}>
           {busy ? "Vérification…" : "Continuer"}
@@ -193,7 +193,7 @@ function LoginContent() {
         }}
       >
         <h1 className="text-2xl font-bold">
-          {paid ? "Paiement confirmé ✅" : gift ? "Active ton cadeau 🎁" : "Ton compte"}
+          {paid ? "Paiement confirmé" : gift ? "Active ton cadeau" : "Ton compte"}
         </h1>
         <p className="text-white/80 text-sm leading-relaxed">
           {paid || gift
@@ -208,7 +208,7 @@ function LoginContent() {
           autoComplete="email"
           aria-label="Adresse email"
           placeholder="ton@email.com"
-          className="w-full rounded-xl bg-white/10 border border-white/20 px-4 py-3 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/50"
+          className="w-full rounded-xl bg-raised px-4 py-3 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/50"
         />
         <label className="flex items-start gap-3 text-white/70 text-xs leading-relaxed">
           <input
@@ -231,7 +231,7 @@ function LoginContent() {
             type="button"
             disabled={!consent}
             onClick={() => void withGoogle()}
-            className="w-full rounded-xl bg-white/10 border border-white/20 py-3.5 font-semibold disabled:opacity-50"
+            className="w-full rounded-xl bg-raised py-3.5 font-semibold disabled:opacity-50"
           >
             Continuer avec Google
           </button>
@@ -246,7 +246,7 @@ function LoginContent() {
   }
 
   return (
-    <main className="min-h-screen w-full bg-gradient-to-b from-[#0a1f12] via-[#0d2818] to-[#0a1c2e] text-white">
+    <main className="min-h-screen w-full sky text-white">
       <div className="mx-auto flex w-full max-w-[420px] flex-col px-6 pt-10 pb-12">
         <StopHaramLogo size={110} variant="dark" className="block mb-8" />
         {content}

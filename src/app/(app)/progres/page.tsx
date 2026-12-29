@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { getUser, getDailyActionsWithSins } from "@/lib/storage";
@@ -67,7 +68,7 @@ export default function ProgresPage() {
 
       <section className="flex-1 space-y-4">
         {/* Carte : Jours sans rechute */}
-        <div className="rounded-xl bg-emerald-500/15 border border-emerald-400/30 px-4 py-4">
+        <div className="rounded-xl bg-emerald-500/15 px-4 py-4">
           <div className="flex items-center gap-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-500/30 text-emerald-200 text-lg font-bold">
               {daysClean}
@@ -80,7 +81,7 @@ export default function ProgresPage() {
         </div>
 
         {/* Progression globale — graphique type QUITTTR */}
-        <div className="rounded-xl bg-white/5 border border-white/10 px-4 py-4">
+        <div className="rounded-xl bg-card px-4 py-4">
           <div className="flex items-center justify-between gap-2 mb-3">
             <h2 className="text-white font-semibold text-base">Progression globale</h2>
             {chartData.length > 0 && chartData[0].dateKey && (
@@ -98,8 +99,8 @@ export default function ProgresPage() {
             >
               <defs>
                 <linearGradient id="progres-area-fill" x1="0" y1="1" x2="0" y2="0">
-                  <stop offset="0%" stopColor="rgb(52, 211, 153)" stopOpacity="0.35" />
-                  <stop offset="100%" stopColor="rgb(52, 211, 153)" stopOpacity="0.02" />
+                  <stop offset="0%" stopColor="#6bcbaa" stopOpacity="0.35" />
+                  <stop offset="100%" stopColor="#6bcbaa" stopOpacity="0.02" />
                 </linearGradient>
               </defs>
               {(() => {
@@ -117,7 +118,7 @@ export default function ProgresPage() {
                 return (
                   <>
                     <path d={areaPath} fill="url(#progres-area-fill)" />
-                    <path d={linePath} fill="none" stroke="rgb(52, 211, 153)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d={linePath} fill="none" stroke="#6bcbaa" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
                   </>
                 );
               })()}
@@ -145,13 +146,13 @@ export default function ProgresPage() {
                       done
                         ? "bg-emerald-500/10 border-emerald-400/30"
                         : isBase
-                          ? "bg-amber-500/10 border-amber-400/25"
-                          : "bg-white/5 border-white/10"
+                          ? "bg-raised border-white/10"
+                          : "bg-card border-transparent"
                     }`}
                   >
                     <span
                       className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
-                        done ? "bg-emerald-500/30 text-emerald-200" : isBase ? "bg-amber-500/20 text-amber-200" : "bg-white/10 text-white/70"
+                        done ? "bg-emerald-500/30 text-emerald-200" : isBase ? "bg-raised text-amber-200" : "bg-white/10 text-white/70"
                       }`}
                     >
                       {done ? "✓" : isBase ? "★" : i + 1}
@@ -174,10 +175,10 @@ export default function ProgresPage() {
         {/* Partie : Dons que l'utilisateur a enregistrés */}
         <div className="space-y-2">
           <h2 className="text-white/90 text-sm font-semibold">Dons que tu as enregistrés</h2>
-          <div className="rounded-xl bg-amber-500/10 border border-amber-400/25 px-4 py-4">
+          <div className="rounded-xl bg-raised px-4 py-4">
             <div className="flex items-center gap-3 mb-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-500/20 text-lg">
-                🤲
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-raised text-lg">
+                <Icon e="🤲" className="h-6 w-6 text-moon" />
               </span>
               <div>
                 <p className="font-semibold text-white">
@@ -193,7 +194,7 @@ export default function ProgresPage() {
               </div>
             </div>
             {recentDons.length > 0 && (
-              <ul className="space-y-2.5 border-t border-amber-400/20 pt-3 max-h-64 overflow-y-auto">
+              <ul className="space-y-2.5 border-t border-white/10 pt-3 max-h-64 overflow-y-auto">
                 {recentDons.map((d, i) => (
                   <li key={i} className="flex justify-between items-start gap-2 text-sm">
                     <div className="min-w-0 flex-1">
@@ -208,7 +209,7 @@ export default function ProgresPage() {
             <button
               type="button"
               onClick={() => router.push("/sadaqa")}
-              className="mt-3 w-full rounded-lg bg-amber-500/20 border border-amber-400/30 py-2 text-amber-200 text-sm font-medium hover:bg-amber-500/25 transition-colors"
+              className="mt-3 w-full rounded-lg bg-raised py-2 text-moon text-sm font-medium hover:brightness-110 transition-colors"
             >
               Faire un don
             </button>

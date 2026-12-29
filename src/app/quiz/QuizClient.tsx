@@ -65,18 +65,8 @@ const QUESTIONS = [
 const totalSteps = 12;
 
 const bgStyle = {
-  background: "linear-gradient(to bottom, #0a1f12 0%, #0d2818 30%, #0f2d22 60%, #0d2435 85%, #0a1c2e 100%)",
+  background: "var(--sky)",
 };
-
-const stars = (
-  <div className="absolute inset-0 pointer-events-none" aria-hidden>
-    <span className="absolute top-[12%] left-[10%] w-1 h-1 rounded-full bg-white/40" />
-    <span className="absolute top-[18%] left-[78%] w-1 h-1 rounded-full bg-white/30" />
-    <span className="absolute top-[25%] left-[22%] w-1.5 h-1.5 rounded-full bg-white/35" />
-    <span className="absolute top-[8%] left-[55%] w-1 h-1 rounded-full bg-white/25" />
-    <span className="absolute top-[22%] left-[88%] w-1 h-1 rounded-full bg-white/30" />
-  </div>
-);
 
 export default function QuizClient() {
   const router = useRouter();
@@ -331,7 +321,7 @@ export default function QuizClient() {
     >
       {isUpdatingPlan && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
-          <div className="mx-6 w-full max-w-[320px] rounded-2xl bg-emerald-900/95 border border-emerald-400/30 px-6 py-8 text-center shadow-xl">
+          <div className="mx-6 w-full max-w-[320px] rounded-2xl bg-emerald-900/95 px-6 py-8 text-center shadow-xl">
             <div className="mb-4 h-12 w-12 mx-auto rounded-full border-2 border-emerald-300/60 border-t-emerald-200 animate-spin" />
             <p className="text-emerald-100 font-semibold mb-2">Ton plan est en cours de mise à jour…</p>
             <p className="text-white/70 text-sm mb-5">Personnalisation selon tes péchés. Un instant.</p>
@@ -345,12 +335,11 @@ export default function QuizClient() {
         </div>
       )}
       <style dangerouslySetInnerHTML={{ __html: "@keyframes quiz-loading-bar{0%{transform:translateX(-100%)}100%{transform:translateX(400%)}}" }} />
-      {stars}
       <div className="w-full max-w-[420px] mx-auto flex flex-col flex-1 relative z-10">
         {/* Progress bar */}
         <div className="h-1 rounded-full bg-white/10 mb-4">
           <div
-            className="h-full rounded-full bg-teal-400/80 transition-all duration-300"
+            className="h-full rounded-full bg-moon transition-all duration-300"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -379,7 +368,7 @@ export default function QuizClient() {
                   key={opt}
                   onClick={() => handleGenderAnswer(opt)}
                   className={`w-full text-left px-4 py-3 rounded-xl border transition-colors ${
-                    answers.gender === opt ? "bg-white/20 border-teal-400/60 text-white" : "bg-white/5 border-white/20 text-white/90 hover:border-white/40"
+                    answers.gender === opt ? "bg-white/20 border-white/10 text-white" : "bg-white/5 border-white/20 text-white/90 hover:border-white/40"
                   }`}
                 >
                   {opt}
@@ -390,7 +379,7 @@ export default function QuizClient() {
               onClick={handleContinueGender}
               disabled={!answers.gender}
               className={`w-full py-3.5 rounded-xl font-semibold text-base ${
-                answers.gender ? "bg-white text-gray-900 hover:bg-gray-100" : "bg-white/20 text-white/50 cursor-not-allowed"
+                answers.gender ? "bg-moon text-ink hover:bg-amber-100" : "bg-white/20 text-white/50 cursor-not-allowed"
               }`}
             >
               Continuer
@@ -408,14 +397,14 @@ export default function QuizClient() {
                 <label
                   key={d}
                   className={`flex items-center gap-3 px-4 py-3 rounded-xl border cursor-pointer transition-colors ${
-                    selectedDomains.includes(d) ? "bg-white/20 border-teal-400/60" : "bg-white/5 border-white/20 hover:border-white/40"
+                    selectedDomains.includes(d) ? "bg-white/20 border-white/10" : "bg-white/5 border-white/20 hover:border-white/40"
                   }`}
                 >
                   <input
                     type="checkbox"
                     checked={selectedDomains.includes(d)}
                     onChange={() => handleDomainToggle(d)}
-                    className="rounded border-white/40 text-teal-500"
+                    className="rounded border-white/40 text-violet-500"
                   />
                   <span className="text-white/95">{d}</span>
                 </label>
@@ -432,7 +421,7 @@ export default function QuizClient() {
                   value={customSinDescription}
                   onChange={(e) => setCustomSinDescription(e.target.value)}
                   placeholder="Ex. médisance, paresse, tricherie…"
-                  className="w-full rounded-xl bg-white/10 border border-white/20 px-4 py-3 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-teal-400/50"
+                  className="w-full rounded-xl bg-raised px-4 py-3 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-violet-400/50"
                 />
                 <p className="text-white/60 text-xs mt-1">Ton plan sera adapté selon ce que tu écris.</p>
               </div>
@@ -446,7 +435,7 @@ export default function QuizClient() {
               className={`w-full py-3.5 rounded-xl font-semibold text-base ${
                 selectedDomains.length > 0 &&
                 (!selectedDomains.includes("Autre / je ne sais pas encore") || customSinDescription.trim())
-                  ? "bg-white text-gray-900 hover:bg-gray-100"
+                  ? "bg-moon text-ink hover:bg-amber-100"
                   : "bg-white/20 text-white/50 cursor-not-allowed"
               }`}
             >
@@ -477,14 +466,14 @@ export default function QuizClient() {
                     <label
                       key={opt}
                       className={`flex items-center gap-3 px-4 py-3 rounded-xl border cursor-pointer transition-colors ${
-                        multiSelected.includes(opt) ? "bg-white/20 border-teal-400/60" : "bg-white/5 border-white/20 hover:border-white/40"
+                        multiSelected.includes(opt) ? "bg-white/20 border-white/10" : "bg-white/5 border-white/20 hover:border-white/40"
                       }`}
                     >
                       <input
                         type="checkbox"
                         checked={multiSelected.includes(opt)}
                         onChange={() => handleMultiSelectToggle(opt)}
-                        className="rounded border-white/40 text-teal-500"
+                        className="rounded border-white/40 text-violet-500"
                       />
                       <span className="text-white/95">{opt}</span>
                     </label>
@@ -494,7 +483,7 @@ export default function QuizClient() {
                       onClick={() => handleAnswer(opt)}
                       className={`w-full text-left px-4 py-3 rounded-xl border-2 transition-all duration-200 ${
                         currentVal === opt
-                          ? "bg-teal-500/30 border-teal-400 text-white ring-2 ring-teal-400/50 ring-offset-2 ring-offset-transparent"
+                          ? "bg-raised border-violet-400 text-white ring-2 ring-violet-400/50 ring-offset-2 ring-offset-transparent"
                           : "bg-white/5 border-white/20 text-white/90 hover:border-white/40 hover:bg-white/10"
                       }`}
                     >
@@ -508,7 +497,7 @@ export default function QuizClient() {
                 disabled={isMulti ? multiSelected.length === 0 : !currentVal}
                 className={`w-full py-3.5 rounded-xl font-semibold text-base ${
                   (isMulti ? multiSelected.length > 0 : !!currentVal)
-                    ? "bg-white text-gray-900 hover:bg-gray-100"
+                    ? "bg-moon text-ink hover:bg-amber-100"
                     : "bg-white/20 text-white/50 cursor-not-allowed"
                 }`}
               >

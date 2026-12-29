@@ -47,7 +47,7 @@ export default function AppGuard({ children }: { children: React.ReactNode }) {
         <button
           type="button"
           onClick={() => void refreshAccess()}
-          className="rounded-xl bg-white px-6 py-3 text-gray-900 font-semibold text-sm"
+          className="rounded-xl bg-moon px-6 py-3 text-ink font-semibold text-sm"
         >
           Réessayer
         </button>
@@ -73,7 +73,7 @@ export default function AppGuard({ children }: { children: React.ReactNode }) {
 
 function Screen({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center px-6 bg-gradient-to-b from-[#0a1f12] via-[#0d2818] to-[#0a1c2e]">
+    <div className="min-h-screen flex flex-col items-center justify-center px-6 sky">
       {children}
     </div>
   );

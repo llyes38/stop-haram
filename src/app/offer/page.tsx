@@ -48,15 +48,7 @@ export default function OfferPage() {
   };
 
   return (
-    <main className="min-h-screen w-full flex flex-col bg-gradient-to-b from-[#1a0a2e] via-[#0f172a] to-[#050818] text-white">
-      {/* Texture étoiles */}
-      <div className="pointer-events-none fixed inset-0 z-0" aria-hidden>
-        <span className="absolute top-[12%] left-[10%] h-1 w-1 rounded-full bg-white/50" />
-        <span className="absolute top-[22%] left-[85%] h-1.5 w-1.5 rounded-full bg-white/40" />
-        <span className="absolute top-[45%] left-[15%] h-1 w-1 rounded-full bg-white/30" />
-        <span className="absolute top-[60%] left-[80%] h-1 w-1 rounded-full bg-white/35" />
-        <span className="absolute top-[78%] left-[25%] h-1.5 w-1.5 rounded-full bg-white/25" />
-      </div>
+    <main className="min-h-screen w-full flex flex-col sky text-white">
 
       <div className="relative z-10 flex flex-col min-h-screen max-w-[420px] mx-auto w-full px-5 pt-6 pb-8">
         {/* Header: logo + fermer */}
@@ -80,7 +72,7 @@ export default function OfferPage() {
         {/* Déjà client : uniquement "Tu as déjà accès" + Aller à l'app (pas l'offre en dessous) */}
         {alreadyPaid ? (
           <section className="flex-1 flex flex-col justify-center">
-            <div className="rounded-2xl bg-emerald-500/20 border border-emerald-400/40 px-4 py-6">
+            <div className="rounded-2xl bg-emerald-500/20 px-4 py-6">
               <p className="text-emerald-200 font-semibold text-center mb-4">Tu as déjà accès</p>
               <Link
                 href="/home"
@@ -107,7 +99,7 @@ export default function OfferPage() {
 
             {/* Carte -50 % */}
             <section className="flex flex-col items-center mb-6">
-              <div className="w-full max-w-[280px] rounded-2xl bg-gradient-to-br from-violet-500/40 via-indigo-500/40 to-blue-600/40 border border-white/20 px-6 py-8 text-center shadow-xl">
+              <div className="w-full max-w-[280px] rounded-2xl bg-gradient-to-br from-violet-500/40 via-violet-500/40 to-violet-600/40 border border-white/20 px-6 py-8 text-center shadow-xl">
                 <span className="text-5xl sm:text-6xl font-bold text-white">
                   {DISCOUNT_PERCENT}%
                 </span>
@@ -128,7 +120,7 @@ export default function OfferPage() {
             </div>
 
             {/* Carte tarif annuel */}
-            <section className="rounded-2xl border border-white/15 bg-white/5 px-4 py-4 mb-6">
+            <section className="rounded-2xl bg-raised px-4 py-4 mb-6">
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <p className="text-lg font-semibold text-white">Annuel</p>
@@ -154,7 +146,7 @@ export default function OfferPage() {
               <button
                 type="button"
                 onClick={handleClaim}
-                className="w-full rounded-2xl bg-gradient-to-r from-violet-500 to-indigo-600 py-4 text-base font-bold text-white shadow-lg hover:from-violet-600 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-violet-400/60 active:opacity-90 transition-all"
+                className="w-full rounded-2xl bg-moon py-4 text-base font-bold text-ink hover:bg-amber-100 focus:outline-none focus:ring-2 focus:ring-violet-400/60 active:opacity-90 transition-all"
               >
                 Profiter de l&apos;offre
               </button>

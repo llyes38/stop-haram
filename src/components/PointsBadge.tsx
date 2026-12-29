@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { Star } from "@phosphor-icons/react";
 import { usePathname } from "next/navigation";
 import { getTotalPoints } from "@/lib/pointsGratitude";
 
@@ -19,15 +20,13 @@ export default function PointsBadge() {
   return (
     <Link
       href="/parcours?tab=progres"
-      className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/25 border border-amber-400/50 px-3 py-1.5 shadow-lg hover:bg-amber-500/35 transition-colors w-fit"
-      aria-label={`${points} points de gratitude — voir détails`}
-      title="Points de gratitude — clique pour voir"
+      className="inline-flex min-h-9 w-fit items-center gap-1.5 rounded-full bg-[#0d1526]/60 pl-2.5 pr-3 text-moon active:bg-raised transition-colors"
+      aria-label={`${points} points de gratitude, voir le détail`}
+      title="Points de gratitude"
     >
-      <span className="text-amber-200 text-sm" aria-hidden>
-        ★
-      </span>
-      <span className="text-amber-100 font-bold text-sm tabular-nums">{points}</span>
-      <span className="text-amber-200/80 text-xs">pts</span>
+      <Star className="h-4 w-4" weight="fill" aria-hidden />
+      <span className="text-sm font-semibold tabular-nums">{points}</span>
+      <span className="text-xs text-moon/80">pts</span>
     </Link>
   );
 }
