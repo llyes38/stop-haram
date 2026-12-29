@@ -56,7 +56,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         )}
         {MAIN_TABS.includes(pathname) && (
           <div className="flex items-center justify-between px-4 py-2.5">
-            <Image src="/brand/stopharam-logo-bar.png" alt="StopHaram" width={108} height={34} priority />
+            <Image src="/brand/logo-stopharam.png" alt="StopHaram" width={128} height={35} priority />
             <div ref={badgeRef}>
               <PointsBadge />
             </div>

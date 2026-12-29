@@ -10,16 +10,16 @@ type StopHaramLogoProps = {
   className?: string;
 };
 
-/** Logo StopHaram (Stop + HARAM) — distinct du favicon (icône) */
+/** Logo StopHaram (Stop + HARAM) — le « o » reprend le signe de l'icône de l'app */
 export default function StopHaramLogo({
   size = 180,
   variant = "dark",
   className = "",
 }: StopHaramLogoProps) {
-  const height = Math.round((size * 44) / 200);
+  const height = Math.round((size * 236) / 862);
   return (
     <Image
-      src="/brand/stopharam-logo.png"
+      src="/brand/logo-stopharam.png"
       alt="StopHaram"
       width={size}
       height={height}
