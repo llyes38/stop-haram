@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
+import Ambiance from "@/components/Ambiance";
 import AppGuard from "@/components/AppGuard";
 import Clarity from "@/components/Clarity";
 import { Providers } from "./providers";
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Providers>
           <AppGuard>{children}</AppGuard>
         </Providers>
+        <Ambiance />
         <Clarity />
       </body>
     </html>

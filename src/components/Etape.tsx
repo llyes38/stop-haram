@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { BoutonSon } from "@/components/Ambiance";
 import BackButton from "@/components/BackButton";
 
 /**
@@ -67,12 +68,11 @@ export default function Etape({
             ) : (
               <span className="flex-1" />
             )}
-            {onSkip ? (
+            <BoutonSon />
+            {onSkip && (
               <button type="button" onClick={onSkip} className="-mr-2 min-h-11 px-2 text-sm font-medium text-white/70 active:text-white">
                 Passer
               </button>
-            ) : (
-              part !== undefined && <span className="w-1 shrink-0" aria-hidden />
             )}
           </header>
         )}
