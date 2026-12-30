@@ -35,7 +35,7 @@ import DefiBar from "@/components/DefiBar";
 import Icon from "@/components/Icon";
 import Moon from "@/components/Moon";
 import { BTN, CARD, Chevron, Sheet, Stat } from "@/components/ui";
-import ShareCard from "@/components/ShareCard";
+import InviteCard from "@/components/InviteCard";
 import { APP_URL, shareWithNative, copyToClipboard } from "@/lib/share";
 import { useAuthStatus } from "@/components/auth/AuthProvider";
 import {
@@ -542,14 +542,7 @@ export default function HomePage() {
       {modal === "prieres" && <Sheet title="Horaires de prière" onClose={closeModal}><PrayerTimesCard /></Sheet>}
       {modal === "inviter" && (
         <Sheet title="Inviter un proche" onClose={closeModal}>
-          <ShareCard
-            description="StopHaram est plus facile à tenir à deux. Invite quelqu'un à rejoindre les Stopprs et faites le chemin ensemble."
-            shareTitle="StopHaram"
-            shareText={`Je viens de commencer StopHaram. Rejoins-moi et on se fait un défi à 2 pour reprendre le contrôle.\n➡️ Installe l'app ici : ${APP_URL}`}
-            primaryLabel="Partager l'invitation"
-            secondaryLabel="Copier le message"
-            copyLinkLabel="Copier le lien"
-          />
+          <InviteCard />
         </Sheet>
       )}
       {modal === "but" && (
