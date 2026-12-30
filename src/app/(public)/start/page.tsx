@@ -6,7 +6,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { clearQuizDraft } from "@/lib/quizDraft";
 import Etape from "@/components/Etape";
 import { BTN } from "@/components/ui";
-import Moon from "@/components/Moon";
+import Icon from "@/components/Icon";
+import { JoursDefi, LuneDefi, useDefiRejoue } from "@/components/PromesseLune";
 import StopHaramLogo from "@/components/brand/StopHaramLogo";
 import { setState } from "@/lib/authState";
 import { clearDecouverteSeen } from "@/lib/decouverteStorage";
@@ -14,6 +15,12 @@ import { resetTemptationStats } from "@/lib/temptationStats";
 import { clearDefiDaysStatus } from "@/lib/defiDaysStatus";
 import { setPendingGift } from "@/lib/pending";
 import { useAuthStatus } from "@/components/auth/AuthProvider";
+
+const AIDES = [
+  ["🆘", "Une aide immédiate avant de craquer"],
+  ["✅", "3 actions simples chaque jour"],
+  ["🔒", "Discret et sans jugement"],
+] as const;
 
 type OfferStatus = "none" | "checking" | "valid" | "invalid" | "error";
 
@@ -79,14 +86,29 @@ function StartScreen() {
     );
   }
 
+  return <Accueil isAuthenticated={isAuthenticated} offerStatus={offerStatus} giftPlan={giftPlan} onStart={handleCommencer} />;
+}
+
+/** La promesse d'abord : la fatigue de retomber, puis ce que l'app propose, puis un seul bouton. */
+function Accueil({
+  isAuthenticated,
+  offerStatus,
+  giftPlan,
+  onStart,
+}: {
+  isAuthenticated: boolean;
+  offerStatus: OfferStatus;
+  giftPlan: "monthly" | "annual" | null;
+  onStart: () => void;
+}) {
+  const day = useDefiRejoue();
   return (
     <Etape
       id="accueil"
-      center
       footer={
         <>
-          <button type="button" onClick={handleCommencer} className={BTN}>
-            {isAuthenticated ? "Activer mon cadeau" : "Commencer le quiz"}
+          <button type="button" onClick={onStart} className={`${BTN} min-h-14 text-[17px]`}>
+            {isAuthenticated ? "Activer mon cadeau" : "Je veux m'en sortir"}
           </button>
           <Link href="/login" className="mt-1 flex min-h-11 items-center justify-center text-sm text-white/80">
             J&apos;ai déjà un compte
@@ -94,27 +116,38 @@ function StartScreen() {
         </>
       }
     >
-      <div className="flex flex-col items-center text-center">
-        <Moon part={0.12} className="moon-rise mb-9 h-44 w-44 drop-shadow-[0_0_54px_rgba(247,232,192,0.3)]" />
-        <StopHaramLogo size={230} variant="dark" />
-        <h1 className="mt-6 text-lg leading-relaxed">
-          Un pas à la fois.
-          <br />
-          Réfléchir avant de rechuter.
-        </h1>
+      <div className="relative flex flex-1 flex-col">
+        <LuneDefi day={day} className="absolute -right-12 -top-9 h-[clamp(120px,28dvh,250px)] w-[clamp(120px,28dvh,250px)]" />
+        <StopHaramLogo size={132} variant="dark" className="relative self-start" />
+        <div className="mt-auto pt-[clamp(48px,17dvh,170px)]">
+          <h1 className="relative text-[clamp(31px,9.4vw,38px)] font-bold leading-[1.1] tracking-[-0.03em]">
+            Marre de retomber dans les mêmes péchés&nbsp;?
+          </h1>
+          <p className="mt-3 text-pretty text-lg font-medium leading-snug text-moon">
+            30 jours pour reprendre le contrôle et te rapprocher de ton dîn.
+          </p>
+          <div className="mt-5">
+            <JoursDefi day={day} />
+          </div>
+        </div>
         {offerStatus === "valid" ? (
-          <div className="mt-6 w-full rounded-3xl bg-emerald-500/20 px-5 py-4">
+          <div className="mt-4 w-full rounded-3xl bg-emerald-500/20 px-5 py-4">
             <p className="font-semibold text-emerald-200">{giftPlan === "annual" ? "Un an offert !" : "1 mois offert !"}</p>
             <p className="mt-1 text-sm leading-relaxed text-white/90">
               Un proche t&apos;offre StopHaram. Réponds au quiz, puis entre ton email pour activer ton cadeau.
             </p>
           </div>
         ) : offerStatus === "none" ? (
-          <p className="mt-3 max-w-[300px] text-sm leading-relaxed text-white/70">
-            Un accompagnement discret et bienveillant. Commençons par mieux te connaître.
-          </p>
+          <ul className="mt-4 space-y-2">
+            {AIDES.map(([icon, text]) => (
+              <li key={text} className="flex items-center gap-3 text-[15px] leading-snug">
+                <Icon e={icon} className="h-6 w-6 text-emerald-300" />
+                {text}
+              </li>
+            ))}
+          </ul>
         ) : (
-          <p className="mt-6 w-full rounded-3xl bg-card px-5 py-4 text-sm leading-relaxed text-amber-200">
+          <p className="mt-4 w-full rounded-3xl bg-card px-5 py-4 text-sm leading-relaxed text-amber-200">
             {offerStatus === "invalid"
               ? "Ce lien cadeau n'est pas valable ou a déjà été utilisé."
               : "On n'a pas pu vérifier ton cadeau. Recharge la page pour réessayer."}

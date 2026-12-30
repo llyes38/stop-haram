@@ -31,19 +31,13 @@ export default function Clarity() {
 
   return (
     <div role="region" aria-label="Mesure d'audience" className="fixed inset-x-0 top-0 z-[110] px-3 pt-3">
-      <div className="mx-auto max-w-[420px] rounded-3xl bg-raised p-4 text-white shadow-xl">
-        <p className="text-[13px] leading-relaxed text-white/90">
-          Tu acceptes qu&apos;on mesure l&apos;utilisation de l&apos;app pour l&apos;améliorer (Microsoft Clarity) ? Tes
-          textes sont masqués.
+      <div className="mx-auto max-w-[420px] rounded-2xl bg-raised py-2 pl-4 pr-2 text-white shadow-xl">
+        <p className="text-xs leading-snug text-white/90">
+          Mesurer l&apos;usage de l&apos;app pour l&apos;améliorer (Microsoft Clarity) ? Tes textes sont masqués.
         </p>
-        <div className="mt-3 flex gap-2">
+        <div className="mt-1.5 flex justify-end gap-2">
           {(["no", "yes"] as const).map((v) => (
-            <button
-              key={v}
-              type="button"
-              onClick={() => decide(v)}
-              className="flex-1 min-h-11 rounded-2xl bg-white/10 text-sm font-semibold active:bg-white/20"
-            >
+            <button key={v} type="button" onClick={() => decide(v)} className="min-h-11 flex-1 rounded-xl bg-white/10 text-sm font-semibold active:bg-white/20">
               {v === "no" ? "Refuser" : "Accepter"}
             </button>
           ))}

@@ -7,7 +7,7 @@ import { Providers } from "./providers";
 
 export const metadata: Metadata = {
   title: "StopHaram",
-  description: "Un accompagnement discret et bienveillant",
+  description: "Marre de retomber dans les mêmes péchés ? 30 jours pour reprendre le contrôle, avec une aide immédiate quand tu vas craquer.",
   icons: { icon: "/icon-192.png", apple: "/apple-icon.png" },
   appleWebApp: { capable: true, title: "StopHaram", statusBarStyle: "black-translucent" },
 };
