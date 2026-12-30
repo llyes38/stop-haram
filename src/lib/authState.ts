@@ -105,6 +105,7 @@ const FREE_ROUTES = [
   "/auth",
   "/success",
   "/recuperer-lien-cadeau",
+  "/invitation",
   "/cgu",
   "/confidentialite",
   "/mentions-legales",

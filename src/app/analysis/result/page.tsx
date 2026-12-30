@@ -6,9 +6,10 @@ import { useNav } from "@/lib/nav";
 import { hasLocalAccess } from "@/lib/access";
 import { updateLastRoute } from "@/lib/authState";
 import Etape, { Question } from "@/components/Etape";
-import { BTN, CARD, Fold } from "@/components/ui";
-import ShareCard from "@/components/ShareCard";
-import { APP_URL } from "@/lib/share";
+import { BTN, CARD } from "@/components/ui";
+import InviteCard from "@/components/InviteCard";
+import ScoreCard from "@/components/ScoreCard";
+import { invitedBy } from "@/lib/invite";
 import { awardIntroQuizPoints } from "@/lib/pointsGratitude";
 
 interface QuizAnswers {
@@ -74,14 +75,43 @@ function calculateScore(answers: QuizAnswers, domains: string[]): number {
 
   if (domains.length >= 3) score += 10;
 
-  return Math.min(100, Math.max(0, score));
+  // 92 points au plus : ramené sur 100 pour que le chiffre se lise tout seul.
+  return Math.round((score / 92) * 100);
 }
 
-const averageScore = 45;
+/** Les réponses qui pèsent dans le score, dites simplement. */
+function getReasons(answers: QuizAnswers, domains: string[]): string[] {
+  const has = (q: string, v: string) => toArray(answers[q]).includes(v);
+  const first = (pairs: [boolean, string][]) => pairs.find(([yes]) => yes)?.[1];
+  return [
+    first([
+      [has("q1", "Plusieurs fois par jour"), "Ça revient plusieurs fois par jour"],
+      [has("q1", "Une fois par jour"), "Ça revient chaque jour"],
+      [has("q1", "Quelques fois par semaine"), "Ça revient quelques fois par semaine"],
+      [has("q1", "Rarement"), "Ça revient rarement"],
+    ]),
+    first([
+      [has("q4", "Plus de 3 ans"), "Ça dure depuis plus de 3 ans"],
+      [has("q4", "1 à 3 ans"), "Ça dure depuis 1 à 3 ans"],
+      [has("q4", "6 à 12 mois"), "Ça dure depuis 6 à 12 mois"],
+      [has("q4", "Moins de 6 mois"), "Ça dure depuis moins de 6 mois"],
+    ]),
+    first([
+      [has("q5", "Je craque trop vite"), "Tu craques vite face à la tentation"],
+      [has("q5", "Je n'arrive pas à tenir quand je suis seul"), "C'est plus dur dans la solitude"],
+    ]),
+    first([
+      [has("q8", "J'ai déjà rechuté plusieurs fois malgré mes efforts"), "Tu as déjà rechuté malgré tes efforts"],
+      [domains.length >= 3, "Tu te bats sur plusieurs fronts à la fois"],
+    ]),
+  ].filter((r): r is string => !!r);
+}
 
 export default function AnalysisResultPage() {
   const router = useRouter();
   const nav = useNav();
+  const [reasons, setReasons] = useState<string[]>([]);
+  const [from, setFrom] = useState<string | null>(null);
   const [userScore, setUserScore] = useState<number | null>(null);
   const [teaser, setTeaser] = useState<{ pointSensible: string; pointFort: string } | null>(null);
 
@@ -95,30 +125,18 @@ export default function AnalysisResultPage() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
+    setFrom(invitedBy());
     const savedQuiz = window.localStorage.getItem("stopharam_quiz");
     const savedDomains = window.localStorage.getItem("stopharam_domains");
     const domains: string[] = savedDomains ? JSON.parse(savedDomains) : [];
     if (savedQuiz) {
       const answers: QuizAnswers = JSON.parse(savedQuiz);
       setUserScore(calculateScore(answers, domains));
+      setReasons(getReasons(answers, domains));
       setTeaser(getTeaser(answers, domains));
       awardIntroQuizPoints();
     }
   }, []);
-
-  const score = userScore ?? 0;
-
-  const partage = (
-    <ShareCard
-      description="Partage ton résultat à un proche pour vous entraider. Fixez-vous un défi à 2 et tenez bon ensemble."
-      shareTitle="Mon résultat StopHaram"
-      shareText={`J'ai fait mon introspection sur StopHaram. Si tu veux, on se lance un défi à 2 pour s'entraider et tenir bon.\n➡️ Installe l'app ici : ${APP_URL}`}
-      primaryLabel="Partager à un proche"
-      secondaryLabel="Copier le message"
-      copyLinkLabel="Copier le lien"
-      shareTextExtra={teaser ? `Mon point à améliorer : ${teaser.pointSensible}` : undefined}
-    />
-  );
 
   return (
     <Etape
@@ -127,13 +145,12 @@ export default function AnalysisResultPage() {
       onBack={() => nav.back("/quiz?etape=11")}
       footer={<button type="button" onClick={() => router.push("/symptoms")} className={BTN}>Explorer tes symptômes</button>}
     >
-      <Question
-        title="Analyse terminée"
-        note="Tes réponses révèlent des comportements où le péché et les tentations te touchent. Sans jugement : Allah est Ar-Rahîm, Il aime celui qui se repent. On est là pour t'aider à avancer, pas pour te juger."
-      />
+      <Question title="Voilà où tu en es" note="Sans jugement. On est là pour t'aider à avancer." />
+
+      {userScore !== null && <ScoreCard score={userScore} reasons={reasons} />}
 
       {teaser && (
-        <div className="mb-3 space-y-3">
+        <div className="my-3 space-y-3">
           <div className={`${CARD} px-4 py-3.5`}>
             <p className="mb-1 text-xs font-semibold text-moon">Ton point sensible</p>
             <p className="text-[15px] leading-relaxed">{teaser.pointSensible}</p>
@@ -145,21 +162,10 @@ export default function AnalysisResultPage() {
         </div>
       )}
 
-      <div className={`${CARD} mb-3 space-y-3 px-4 py-4`}>
-        {([["Ton score", score, "bg-moon"], ["Moyenne", averageScore, "bg-white/35"]] as const).map(([label, value, tone]) => (
-          <div key={label}>
-            <div className="mb-1.5 flex justify-between text-sm">
-              <span className="text-white/75">{label}</span>
-              <span className="font-semibold tabular-nums">{value}%</span>
-            </div>
-            <div className="h-2.5 overflow-hidden rounded-full bg-white/10">
-              <div className={`h-full rounded-full transition-[width] duration-700 ease-out ${tone}`} style={{ width: `${value}%` }} />
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <Fold title="Défi à 2" icon="🤝" note="Partager mon résultat à un proche">{partage}</Fold>
+      <section className={`${CARD} px-4 py-4`}>
+        <h2 className="mb-1 text-[15px] font-semibold">{from === null ? "Relève le défi à 2" : `Ton défi avec ${from || "ton ami"}`}</h2>
+        <InviteCard reply />
+      </section>
 
       <p className="mt-5 text-sm leading-relaxed text-white/75">
         La prochaine étape consiste à mieux comprendre comment cela se manifeste concrètement dans ton quotidien.
