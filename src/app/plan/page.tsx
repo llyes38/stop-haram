@@ -59,6 +59,7 @@ const INCLUS = [
 export default function PlanPage() {
   const router = useRouter();
   const [firstName, setFirstName] = useState<string | null>(null);
+  const [gift, setGift] = useState(false);
   const [objectiveDate, setObjectiveDate] = useState<string>(() => getObjectiveDate());
 
   useEffect(() => {
@@ -67,6 +68,7 @@ export default function PlanPage() {
       return;
     }
     updateLastRoute("/plan");
+    setGift(!!getPendingGift());
     setFirstName(getFirstNameFromProfile());
   }, [router]);
 
@@ -79,7 +81,7 @@ export default function PlanPage() {
   };
 
   const handleBismillah = () => {
-    router.push(getPendingGift() ? "/login" : "/offer");
+    router.push("/offer");
   };
 
   return (
@@ -89,8 +91,8 @@ export default function PlanPage() {
       back="/objectives"
       footer={
         <>
-          <button type="button" onClick={handleUnlock} className={BTN}>Débloquer mon parcours</button>
-          <p className="mt-2 text-center text-xs text-white/65">Paiement discret, annulable à tout moment</p>
+          <button type="button" onClick={handleUnlock} className={BTN}>{gift ? "Entrer gratuitement" : "Débloquer mon parcours"}</button>
+          <p className="mt-2 text-center text-xs text-white/65">{gift ? "Gratuit, rien à payer" : "Paiement discret, annulable à tout moment"}</p>
         </>
       }
     >
@@ -105,14 +107,14 @@ export default function PlanPage() {
         </div>
       </section>
 
-      <button type="button" onClick={handleBismillah} className="mb-3 flex min-h-[60px] w-full items-center gap-3 rounded-3xl bg-raised px-4 text-left active:brightness-125">
+      {!gift && <button type="button" onClick={handleBismillah} className="mb-3 flex min-h-[60px] w-full items-center gap-3 rounded-3xl bg-raised px-4 text-left active:brightness-125">
         <Icon e="🎁" className="h-7 w-7 text-moon" />
         <span className="flex-1">
           <span className="block font-semibold">Bismillah</span>
           <span className="block text-sm text-moon">-50 % sur l&apos;abonnement annuel</span>
         </span>
         <Chevron />
-      </button>
+      </button>}
 
       <section className={`${CARD} mb-3 px-4 py-4`}>
         <h2 className="mb-3 font-semibold">Ce que ton plan inclut</h2>

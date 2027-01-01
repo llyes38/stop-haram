@@ -9,7 +9,7 @@ import { BTN } from "@/components/ui";
 import Icon from "@/components/Icon";
 import { JoursDefi, LuneDefi, useDefiRejoue } from "@/components/PromesseLune";
 import StopHaramLogo from "@/components/brand/StopHaramLogo";
-import { setState } from "@/lib/authState";
+import { appEntry, setState } from "@/lib/authState";
 import { clearDecouverteSeen } from "@/lib/decouverteStorage";
 import { resetTemptationStats } from "@/lib/temptationStats";
 import { clearDefiDaysStatus } from "@/lib/defiDaysStatus";
@@ -29,6 +29,7 @@ function StartScreen() {
   const { isAuthenticated, loading } = useAuthStatus();
   const searchParams = useSearchParams();
   const [giftPlan, setGiftPlan] = useState<"monthly" | "annual" | null>(null);
+  const [trial, setTrial] = useState(false);
   const [offerStatus, setOfferStatus] = useState<OfferStatus>("checking");
 
   useEffect(() => {
@@ -45,10 +46,11 @@ function StartScreen() {
     })
       .then(async (res) => {
         if (!res.ok) throw new Error();
-        const data = (await res.json()) as { valid: boolean; plan?: "monthly" | "annual" };
+        const data = (await res.json()) as { valid: boolean; plan?: "monthly" | "annual"; trial?: boolean };
         if (data.valid && data.plan) {
           setPendingGift(code);
           setGiftPlan(data.plan);
+          setTrial(!!data.trial);
           setOfferStatus("valid");
         } else {
           setOfferStatus("invalid");
@@ -56,6 +58,12 @@ function StartScreen() {
       })
       .catch(() => setOfferStatus("error"));
   }, [searchParams]);
+
+  // Lien déjà utilisé par cette même personne : il sert de raccourci vers l'app.
+  const reopen = !loading && isAuthenticated && offerStatus === "invalid";
+  useEffect(() => {
+    if (reopen) router.replace(appEntry());
+  }, [reopen, router]);
 
   const handleCommencer = () => {
     // Déjà abonné(e) avec un cadeau en main : il s'ajoute au compte.
@@ -77,7 +85,7 @@ function StartScreen() {
     router.push("/profile");
   };
 
-  if (loading || offerStatus === "checking") {
+  if (loading || reopen || offerStatus === "checking") {
     return (
       <div className="min-h-[100dvh] w-full flex flex-col items-center justify-center sky text-white px-6">
         <StopHaramLogo size={140} variant="dark" className="block mb-6" />
@@ -86,7 +94,7 @@ function StartScreen() {
     );
   }
 
-  return <Accueil isAuthenticated={isAuthenticated} offerStatus={offerStatus} giftPlan={giftPlan} onStart={handleCommencer} />;
+  return <Accueil isAuthenticated={isAuthenticated} offerStatus={offerStatus} giftPlan={giftPlan} trial={trial} onStart={handleCommencer} />;
 }
 
 /** La promesse d'abord : la fatigue de retomber, puis ce que l'app propose, puis un seul bouton. */
@@ -94,11 +102,13 @@ function Accueil({
   isAuthenticated,
   offerStatus,
   giftPlan,
+  trial,
   onStart,
 }: {
   isAuthenticated: boolean;
   offerStatus: OfferStatus;
   giftPlan: "monthly" | "annual" | null;
+  trial: boolean;
   onStart: () => void;
 }) {
   const day = useDefiRejoue();
@@ -132,9 +142,11 @@ function Accueil({
         </div>
         {offerStatus === "valid" ? (
           <div className="mt-4 w-full rounded-3xl bg-emerald-500/20 px-5 py-4">
-            <p className="font-semibold text-emerald-200">{giftPlan === "annual" ? "Un an offert !" : "1 mois offert !"}</p>
+            <p className="font-semibold text-emerald-200">{trial ? "Gratuit pour toi" : giftPlan === "annual" ? "Un an offert !" : "1 mois offert !"}</p>
             <p className="mt-1 text-sm leading-relaxed text-white/90">
-              Un proche t&apos;offre StopHaram. Réponds au quiz, puis entre ton email pour activer ton cadeau.
+              {trial
+                ? "Rien à payer, pas d'email, pas de code. Réponds aux questions et entre dans l'app."
+                : "Un proche t'offre StopHaram. Réponds au quiz, puis entre ton email pour activer ton cadeau."}
             </p>
           </div>
         ) : offerStatus === "none" ? (

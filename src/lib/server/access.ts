@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { getStripe, syncSubscription } from "@/lib/server/stripe";
 import type { Access } from "@/lib/access";
+import { isTrialEmail } from "@/lib/trial";
 
 const ACTIVE = ["active", "trialing", "past_due"];
 const STALE_AFTER_MS = 24 * 3600 * 1000;
@@ -17,7 +18,7 @@ type SubRow = {
 };
 
 export function confirmedEmail(user: User): string | null {
-  return user.email && user.email_confirmed_at ? user.email.trim().toLowerCase() : null;
+  return user.email && user.email_confirmed_at && !isTrialEmail(user.email) ? user.email.trim().toLowerCase() : null;
 }
 
 async function userSubscriptions(userId: string): Promise<SubRow[]> {

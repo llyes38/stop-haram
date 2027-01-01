@@ -12,7 +12,7 @@ export async function POST(request: NextRequest) {
   }
   const { data, error } = await createAdminClient()
     .from("gift_codes")
-    .select("plan")
+    .select("plan, source")
     .eq("code", code)
     .is("used_at", null)
     .maybeSingle();
@@ -20,5 +20,5 @@ export async function POST(request: NextRequest) {
     console.error("[gift/validate]", error.message);
     return NextResponse.json({ error: "Vérification impossible." }, { status: 500 });
   }
-  return NextResponse.json(data ? { valid: true, plan: data.plan } : { valid: false });
+  return NextResponse.json(data ? { valid: true, plan: data.plan, trial: data.source === "essai" } : { valid: false });
 }

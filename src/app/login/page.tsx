@@ -9,6 +9,8 @@ import StopHaramLogo from "@/components/brand/StopHaramLogo";
 import { useAuthStatus } from "@/components/auth/AuthProvider";
 import { appEntry } from "@/lib/authState";
 import { getPendingGift } from "@/lib/pending";
+import TrialEntry from "@/components/TrialEntry";
+import { isTrialEmail } from "@/lib/trial";
 import { supabase } from "@/lib/supabase/client";
 
 const GOOGLE_ENABLED = process.env.NEXT_PUBLIC_GOOGLE_LOGIN === "1";
@@ -51,6 +53,21 @@ function LoginContent() {
   useEffect(() => {
     if (user && !loading && getPendingGift()) void refreshAccess();
   }, [user, loading, refreshAccess]);
+
+  // Lien d'essai : ni email ni code. On demande au serveur de quel lien il s'agit.
+  const [trial, setTrial] = useState<string | null | undefined>(undefined);
+  useEffect(() => {
+    const pending = getPendingGift();
+    if (!pending || paid) return setTrial(null);
+    fetch("/api/gift/validate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code: pending }),
+    })
+      .then((res) => res.json())
+      .then((data) => setTrial(data?.valid && data.trial ? pending : null))
+      .catch(() => setTrial(null));
+  }, [paid]);
 
   useEffect(() => {
     if (wait <= 0) return;
@@ -119,7 +136,7 @@ function LoginContent() {
           ) : (
             <>
               {notice ? `${notice} ` : ""}
-              Aucun abonnement en cours pour <strong>{user.email}</strong>.
+              Aucun abonnement en cours{isTrialEmail(user.email) ? "" : <> pour <strong>{user.email}</strong></>}.
               {paid && " Ton paiement peut mettre une minute à apparaître."}
             </>
           )}
@@ -145,6 +162,10 @@ function LoginContent() {
         </button>
       </div>
     );
+  } else if (trial === undefined) {
+    content = <p className="text-white/80 text-sm text-center">Chargement…</p>;
+  } else if (trial && step === "email") {
+    content = <TrialEntry code={trial} onLogin={() => setTrial(null)} />;
   } else if (step === "code") {
     content = (
       <form

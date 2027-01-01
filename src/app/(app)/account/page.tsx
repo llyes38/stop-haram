@@ -31,6 +31,7 @@ import type { SelectedSin } from "@/lib/storage";
 import { APP_URL, canShare, shareWithNative, copyToClipboard } from "@/lib/share";
 import { useAuthStatus } from "@/components/auth/AuthProvider";
 import SubscriptionCard from "@/components/SubscriptionCard";
+import { isTrialEmail } from "@/lib/trial";
 
 type Tab = "profil" | "objectifs" | "plan";
 type View = "list" | Tab;
@@ -274,6 +275,10 @@ export default function AccountPage() {
   };
 
   const handleSignOut = async () => {
+    if (
+      isTrialEmail(account?.email) &&
+      !confirm("Ton accès d'essai n'a pas d'email. Si tu te déconnectes, tu ne pourras pas y revenir et tes progrès seront perdus. Continuer ?")
+    ) return;
     if (await signOut()) return router.replace("/start");
     if (
       confirm("Tes derniers progrès ne sont pas encore sauvegardés (pas de connexion). Te déconnecter quand même ? Ils seront perdus.")
@@ -384,7 +389,7 @@ export default function AccountPage() {
             <button type="button" onClick={() => router.push("/confidentialite")} className="min-h-9">Confidentialité</button>
             <button type="button" onClick={handleDeleteData} className="min-h-9 text-red-300">Supprimer mon compte et mes données</button>
           </div>
-          <p className="text-center text-xs text-white/50">{account?.email}</p>
+          <p className="text-center text-xs text-white/50">{isTrialEmail(account?.email) ? "Accès d'essai, sans email" : account?.email}</p>
         </section>
       ) : (
         /* === CONTENU ONDLET (profil, objectifs, plan, notifications) === */
